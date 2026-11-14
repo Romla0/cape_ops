@@ -33,11 +33,20 @@ import kotlinx.serialization.Serializable
 @Serializable data class Mission(val config: MissionConfig, val spawnAt: Double, val state: MissionState = MissionState.WAITING,
  val remaining: Double = config.wait, val squad: List<String> = emptyList(), val stage: Int = 1,
  val dilemma: DilemmaConfig? = null, val incomingSquad: List<String> = emptyList(), val dilemmaChecked: Boolean = false, val dilemmaMod: Double = 0.0, val successful: Boolean = false)
+@Serializable enum class ShiftEventType { DISPATCHED, ARRIVED, DILEMMA_RESOLVED, STAGE_COMPLETED, MISSION_SUCCEEDED, MISSION_FAILED, MISSION_IGNORED, RETURNED, REST_STARTED, REST_COMPLETED }
+@Serializable enum class ResolutionReason { WAIT_TIMEOUT, QUEUE_OVERFLOW, SHIFT_ENDED, STAGE2_TIMEOUT, ROLL_FAILED }
+@Serializable data class ShiftOpening(val cash: Int,val reputation: Int,val safety: Double)
+@Serializable data class ShiftEvent(val at: Double?,val type: ShiftEventType,val missionId: String? = null,
+ val title: String = "",val heroIds: List<String> = emptyList(),val stage: Int = 1,
+ val cashDelta: Int = 0,val reputationDelta: Int = 0,val safetyDelta: Double = 0.0,
+ val successPercent: Int? = null,val roll: Double? = null,val reason: ResolutionReason? = null,
+ val choiceTitle: String? = null,val checkPassed: Boolean? = null,val probabilityMod: Double = 0.0,
+ val injuredHeroId: String? = null,val duration: Double? = null)
 @Serializable data class ShiftState(val heroes: List<Hero>, val missions: List<Mission>, val elapsed: Double = 0.0,
  val cash: Int = 0, val reputation: Int = 0, val safety: Double = 70.0,
  val pairs: Map<String, Int> = emptyMap(), val random: Long = 1L,
  val pendingDilemma: String? = null, val dilemmaQueue: List<String> = emptyList(), val finished: Boolean = false,
- val reputationFactor: Double = 1.0, val successes: Int = 0, val failures: Int = 0, val hq: String = "standard", val dispatcher: Set<String> = emptySet())
+ val opening: ShiftOpening? = null, val events: List<ShiftEvent> = emptyList(), val reputationFactor: Double = 1.0, val successes: Int = 0, val failures: Int = 0, val hq: String = "standard", val dispatcher: Set<String> = emptySet())
 @Serializable data class CampaignState(val day: Int = 1, val cash: Int = 2500, val reputation: Int = 0,
  val safety: Double = 70.0, val debtDays: Int = 0, val roster: List<Hero> = emptyList(),
  val active: List<String> = emptyList(), val capacity: Int = 6, val pairs: Map<String, Int> = emptyMap(),

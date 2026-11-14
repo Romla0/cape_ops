@@ -68,3 +68,13 @@ MarketEngine owns deterministic, atomic market transactions. Paid rerolls replac
 Capped stat buttons are disabled without consuming points. Headquarters selection rejects dispatcher-perk keys. Starting a replacement run requests confirmation when campaign progress exists; cancellation preserves the current run, and license points/unlocks remain persistent.
 
 All 42 tests pass, including the 14-day contract. Emulator QA inspected candidate comparison and payroll information, verified new-run cancellation, and restored the exact campaign, shift and screen saved before testing.
+
+## Version 1.0.5
+
+The current shift has a persistent event journal for dispatch, arrival, dilemma choices, CHAIN stage completion, mission outcomes, return and manual rest. Outcome records contain actual integer success chance, RNG roll, money/reputation/safety changes and injury information. Ignored calls distinguish waiting timeout, queue overflow and shift end; failed chains distinguish stage-two timeout from a failed roll. Safety deltas reflect the actual clamped change.
+
+Evening Report separates successful, failed and ignored calls, then reconciles opening cash, mission income, perfect-shift bonus, roster payroll and closing balance. Reputation changes and next-morning treatment costs are visible. ReportMath supplies the same settlement used by CampaignEngine, avoiding a separate UI formula.
+
+Open the journal from Evening Report or the main menu during an active shift. Filters show outcomes, all events or dilemma decisions. Returning to an active shift leaves it paused. Legacy saves reconstruct available outcomes and income without inventing missing timestamps, rolls, reasons or choices. Detailed events are recorded from this version onward. The journal belongs to the current shift and is replaced when the next shift begins.
+
+All 51 tests pass. Emulator QA verified the old-save report/journal and a real new dispatch: Granite completed a 100% call with roll 55.588197661563754, earning $300 and 8 REP. The journal and saved cash ledger agreed; system Back returned to a paused shift. The original pre-QA campaign and screen were restored afterward.

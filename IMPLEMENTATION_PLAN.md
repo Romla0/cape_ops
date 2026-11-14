@@ -107,3 +107,17 @@ The feasibility witness assumes successful calls without adverse dilemma outcome
 - [x] All 42 tests pass, including market edge cases, progress detection and the full 14-day contract.
 - [x] `testDebugUnitTest assembleDebug --warning-mode all` and `git diff --check` pass without warnings/errors.
 - [x] Emulator: inspect comparison; cancel new-run confirmation and verify unchanged campaign/shift; restore the exact pre-QA campaign, shift and screen.
+
+## Iteration 1.0.5 [COMPLETED]
+
+- [x] Add serializable opening balances and typed event records to ShiftState.
+- [x] Record dispatch, arrival, choice, CHAIN stage resolution, final outcome, return and rest without extra RNG draws.
+- [x] Record actual chance/roll, resolution reasons, clamped safety deltas and injuries.
+- [x] Share settlement formulas between CampaignEngine and the expanded Evening Report.
+- [x] Add journal filters and paused return navigation; distinguish missing legacy details without fabricating data.
+- [x] All 51 tests pass, including financial reconciliation, media/crisis rounding, timeout reasons, CHAIN, rest, serialization and the 14-day contract.
+- [x] `testDebugUnitTest assembleDebug --warning-mode all` and `git diff --check` pass without warnings/errors.
+- [x] Emulator: inspect legacy report and journal; complete a real new mission, verify recorded chance/roll/reward and cash ledger; return to paused shift.
+- [x] Restore original campaign, screen and every prior shift field after QA.
+
+Journal scope is the current shift; it does not yet archive previous days after advancing the campaign.
