@@ -94,3 +94,13 @@ The user's city, mission and hero-profile references now guide the native interf
 Dispatch shows a scene and briefing, squad radar/slots, and five numeric requirements. Candidate suggestions calculate the actual post-dispatch squad, including conflict-induced stress, HQ, synergy, boss aura and dilemma modifiers. The hero dossier has Development, Powers and Info tabs, stat upgrades, perks, treatment and a roster strip. Shift cards open a read-only dossier on pause; upgrades remain a morning action.
 
 Validation: 77 passing JVM tests; emulator checks cover map, mission selection/dispatch, dossier tabs and both orientations. Original campaign is backed up and restored after temporary visual-QA fixtures. Portrait artwork remains native vector illustration.
+
+## Version 2.2
+
+A coastal New York inspired miniature city replaces the repeated tower grid. Nine jurisdictions unlock at 50 / 150 / 300 REP, with persistent earned access and a safe starter area at negative REP. Compact clustered pins open bottom-sheet previews. Future calls may move into newly opened districts during the shift.
+
+Rarity frames are grey, blue, purple and gold; cards now have larger portrait plates, explicit statuses, whole-number stat formatting and animated requirement bars. Injured heroes are excluded from deployment/signatures and evacuate on injury. Expired calls disappear while retaining report history. Early day closure resolves unfinished obligations and pays payroll once, with a confirmation explaining the consequences.
+
+Validation: 90 passing JVM tests, successful debug APK assembly and emulator checks for the new map, tooltips, dispatch, injury blocking, expiry, live district unlock, early closure and stat upgrades. See V2_2_IMPLEMENTATION_PLAN.md for exact rules and limits.
+
+Artwork prompts and the remaining hero list are in [docs/HERO_ART_PROMPTS.md](docs/HERO_ART_PROMPTS.md). All 12 user-provided PNG portraits are imported unchanged under app/src/main/res/drawable-nodpi/ with English filenames. Cards, dossiers, avatar slots, the market and mission dialogs share the same ID-to-resource mapping; rarity frames and state overlays remain dynamic. The five supplied generation prompts are preserved verbatim.

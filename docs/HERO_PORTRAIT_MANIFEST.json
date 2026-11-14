@@ -1,0 +1,74 @@
+[
+  {
+    "heroId": "hero_siren_nova",
+    "file": "hero_siren_nova.png",
+    "sourceName": "Сирена Нова.png",
+    "sha256": "2ae2cb1790eed14ba48de6574d1dd6775b9dffe00666bfabec4e5e6593189946"
+  },
+  {
+    "heroId": "hero_blaze_fist",
+    "file": "hero_blaze_fist.png",
+    "sourceName": "Пылающий Кулак.png",
+    "sha256": "8ae37301f5bca828e8db0d032748f18aa41b66223e14b0283f2b179337e5887e"
+  },
+  {
+    "heroId": "hero_volt_runner",
+    "file": "hero_volt_runner.png",
+    "sourceName": "Вольт-Раннер.png",
+    "sha256": "aa3d7d3401ae35ed7c48dd60509a42167a8c6202a6aaf2aed7d3d4f184273a65"
+  },
+  {
+    "heroId": "hero_whisper",
+    "file": "hero_whisper.png",
+    "sourceName": "Шепот.png",
+    "sha256": "af2eb6cba3100a06e6cd18e401680b620a852e6c59b87529eca006e8d203772d"
+  },
+  {
+    "heroId": "hero_aegis_prime",
+    "file": "hero_aegis_prime.png",
+    "sourceName": " Эгида Прайм.png",
+    "sha256": "f775da25d732c75047ed5b8880f1f52261c5c18dc3fd30b72212fcf30c44c3f0"
+  },
+  {
+    "heroId": "hero_titan_rex",
+    "file": "hero_titan_rex.png",
+    "sourceName": "Титан Рекс.png",
+    "sha256": "c36238545d12287560c3a28e58fac883d8fc641b5ce18f5d58befcbcf9bb046f"
+  },
+  {
+    "heroId": "hero_paladin_lux",
+    "file": "hero_paladin_lux.png",
+    "sourceName": "Паладин Люкс.png",
+    "sha256": "0f8e68c00c04c7fc70a8df6d49377fa92b7e2b3034f0dd168b7bffbd004e420b"
+  },
+  {
+    "heroId": "hero_cyber_owl",
+    "file": "hero_cyber_owl.png",
+    "sourceName": "Кибер-Сова.png",
+    "sha256": "584755e709bf645222074f54229d936189e0c53f845cab2939d88181c51b8308"
+  },
+  {
+    "heroId": "hero_granite",
+    "file": "hero_granite.png",
+    "sourceName": "Гранит.png",
+    "sha256": "584a8a61f3c0b4f96c456e66cd656e36f3a0814c2a4947f353feaf05701f0adb"
+  },
+  {
+    "heroId": "hero_chronos_rex",
+    "file": "hero_chronos_rex.png",
+    "sourceName": "Хронос-Прайм.png",
+    "sha256": "4a30611ead65d8a934ab8bd903454e29805162262f5593c40d3a7bda5c5dfce7"
+  },
+  {
+    "heroId": "hero_cryo_valkyrie",
+    "file": "hero_cryo_valkyrie.png",
+    "sourceName": "Крио-Валькирия.png",
+    "sha256": "5fa09a47b9dc2108f79effd703de40fb5aae96f7b9f9d9acff19ab0bff2c3fd3"
+  },
+  {
+    "heroId": "hero_wraith_zero",
+    "file": "hero_wraith_zero.png",
+    "sourceName": "Фантом Зеро.png",
+    "sha256": "c242e2558ed09358835a3d71295b062f972e436b45f29522264648553f6d6f8e"
+  }
+]

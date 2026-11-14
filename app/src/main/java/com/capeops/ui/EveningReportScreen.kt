@@ -34,6 +34,7 @@ private fun signed(value: Int)=if(value>0)"+$value" else "$value"
     Column(Modifier.fillMaxSize().opsBackdrop().verticalScroll(rememberScrollState()).padding(22.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
         Text(if(archived)"ОТЧЁТ В АРХИВЕ" else "ВЕЧЕРНИЙ ОТЧЁТ",color=Cyan,style=MaterialTheme.typography.headlineSmall)
         Text("ДЕНЬ ${c.day} • ${if(report.perfect)"ИДЕАЛЬНАЯ СМЕНА" else "СМЕНА ЗАВЕРШЕНА"}",color=Amber,fontSize=12.sp)
+        if(s.endedEarly)Text("День завершён досрочно на ${clock(s.elapsed)}. Незакрытые вызовы учтены как пропуски или провалы, зарплаты списаны полностью.",color=Amber,fontSize=14.sp,lineHeight=18.sp)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
             listOf("УСПЕХ" to s.successes,"ПРОВАЛ" to failed,"ПРОПУЩЕНО" to ignored).forEachIndexed{i,(label,value)->
                 Column(horizontalAlignment=Alignment.CenterHorizontally){Text("$value",color=listOf(Green,Red,Amber)[i],style=Numbers.copy(fontSize=24.sp));Text(label,color=Color.Gray,fontSize=10.sp)}

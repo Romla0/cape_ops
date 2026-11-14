@@ -24,6 +24,8 @@ private fun ShiftEventType.label()=when(this){
     ShiftEventType.REST_STARTED->"ОТДЫХ НАЧАТ";ShiftEventType.REST_COMPLETED->"УСТАЛОСТЬ СНЯТА"
 }
 private fun ResolutionReason.label()=when(this){
+    ResolutionReason.SQUAD_EVACUATED->"Отряд эвакуирован: герой получил травму."
+    ResolutionReason.DAY_ENDED_EARLY->"День завершён досрочно диспетчером."
     ResolutionReason.CHRONO_REWIND->"Хронос-Прайм отменил неудачный бросок."
     ResolutionReason.WAIT_TIMEOUT->"Истёк срок назначения отряда."
     ResolutionReason.QUEUE_OVERFLOW->"Очередь заполнена: вызов вытеснен новым."

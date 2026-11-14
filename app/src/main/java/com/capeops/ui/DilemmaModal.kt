@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
     val best=DilemmaMath.recommend(squad,config,d.choices,s.pairs,s.hq,m.dilemmaMod)
     Dialog(onDismissRequest={},properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false)){
         ImmersiveDialogChrome()
-        Surface(color=Paper,shape=RoundedCornerShape(3.dp),border=BorderStroke(1.dp,Frame)){
+        Surface(modifier=Modifier.dossierEntrance(),color=Paper,shape=RoundedCornerShape(3.dp),border=BorderStroke(1.dp,Frame)){
             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
                 MissionSceneBanner(m,squad=squad)
                 Text("ДИЛЕММА • АВТОПАУЗА",color=Amber,fontSize=11.sp,lineHeight=14.sp)

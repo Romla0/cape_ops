@@ -5,6 +5,7 @@ import com.capeops.engine.model.*
 import kotlin.math.roundToInt
 
 object HeroRules {
+    fun deployable(h: Hero)=h.deployment==DeploymentState.READY && HeroStatus.INJURED !in h.statuses
     fun fatigueLimit(h: Hero)=if(h.id=="hero_chronos_rex")4 else 2
     fun hasLux(squad: List<Hero>)=squad.any{it.id=="hero_paladin_lux"}
     fun tag(h: Hero)=h.powerTag?:SeedDatabase.heroes.find{it.id==h.id}?.powerTag?:if(h.id=="hero_oracle_x")PowerTag.PSIONIC else null

@@ -55,7 +55,9 @@ class DilemmaContentTest {
         assertTrue(HeroStatus.STRESSED in next.heroes[0].statuses)
         assertTrue(HeroStatus.INJURED in next.heroes[1].statuses)
         assertFalse(HeroStatus.STRESSED in next.heroes[1].statuses)
-        val actual=RadarMath.calculate(next.heroes,mission,dilemmaMod=next.missions[0].dilemmaMod).percent
+        assertEquals(DeploymentState.BENCHED,next.heroes[1].deployment)
+        assertFalse(next.heroes[1].id in next.missions[0].squad)
+        val actual=RadarMath.calculate(next.heroes.filter{it.id in next.missions[0].squad},mission,dilemmaMod=next.missions[0].dilemmaMod).percent
         assertEquals(actual.toDouble(),DilemmaMath.projectedPercent(squad,mission,choice)!!,0.0)
     }
 

@@ -18,7 +18,7 @@ class HeadlessSimulationTest {
  if(s.pendingDilemma!=null){val m=s.missions.first{it.config.id==s.pendingDilemma};val squad=s.heroes.filter{it.id in m.squad};val d=ShiftSimulator.dilemma(s)!!;val i=DilemmaMath.recommend(squad,ShiftSimulator.config(m),d.choices,s.pairs,s.hq,m.dilemmaMod)!!;s=ShiftSimulator.choice(s,i)}
  for(m in s.missions.filter{it.spawnAt<=s.elapsed && it.state in listOf(MissionState.WAITING,MissionState.STAGE2_WAIT)}){
  if(m.state==MissionState.STAGE2_WAIT){s=ShiftSimulator.dispatch(s,m.config.id,emptyList());continue}
- val ready=s.heroes.filter{it.deployment==DeploymentState.READY};val options=WaveDirector.squads(ready,m.config.maxSlots)
+ val ready=s.heroes.filter{HeroRules.deployable(it)};val options=WaveDirector.squads(ready,m.config.maxSlots)
  val best=options.maxByOrNull{RadarMath.calculate(it,m.config,s.pairs,s.hq).percent-it.size*2}?:continue
  s=ShiftSimulator.dispatch(s,m.config.id,best.map{it.id})
  }
@@ -34,8 +34,8 @@ class HeadlessSimulationTest {
  @Test fun overtimeQueueRestAndChain(){
  val h=SeedDatabase.heroes[0].copy(perks=setOf("perk_quick_recovery"),statuses=setOf(HeroStatus.FATIGUED));var s=ShiftState(listOf(h),emptyList());s=ShiftSimulator.rest(s,h.id);assertEquals(22.5,s.heroes[0].timer,0.0);repeat(45){s=ShiftSimulator.tick(s,.5)};assertFalse(HeroStatus.FATIGUED in s.heroes[0].statuses)
  val m=SeedDatabase.missions[3].copy(requirements=Stats.all(0.0),chain=ChainConfig(Stats.all(0.0)),execution=2.0)
- s=ShiftState(listOf(h.copy(statuses=emptySet())),listOf(Mission(m,0.0)),elapsed=179.0);s=ShiftSimulator.dispatch(s,m.id,listOf(h.id));repeat(120){if(s.pendingDilemma!=null)s=ShiftSimulator.choice(s,1);if(s.missions[0].state==MissionState.STAGE2_WAIT)s=ShiftSimulator.dispatch(s,m.id,emptyList());s=ShiftSimulator.tick(s,.5)};assertTrue(s.finished);assertEquals(2,s.missions[0].stage);assertEquals(MissionState.SUCCESS,s.missions[0].state)
- s=ShiftState(listOf(h),List(5){Mission(m.copy(id="$it"),0.0)});s=ShiftSimulator.tick(s,.5);assertEquals(1,s.failures);assertEquals(4,s.missions.count{it.state==MissionState.WAITING})
+ s=ShiftState(listOf(h.copy(statuses=emptySet(),perks=h.perks+"perk_invulnerable")),listOf(Mission(m,0.0)),elapsed=179.0);s=ShiftSimulator.dispatch(s,m.id,listOf(h.id));repeat(120){if(s.pendingDilemma!=null)s=ShiftSimulator.choice(s,1);if(s.missions[0].state==MissionState.STAGE2_WAIT)s=ShiftSimulator.dispatch(s,m.id,emptyList());s=ShiftSimulator.tick(s,.5)};assertTrue(s.finished);assertEquals(2,s.missions[0].stage);assertEquals(MissionState.SUCCESS,s.missions[0].state)
+ s=ShiftState(listOf(h),List(5){Mission(m.copy(id="$it"),0.0)},cityReputation=150);s=ShiftSimulator.tick(s,.5);assertEquals(1,s.failures);assertEquals(4,s.missions.count{it.state==MissionState.WAITING})
  s=ShiftSimulator.tick(s.copy(elapsed=179.5),.5);assertTrue(s.finished);assertEquals(5,s.failures)
  }
  @Test fun lockingAndEconomy(){val b=SeedDatabase.heroes[3];assertTrue(ShiftSimulator.locked(listOf(b),SeedDatabase.dilemmas[0].choices[0]));val c=CampaignEngine.initial().copy(cash=0,debtDays=1);val s=ShiftState(c.roster,emptyList(),cash=0,safety=50.0,finished=true);assertEquals(Outcome.DEFEAT,CampaignEngine.evening(c,s).outcome);val good=s.copy(cash=5000,successes=1);val end=CampaignEngine.evening(c.copy(debtDays=0),good);assertEquals(5500-c.roster.sumOf{it.salary},end.cash);assertEquals(15,end.reputation)}

@@ -26,9 +26,9 @@ object DilemmaMath {
         val vulnerable=if(!check.passes && choice.force && !mission.powers.bastion)stressed.filter{"perk_invulnerable" !in it.perks} else emptyList()
         // A failed force check injures one random eligible hero; average the exact integer-roll chances.
         val outcomes=if(vulnerable.isEmpty())listOf(stressed)else vulnerable.map{victim->
-            stressed.map{h->if(h.id==victim.id)h.copy(statuses=h.statuses+HeroStatus.INJURED)else h}
+            stressed.filter{it.id!=victim.id}
         }
-        return outcomes.map{RadarMath.calculate(it,mission,pairs,hq,dilemmaMod+check.modifier).percent}.average()
+        return outcomes.map{if(it.isEmpty())0 else RadarMath.calculate(it,mission,pairs,hq,dilemmaMod+check.modifier).percent}.average()
     }
 
     fun recommend(squad: List<Hero>,mission: MissionConfig,choices: List<DilemmaChoice>,

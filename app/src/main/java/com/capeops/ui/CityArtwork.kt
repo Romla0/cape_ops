@@ -6,92 +6,149 @@ import androidx.compose.ui.graphics.drawscope.*
 import com.capeops.engine.model.*
 import kotlin.math.*
 
-/** Shared ground projection keeps mission anchors attached to city blocks at any aspect ratio. */
-fun cityPoint(u: Float,v: Float)=Offset(.5f+(u-v)/155f,.065f+(u+v)/230f)
-fun districtPoint(d: District,slot: Int=0): Offset {
-    val u=if(d==District.DOWNTOWN || d==District.PORT)27f else 76f
-    val v=if(d==District.DOWNTOWN || d==District.INDUSTRIAL_ZONE)25f else 75f
-    return cityPoint(u+(slot%3)*6f,v+(slot/3)*6f)
+/** Geographic ground coordinates shared by architecture, jurisdiction polygons and mission pins. */
+fun cityPoint(u: Float,v: Float)=Offset(.035f+u*.0103f+v*.00055f,.045f+v*.009f-u*.00024f)
+data class CityArea(val zone: CityZone,val x: Float,val y: Float,val w: Float,val d: Float){
+ val center get()=Offset(x+w/2,y+d/2)
 }
-fun DrawScope.drawCity(sweep: Float){
-    val edge=Color(0xFF64B6AF);val dim=Color(0xFF285C63);val land=Color(0xFF0B343D)
-    val unit=size.width/230f
-    fun p(u: Float,v: Float,z: Float=0f): Offset {val q=cityPoint(u,v);return Offset(q.x*size.width,q.y*size.height-z*unit)}
-    fun poly(points: List<Offset>,fill: Color,line: Color?=null,width: Float=.23f){
-        val path=Path().apply{points.forEachIndexed{i,q->if(i==0)moveTo(q.x,q.y)else lineTo(q.x,q.y)};close()}
-        drawPath(path,fill);if(line!=null)drawPath(path,line,style=Stroke(width*unit.coerceAtLeast(1f)))
-    }
-    fun quad(u: Float,v: Float,w: Float,d: Float,z: Float=0f)=listOf(p(u,v,z),p(u+w,v,z),p(u+w,v+d,z),p(u,v+d,z))
-    fun road(u: Float,v: Float,u2: Float,v2: Float,width: Float=2f){
-        drawLine(Color(0xFF041C29),p(u,v),p(u2,v2),width*unit)
-        drawLine(dim.copy(alpha=.5f),p(u,v),p(u2,v2),.22f*unit)
-    }
-    fun building(u: Float,v: Float,w: Float,d: Float,h: Float,accent: Boolean=false){
-        val ink=if(accent)Amber else edge
-        poly(listOf(p(u+2,v+2),p(u+w+4,v+2),p(u+w+7,v+d+5),p(u+4,v+d+5)),Color.Black.copy(alpha=.26f))
-        poly(listOf(p(u+w,v,h),p(u+w,v+d,h),p(u+w,v+d),p(u+w,v)),Color(0xFF0C4149),ink.copy(alpha=.6f))
-        poly(listOf(p(u,v+d,h),p(u+w,v+d,h),p(u+w,v+d),p(u,v+d)),Color(0xFF082C38),ink.copy(alpha=.45f))
-        poly(quad(u,v,w,d,h),if(accent)Color(0xFF55472D)else Color(0xFF154C52),ink.copy(alpha=.8f))
-        if(w>3f && d>3f)poly(quad(u+.7f,v+.7f,w-1.4f,d-1.4f,h+.12f),Color.Transparent,ink.copy(alpha=.35f),.3f)
-        for(floor in 1..(h/2f).toInt()){
-            val z=floor*1.6f
-            if(z<h){drawLine(ink.copy(alpha=.30f),p(u,v+d,z),p(u+w,v+d,z),.16f*unit);drawLine(ink.copy(alpha=.26f),p(u+w,v,z),p(u+w,v+d,z),.16f*unit)}
-        }
-        if(h>7f){poly(quad(u+w*.25f,v+d*.25f,w*.5f,d*.5f,h+1),Color(0xFF154851),ink.copy(alpha=.7f),.4f)}
-    }
-    fun beacon(u: Float,v: Float){val q=p(u,v,1f);drawCircle(Brush.radialGradient(listOf(Color(0xFFEEE9B1).copy(alpha=.42f),Color.Transparent),q,unit*6f),unit*6f,q);drawCircle(Color(0xFFFFF2BB),unit*.6f,q);drawLine(Color(0xFFEEE9B1).copy(alpha=.6f),q-Offset(0f,unit*2),q+Offset(0f,unit*2),unit*.3f)}
-    drawRect(Brush.verticalGradient(listOf(Color(0xFF062834),Color(0xFF031522))))
-    // Hydrographic grid continues underneath the city's illuminated ground plane.
-    for(i in -30..130 step 5){drawLine(dim.copy(alpha=.16f),p(i.toFloat(),-25f),p(i.toFloat(),125f),.4f);drawLine(dim.copy(alpha=.16f),p(-25f,i.toFloat()),p(125f,i.toFloat()),.4f)}
-    poly(quad(-8f,-5f,51f,113f),land,dim)
-    poly(quad(56f,-5f,53f,113f),land,dim)
-    // Canal and stepped seawalls; three bridges join the city banks.
-    for(u in listOf(43f,56f))drawLine(edge.copy(alpha=.65f),p(u,-5f),p(u,108f),unit*.6f)
-    for(v in listOf(18f,50f,82f)){
-        poly(quad(40f,v,19f,3f),Color(0xFF23515B),edge,.6f)
-        drawLine(Amber.copy(alpha=.5f),p(41f,v+1.5f),p(58f,v+1.5f),.35f*unit)
-        for(u in listOf(42f,56f)){beacon(u,v);beacon(u,v+3f)}
-    }
-    for(u in listOf(2f,16f,30f,42f,57f,71f,85f,100f))road(u,-4f,u,105f,2.2f)
-    for(v in listOf(2f,18f,34f,50f,66f,82f,98f)){road(-4f,v,42f,v,2.5f);road(57f,v,105f,v,2.5f)}
-    // Painter order: far blocks first; each district has its own urban grain.
-    data class Block(val u: Float,val v: Float,val w: Float,val d: Float,val h: Float,val accent: Boolean=false)
-    val blocks=mutableListOf<Block>()
-    for(col in 0..6)for(row in 0..5){
-        val u=col*14f+3f;val v=row*16f+4f
-        if(u in 40f..56f)continue
-        val port=u<43 && v>50
-        val industrial=u>56 && v<50
-        val suburb=u>56 && v>50
-        if(port){
-            poly(quad(u,v,10f,11f),Color(0xFF16424C),dim,.35f)
-            for(a in 0..1)for(b in 0..3)blocks+=Block(u+a*5,v+b*2.6f,4f,1.8f,1.5f,(row+col+b)%4==0)
-        }else if(industrial){
-            blocks+=Block(u,v,9f,6f,3.5f)
-            blocks+=Block(u+1,v+8,3f,3f,7f)
-            blocks+=Block(u+6,v+8,3f,3f,7f)
-        }else for(a in 0..1)for(b in 0..1){
-            val h=if(suburb)2f+((col+row+a)%3) else 4f+((col*7+row*5+a*3+b*2)%10)
-            blocks+=Block(u+a*5.5f,v+b*6.5f,4.2f,5f,h)
-        }
-    }
-    blocks.sortedBy{it.u+it.v}.forEach{building(it.u,it.v,it.w,it.d,it.h,it.accent)}
-    // Port cranes are skeletal amber silhouettes; parks interrupt the wireframe blocks.
-    for(v in listOf(58f,74f,90f)){
-        val a=p(2f,v);val b=p(2f,v,12f);val c=p(-9f,v,12f)
-        drawLine(Amber.copy(alpha=.75f),a,b,unit*.6f);drawLine(Amber.copy(alpha=.8f),b,c,unit*.6f);drawLine(Amber.copy(alpha=.4f),c,p(-9f,v,3f),unit*.3f)
-        drawLine(Amber.copy(alpha=.5f),p(2f,v,17f),c,unit*.3f)
-    }
-    poly(quad(88f,84f,10f,12f),Color(0xFF124B43),dim,.4f)
-    for(a in 0..2)for(b in 0..3)drawCircle(Color(0xFF347163).copy(alpha=.6f),unit*.9f,p(89f+a*3,85f+b*3,1f))
-    for(u in listOf(14f,28f,69f,83f,98f))for(v in listOf(17f,49f,81f))beacon(u,v)
-    // A modest agency tower and ground pulse, leaving the city as the focal point.
-    val hq=p(49.5f,50f)
-    drawCircle(Cyan.copy(alpha=(1-sweep)*.14f),sweep*size.minDimension*.45f,hq,style=Stroke(unit*.5f))
-    poly(quad(46f,46f,7f,8f),Color(0xFF26545B),Amber,.7f)
-    building(47f,47f,5f,5f,7f,true);beacon(49.5f,49.5f)
-    // Subtle monitor scanlines and corner reticle.
-    for(y in 0..size.height.toInt() step 4)drawLine(Color.Black.copy(alpha=.055f),Offset(0f,y.toFloat()),Offset(size.width,y.toFloat()),1f)
+val cityAreas=listOf(
+ CityArea(CityZone.HARLEM,16f,0f,57f,17f),CityArea(CityZone.WEST_SIDE,16f,17f,18f,22f),CityArea(CityZone.PARK,34f,17f,17f,22f),CityArea(CityZone.EAST_SIDE,51f,17f,22f,22f),
+ CityArea(CityZone.HELLS_KITCHEN,17f,39f,26f,23f),CityArea(CityZone.MIDTOWN,43f,39f,31f,23f),
+ CityArea(CityZone.GREENWICH,20f,62f,26f,18f),CityArea(CityZone.CHINATOWN,46f,62f,32f,18f),CityArea(CityZone.FINANCIAL,30f,80f,43f,20f))
+fun zonePoint(zone: CityZone,slot: Int=0): Offset {
+ val area=cityAreas.first{it.zone==zone}
+ // A 3×3 grid inside each polygon, away from the shoreline and its neighbours.
+ return cityPoint(area.x+area.w*(.2f+(slot%3)*.3f),area.y+area.d*(.2f+(slot/3)*.3f))
+}
+fun districtPoint(d: District,slot: Int=0)=zonePoint(when(d){District.DOWNTOWN->CityZone.FINANCIAL;District.PORT->CityZone.WEST_SIDE;District.INDUSTRIAL_ZONE->CityZone.HELLS_KITCHEN;District.SUBURBS->CityZone.GREENWICH},slot)
+val cityHq=Offset(51f,89f)
+fun DrawScope.cityZonePath(area: CityArea): Path {
+ val points=listOf(cityPoint(area.x,area.y),cityPoint(area.x+area.w,area.y),cityPoint(area.x+area.w,area.y+area.d),cityPoint(area.x,area.y+area.d))
+ val rect=Path().apply{points.forEachIndexed{i,q->if(i==0)moveTo(q.x*size.width,q.y*size.height)else lineTo(q.x*size.width,q.y*size.height)};close()}
+ val shore=Path().apply{listOf(Offset(16f,-6f),Offset(72f,-6f),Offset(74f,38f),Offset(77f,62f),Offset(85f,74f),Offset(79f,84f),Offset(72f,90f),Offset(68f,99f),Offset(57f,104f),Offset(43f,103f),Offset(31f,97f),Offset(29f,87f),Offset(23f,82f),Offset(18f,70f),Offset(15f,62f),Offset(17f,39f),Offset(13f,22f)).forEachIndexed{i,t->val q=cityPoint(t.x,t.y);if(i==0)moveTo(q.x*size.width,q.y*size.height)else lineTo(q.x*size.width,q.y*size.height)};close()}
+ return Path.combine(PathOperation.Intersect,rect,shore)
+}
+fun DrawScope.drawCity(sweep: Float){CityRenderer(this).draw()}
+
+/** A miniature architectural model, rather than a repeated set of tower icons. */
+private class CityRenderer(val scope: DrawScope){
+ val size get()=scope.size
+ val scale get()=min(size.width/230f,size.height/135f)
+ val edge=Color(0xFF71B7B0);val dim=Color(0xFF245258)
+ fun p(u: Float,v: Float,z: Float=0f): Offset{val q=cityPoint(u,v);return Offset(q.x*size.width-z*scale*.35f,q.y*size.height-z*scale)}
+ fun points(u: Float,v: Float,w: Float,d: Float)=listOf(Offset(u,v),Offset(u+w,v),Offset(u+w,v+d),Offset(u,v+d))
+ fun polygon(pts: List<Offset>,fill: Color,line: Color?=null,width: Float=.16f)=with(scope){
+   val path=Path().apply{pts.forEachIndexed{i,q->if(i==0)moveTo(q.x,q.y)else lineTo(q.x,q.y)};close()}
+   drawPath(path,fill);if(line!=null)drawPath(path,line,style=Stroke((width*scale).coerceAtLeast(.55f)))
+ }
+ fun ground(pts: List<Offset>,fill: Color,line: Color?=null)=polygon(pts.map{p(it.x,it.y)},fill,line)
+ fun rect(u: Float,v: Float,w: Float,d: Float,c: Color,line: Color?=null,z: Float=0f)=polygon(points(u,v,w,d).map{p(it.x,it.y,z)},c,line)
+ fun line(a: Offset,b: Offset,color: Color=edge,width: Float=.15f)=scope.drawLine(color,a,b,(width*scale).coerceAtLeast(.5f))
+ fun building(foot: List<Offset>,h: Float,tone: Int=0,detail: Boolean=true){
+   val roof=listOf(Color(0xFF255B60),Color(0xFF326B6A),Color(0xFF1F505B),Color(0xFF3B706B))[tone.mod(4)]
+   ground(foot.map{it+Offset(h*.6f,h*.5f)},Color.Black.copy(alpha=.23f))
+   for(i in foot.indices){val a=foot[i];val b=foot[(i+1)%foot.size];if(b.y>a.y || b.x<a.x){
+      polygon(listOf(p(a.x,a.y,h),p(b.x,b.y,h),p(b.x,b.y),p(a.x,a.y)),if(b.y>a.y)Color(0xFF123B47)else Color(0xFF194B51),edge.copy(alpha=.45f))
+      if(detail)for(f in 1..(h/1.5f).toInt()){val z=f*1.3f;if(z<h)line(p(a.x,a.y,z),p(b.x,b.y,z),edge.copy(alpha=.22f),.10f)}
+   }}
+   polygon(foot.map{p(it.x,it.y,h)},roof,edge.copy(alpha=.65f))
+   if(detail){
+      val center=Offset(foot.map{it.x}.average().toFloat(),foot.map{it.y}.average().toFloat())
+      polygon(foot.map{q->val t=center+(q-center)*.80f;p(t.x,t.y,h+.08f)},Color.Transparent,edge.copy(alpha=.23f),.10f)
+   }
+ }
+ fun block(u: Float,v: Float,w: Float,d: Float,h: Float,tone: Int=0,detail: Boolean=true)=building(points(u,v,w,d),h,tone,detail)
+ fun house(u: Float,v: Float,w: Float=2.4f,d: Float=2.5f,tone: Int=0){
+   block(u,v,w,d,1.2f,tone)
+   polygon(listOf(p(u,v,1.2f),p(u+w/2,v,2.3f),p(u+w/2,v+d,2.3f),p(u,v+d,1.2f)),Color(0xFF437B76),edge.copy(alpha=.55f))
+   polygon(listOf(p(u+w/2,v,2.3f),p(u+w,v,1.2f),p(u+w,v+d,1.2f),p(u+w/2,v+d,2.3f)),Color(0xFF255257),edge.copy(alpha=.5f))
+ }
+ fun courtyard(u: Float,v: Float,w: Float,d: Float,h: Float){
+   rect(u,v,w,d,Color(0xFF1B4446))
+   val a=1.5f
+   building(listOf(Offset(u,v),Offset(u+w,v),Offset(u+w,v+d),Offset(u+w-a,v+d),Offset(u+w-a,v+a),Offset(u+a,v+a),Offset(u+a,v+d),Offset(u,v+d)),h,1)
+   for(i in 0..2)tree(u+w/2,v+3+i*2.1f)
+ }
+ fun tree(u: Float,v: Float)=with(scope){val q=p(u,v,.6f);drawCircle(Color(0xFF173C3A),scale*.8f,q+Offset(scale*.3f,scale*.4f));drawCircle(Color(0xFF39766A),scale*.63f,q);drawCircle(Color(0xFF71AA84).copy(alpha=.2f),scale*.35f,q-Offset(scale*.2f,scale*.2f))}
+ fun ellipse(u: Float,v: Float,rx: Float,ry: Float,z: Float=0f)=List(48){i->val a=i*PI/24;p(u+cos(a).toFloat()*rx,v+sin(a).toFloat()*ry,z)}
+ fun stadium(u: Float,v: Float){
+   polygon(ellipse(u,v,6.5f,4.5f),Color(0xFF10363D),edge.copy(alpha=.5f))
+   polygon(ellipse(u,v,6.5f,4.5f,1.5f),Color(0xFF39746E),edge)
+   polygon(ellipse(u,v,5.2f,3.3f,1.55f),Color(0xFF0C3039),edge.copy(alpha=.7f))
+   polygon(ellipse(u,v,4.7f,2.9f,1.55f),Color(0xFF235C51),edge.copy(alpha=.4f))
+   rect(u-3.5f,v-1.8f,7f,3.6f,Color(0xFF306C59),edge.copy(alpha=.5f),1.6f)
+   line(p(u,v-1.8f,1.7f),p(u,v+1.8f,1.7f),edge.copy(alpha=.6f))
+   for(a in 0..15){val t=a*PI/8;line(p(u+cos(t).toFloat()*5.3f,v+sin(t).toFloat()*3.3f,1.6f),p(u+cos(t).toFloat()*6.3f,v+sin(t).toFloat()*4.3f,1.6f),edge.copy(alpha=.65f))}
+ }
+ fun tank(u: Float,v: Float){polygon(ellipse(u,v,1.6f,1.5f),Color(0xFF0B2934));polygon(ellipse(u,v,1.6f,1.5f,2.5f),Color(0xFF3E716C),edge);polygon(ellipse(u,v,1.2f,1.1f,2.6f),Color.Transparent,edge.copy(alpha=.45f))}
+ fun plant(u: Float,v: Float){
+   block(u,v,7f,4f,2f,2)
+   for(i in 0..3){val x=u+i*1.75f;polygon(listOf(p(x,v,2f),p(x+1.3f,v,3f),p(x+1.3f,v+4,3f),p(x,v+4,2f)),Color(0xFF396E69),edge.copy(alpha=.5f))}
+   block(u+1,v+4.5f,1f,1f,6f,2);block(u+3,v+4.5f,1f,1f,5f,2)
+   tank(u+6,v+6);tank(u+10,v+2);tank(u+10,v+6)
+ }
+ fun civic(u: Float,v: Float){
+   block(u,v,8f,7f,1f,1);block(u+1,v+1,6f,5f,2.5f,1);block(u+2,v+1.5f,4f,3.5f,3.7f,3)
+   for(i in 0..5)block(u+.7f+i*1.1f,v+6, .45f,.6f,2.8f,3,false)
+   for(i in 0..2)rect(u-1-i*.4f,v+7+i*.4f,10f+i*.8f,.3f,Color(0xFF48756C))
+ }
+ fun plaza(u: Float,v: Float){
+   rect(u,v,9f,8f,Color(0xFF285451),edge.copy(alpha=.25f))
+   polygon(ellipse(u+4.5f,v+4,2.5f,2.4f),Color(0xFF346B65),edge)
+   polygon(listOf(p(u+3.4f,v+4),p(u+5.4f,v+4),p(u+4.5f,v+4,7f)),Color(0xFF4D8D83),edge)
+   for(i in 0..3){tree(u+1+i*2.3f,v+.7f);tree(u+1+i*2.3f,v+7.3f)}
+ }
+ fun draw()=with(scope){
+   drawRect(Brush.verticalGradient(listOf(Color(0xFF042832),Color(0xFF021821))))
+   for(i in 0..110 step 4){line(p(i.toFloat(),-10f),p(i.toFloat(),110f),dim.copy(alpha=.12f),.08f);line(p(-10f,i.toFloat()),p(110f,i.toFloat()),dim.copy(alpha=.12f),.08f)}
+   val outline=listOf(Offset(16f,-6f),Offset(72f,-6f),Offset(74f,38f),Offset(77f,62f),Offset(85f,74f),Offset(79f,84f),Offset(72f,90f),Offset(68f,99f),Offset(57f,104f),Offset(43f,103f),Offset(31f,97f),Offset(29f,87f),Offset(23f,82f),Offset(18f,70f),Offset(15f,62f),Offset(17f,39f),Offset(13f,22f))
+   ground(outline.map{it+Offset(0f,1f)},Color(0xFF0B303B),Color(0xFF21758A))
+   ground(outline,Color(0xFF133C43),edge.copy(alpha=.5f))
+   // Piers and bridge connections establish a continuous coastal city rather than floating slabs.
+   for(v in listOf(8f,15f,45f,51f,67f,74f))rect(7f,v,10f,1.4f,Color(0xFF164553),dim)
+   for(v in listOf(24f,56f,80f)){
+      rect(72f,v,27f,1.8f,Color(0xFF143B46),dim);line(p(72f,v),p(99f,v),Color(0xFF43818A),.25f)
+      for(u in listOf(77f,86f,95f))line(p(u,v),p(u,v,3f),edge.copy(alpha=.45f))
+   }
+   for(u in listOf(18f,27f,34f,43f,51f,62f,72f))line(p(u,-4f),p(u,96f),Color(0xFF082A35),1.2f)
+   for(v in 4..98 step 6)line(p(15f,v.toFloat()),p(if(v>80)72f else 77f,v.toFloat()),Color(0xFF082A35),1.0f)
+   // Every lot is deterministic, but has a different footprint, roof height and roof equipment.
+   for(row in 0..15)for(col in 0..7){
+      val u=18.5f+col*7f;val v=1f+row*6f
+      if(v>82 && (u<31 || u>69))continue
+      if(v>96 && (u<39 || u>62))continue
+      if(u in 34f..50f && v in 18f..38f)continue
+      if(u in 21f..33f && v in 5f..15f)continue
+      if(u in 52f..66f && v in 41f..51f)continue
+      if(u in 20f..33f && v in 42f..53f)continue
+      if(u in 40f..53f && v in 67f..77f)continue
+      if(u in 46f..60f && v in 84f..94f)continue
+      val seed=((row*73856093 xor col*19349663) ushr 2)%13
+      when(seed%5){
+       0->courtyard(u,v,5.4f,4.3f,if(v>80)3.5f else 2.5f)
+       1->{for(a in 0..1)for(b in 0..1)house(u+a*2.9f,v+b*2.4f,2.2f,1.8f,(row+col)%4)}
+       2->{block(u,v,2.4f,3.8f,2f+seed*.28f,seed);block(u+3,v+.8f,2.3f,3f,1.7f+seed*.18f,seed+1)}
+       3->{building(listOf(Offset(u,v),Offset(u+5.5f,v),Offset(u+5.5f,v+1.5f),Offset(u+2,v+1.5f),Offset(u+2,v+4.3f),Offset(u,v+4.3f)),2.4f,seed);block(u+3,v+2.2f,2.5f,2f,1.4f,seed+1)}
+       else->{for(a in 0..2)block(u+a*1.9f,v,1.5f,4.1f,1.7f+(a+row)%3*.7f,seed+a)}
+      }
+   }
+   // Major landmarks break the residential texture: stadium, park, factory, civic hall and plaza.
+   stadium(27f,10f);plant(22f,44f);civic(54f,43f);plaza(42f,69f)
+   rect(34.5f,18.5f,15.5f,19f,Color(0xFF123D35),dim)
+   for(a in 0..4)for(b in 0..7){val u=35.5f+a*3f;val v=19.5f+b*2.3f;if((a*3+b)%5!=0)tree(u,v)}
+   polygon(ellipse(42f,28f,3f,5f),Color(0xFF103642),dim)
+   line(p(35f,20f),p(49f,36f),Color(0xFF426A54),.7f)
+   // Distinct financial skyline, stepped tower and agency block.
+   block(48f,85f,4f,4f,4f,1);block(49f,86f,2f,2f,7f,3)
+   block(55f,87f,3f,4.5f,6f,2);block(55.7f,88f,1.6f,2.5f,8f,2)
+   block(cityHq.x-2,cityHq.y+2,5f,3f,2.5f,3)
+   polygon(ellipse(cityHq.x+.5f,cityHq.y+3.5f,1.1f,.9f,2.6f),Color.Transparent,Color(0xFFE7C778))
+   // Rail terminal and rows of port sheds.
+   for(i in 0..2){block(20f+i*3.5f,63f,2.6f,8f,1.5f,i);for(j in 0..3)line(p(20.3f+i*3.5f,63f+j*2,1.6f),p(22.3f+i*3.5f,63f+j*2,1.6f),edge.copy(alpha=.35f))}
+   // Atmospheric pools of light are restrained so mission markers retain priority.
+   for(q in listOf(p(28f,12f),p(60f,42f),p(43f,70f))){drawCircle(Brush.radialGradient(listOf(Color(0xFF93CFC0).copy(alpha=.09f),Color.Transparent),q,size.minDimension*.18f),size.minDimension*.18f,q)}
+   for(y in 0..size.height.toInt() step 5)drawLine(Color.Black.copy(alpha=.035f),Offset(0f,y.toFloat()),Offset(size.width,y.toFloat()),1f)
+ }
 }
 
 enum class IncidentIcon { BANK, FIRE, BIOHAZARD, BOLT, SHIELD, SHIP, BOSS }

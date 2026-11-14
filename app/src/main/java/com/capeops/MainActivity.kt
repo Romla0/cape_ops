@@ -32,7 +32,7 @@ class MainActivity: ComponentActivity(){
  "morning"->MorningBaseScreen(u,vm)
  "evening"->EveningReportScreen(u,vm)
  "journal"->u.shift?.let{s->ShiftJournalScreen(s,u.campaign.day){vm.screen(if(s.finished)"evening" else "shift")}}
- "shift"->u.shift?.let{s->ShiftScreen(s,u.campaign.day,u.speed,vm::speed,vm::rest,vm::open,onMenu={vm.screen("menu")},onHero={vm.pause();inspectedHero=it});u.open?.let{id->s.missions.find{it.config.id==id}?.let{m->DispatchModal(s,m,vm::close,vm::dispatch,{vm.signature(m.config.id,it)})}};if(s.pendingDilemma!=null)DilemmaModal(s,vm::choice,{hero->s.pendingDilemma?.let{vm.signature(it,hero)}})}
+ "shift"->u.shift?.let{s->ShiftScreen(s,u.campaign.day,u.speed,vm::speed,vm::rest,vm::open,onMenu={vm.screen("menu")},onHero={vm.pause();inspectedHero=it},onEnd=vm::finishDay);u.open?.let{id->s.missions.find{it.config.id==id}?.let{m->DispatchModal(s,m,vm::close,vm::dispatch,{vm.signature(m.config.id,it)})}};if(s.pendingDilemma!=null)DilemmaModal(s,vm::choice,{hero->s.pendingDilemma?.let{vm.signature(it,hero)}})}
  else->MainMenuScreen(u,vm)
  }
  if(inspectedHero!=null)HeroProfileDialog(u.campaign.copy(roster=u.shift?.heroes?:u.campaign.roster),inspectedHero!!){inspectedHero=null}

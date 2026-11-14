@@ -17,7 +17,7 @@ class GameViewModel(app: Application): AndroidViewModel(app){
  private fun restore(): GameUi {
  var u=runCatching{prefs.getString("save",null)?.let{json.decodeFromString<GameUi>(it)}}.getOrNull()?:GameUi()
  u.shift?.takeIf{it.finished}?.let{u=u.copy(campaign=ArchiveMath.record(u.campaign,it))}
- u=u.copy(speed=0,open=null,campaign=u.campaign.copy(roster=u.campaign.roster.map{HeroRules.upgrade(it)}),shift=u.shift?.let{s->if(s.finished)s else s.copy(heroes=s.heroes.map{HeroRules.upgrade(it)})})
+ u=u.copy(speed=0,open=null,campaign=u.campaign.copy(cityReputation=CityProgress.peak(u.campaign),roster=u.campaign.roster.map{HeroRules.upgrade(it)}),shift=u.shift?.let{s->if(s.finished)s else ShiftSimulator.evacuateInjured(s.copy(cityReputation=maxOf(CityProgress.peak(u.campaign),CityProgress.peak(s)),missions=if(s.missions.any{it.config.cityZone==null})CityProgress.assign(s.missions,maxOf(CityProgress.peak(u.campaign),CityProgress.peak(s)))else s.missions,heroes=s.heroes.map{HeroRules.upgrade(it)}))})
  if(u.screen in setOf("archive_report","archive_journal") && u.campaign.archive.none{it.day==u.archiveDay})u=u.copy(screen="archive",archiveDay=null)
  return u
  }
@@ -36,12 +36,13 @@ class GameViewModel(app: Application): AndroidViewModel(app){
  fun pause()=set{it.copy(speed=0)}
  fun speed(v: Int)=set{it.copy(speed=v.coerceIn(0,2))}
  fun newGame(mode: Mode,dev: Boolean=false)=set{u->if(mode==Mode.ENDLESS && "endless" !in u.campaign.unlocks && !dev)u else u.copy(campaign=CampaignEngine.initial().copy(mode=mode,alp=u.campaign.alp,unlocks=u.campaign.unlocks,hq=u.campaign.hq,dispatcher=u.campaign.dispatcher),shift=null,screen="morning",speed=0,market=emptyList(),marketNote="",archiveDay=null,archiveReturn="menu")}
+ fun finishDay()=set{u->u.shift?.takeIf{!it.finished}?.let{s->val closed=ShiftSimulator.endEarly(s);u.copy(shift=closed,campaign=CampaignEngine.evening(u.campaign,closed),screen="evening",speed=0,open=null)}?:u}
  fun begin()=set{u->if(u.campaign.active.size!=5)u else u.copy(shift=ShiftSimulator.start(u.campaign),screen="shift",speed=1,open=null)}
  fun next()=set{u->
  if(u.screen!="evening" || u.shift?.finished!=true || u.campaign.outcome!=Outcome.PLAYING)u
  else u.copy(campaign=CampaignEngine.next(ArchiveMath.record(u.campaign,u.shift)),screen="morning",shift=null,market=emptyList(),marketNote="")
  }
- fun open(id: String)=set{u->if(u.shift?.missions?.any{it.config.id==id && it.state !in listOf(MissionState.SUCCESS,MissionState.FAILED,MissionState.IGNORED)}==true)u.copy(open=id)else u}
+ fun open(id: String)=set{u->if(u.shift?.missions?.any{it.config.id==id && MissionMath.visible(it,u.shift.elapsed)}==true)u.copy(open=id)else u}
  fun close()=set{it.copy(open=null)}
  fun dispatch(ids: List<String>)=set{u->u.shift?.let{s->u.open?.let{id->u.copy(shift=ShiftSimulator.dispatch(s,id,ids),open=null)}}?:u}
  fun rest(id: String)=set{u->u.shift?.let{u.copy(shift=ShiftSimulator.rest(it,id))}?:u}

@@ -4,7 +4,7 @@ import com.capeops.engine.model.*
 
 object SignatureEngine {
     fun canUse(s: ShiftState,m: Mission,h: Hero): Boolean {
-        if(s.finished || h.signatureUsed || h.id !in m.squad || HeroRules.signature(h)==null)return false
+        if(s.finished || HeroStatus.INJURED in h.statuses || h.signatureUsed || h.id !in m.squad || HeroRules.signature(h)==null)return false
         val kind=HeroRules.signature(h)!!.kind
         return when(kind){
             SignatureKind.TELEPORT->m.state==MissionState.EN_ROUTE

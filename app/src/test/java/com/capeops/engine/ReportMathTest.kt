@@ -53,7 +53,7 @@ class ReportMathTest {
 
     @Test fun ignoredCallsDistinguishQueueTimeoutAndShiftEnd() {
         val config=SeedDatabase.missions[0].copy(wait=500.0)
-        val queue=ShiftSimulator.tick(ShiftState(listOf(hero),List(5){Mission(config.copy(id="$it"),0.0)}),.5)
+        val queue=ShiftSimulator.tick(ShiftState(listOf(hero),List(5){Mission(config.copy(id="$it"),0.0)},cityReputation=150),.5)
         assertEquals(ResolutionReason.QUEUE_OVERFLOW,queue.events.single().reason)
         val timeout=ShiftSimulator.tick(ShiftState(listOf(hero),listOf(Mission(config.copy(wait=.5),0.0))),.5)
         assertEquals(ResolutionReason.WAIT_TIMEOUT,timeout.events.single().reason)

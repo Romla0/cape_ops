@@ -1,6 +1,7 @@
 package com.capeops.ui
 
 import androidx.compose.runtime.*
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -18,9 +19,12 @@ import com.capeops.data.SeedDatabase
 @Composable fun HeroDossier(c: CampaignState,onCampaign:((CampaignState)->CampaignState)->Unit,initialHeroId: String?=null,readOnly: Boolean=false){
  var selected by remember{mutableStateOf(initialHeroId?:c.roster.firstOrNull()?.id)}
  var tab by remember{mutableIntStateOf(0)}
+ val pulse=androidx.compose.animation.core.rememberInfiniteTransition(label="upgrade points")
+ val pointGlow by pulse.animateFloat(.6f,1f,androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(900),androidx.compose.animation.core.RepeatMode.Reverse),label="available point")
  val wideLayout=androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp>=660
  val hero=c.roster.firstOrNull{it.id==selected}?:c.roster.firstOrNull()?:return
- Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(8.dp)){
+ LaunchedEffect(hero.id){if(hero.statuses.isNotEmpty())tab=2}
+ Column(Modifier.fillMaxWidth().border(2.dp,rarityColor(hero.rarity)).padding(8.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){
        listOf("＋ РАЗВИТИЕ","★ СИЛЫ","ⓘ ИНФО").forEachIndexed{i,title->
           TextButton(onClick={tab=i},modifier=Modifier.weight(1f).height(32.dp).background(if(tab==i)Amber else Color(0xFF2C5553)),contentPadding=PaddingValues(8.dp)){
@@ -32,25 +36,15 @@ import com.capeops.data.SeedDatabase
        val wide=maxWidth>=660.dp
        val identity: @Composable (Modifier)->Unit={mod->PaperPanel("ЛИЧНОЕ ДЕЛО / ${hero.rank} • ${hero.rarity.label()}",mod){
           Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-             Canvas(Modifier.width(if(wide)110.dp else 120.dp).height(if(wide)150.dp else 182.dp).clipToBounds()){
-                drawRect(Brush.radialGradient(listOf(Color(0xFFBCC7B3),Paper),center,size.maxDimension))
-                val k=minOf(size.width/100f,size.height/150f)
-                withTransform({translate((size.width-100*k)/2,6f);scale(k,k,pivot=Offset.Zero)}){
-                   // Extended figure plate, with the existing character's distinctive upper-body illustration.
-                   val suit=Color(0xFF243F49)
-                   val legs=Path().apply{moveTo(31f,85f);lineTo(68f,85f);lineTo(78f,133f);lineTo(57f,134f);lineTo(49f,108f);lineTo(43f,134f);lineTo(24f,134f);close()}
-                   drawPath(legs,suit);drawLine(PaperDark,Offset(49f,99f),Offset(49f,117f),1f)
-                   drawHeroPortrait(hero.id)
-                }
-             }
+             HeroPortraitPlate(hero,Modifier.width(if(wide)120.dp else 132.dp).height(if(wide)160.dp else 182.dp).clipToBounds().border(2.dp,rarityColor(hero.rarity)))
              Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)){
                 Text(hero.name,color=Ink,fontSize=21.sp,lineHeight=23.sp,fontWeight=FontWeight.Black)
-                Text("УРОВЕНЬ ${hero.level} / XP ${hero.xp}",color=MutedInk,fontSize=10.sp)
-                Text(HeroRules.tag(hero)?.label()?:"ГЕРОЙ АГЕНТСТВА",color=Ink,fontSize=10.sp)
-                Text("$${hero.salary} / ДЕНЬ",color=MutedInk,style=Numbers.copy(fontSize=10.sp))
+                Text("УРОВЕНЬ ${hero.level} / XP ${hero.xp}",color=MutedInk,fontSize=12.sp)
+                Text(HeroRules.tag(hero)?.label()?:"ГЕРОЙ АГЕНТСТВА",color=Ink,fontSize=12.sp)
+                Text("$${hero.salary} / ДЕНЬ",color=MutedInk,style=Numbers.copy(fontSize=12.sp))
                 val active=hero.id in c.active
                 OutlinedButton(onClick={onCampaign{BaseEngine.active(it,hero.id)}},enabled=!readOnly && (active || c.active.size<5),contentPadding=PaddingValues(6.dp)){
-                   Text(if(active)"✓ НА СМЕНЕ" else "+ НА СМЕНУ",color=Ink,fontSize=10.sp)
+                   Text(if(HeroStatus.INJURED in hero.statuses)"МЕДОТСЕК" else if(active)"✓ НА СМЕНЕ" else "+ НА СМЕНУ",color=Ink,fontSize=12.sp)
                 }
              }
           }
@@ -59,25 +53,26 @@ import com.capeops.data.SeedDatabase
           when(tab){
              0->{
                 StatAxis.entries.forEach{axis->Row(Modifier.fillMaxWidth().border(.5.dp,Frame).padding(start=8.dp),verticalAlignment=Alignment.CenterVertically){
-                   Text(axis.label(),Modifier.weight(1f),color=Ink,fontSize=12.sp)
-                   Text(decimal(hero.stats[axis]),color=Ink,style=Numbers)
+                   Text(axis.label(),Modifier.weight(1f),color=Ink,fontSize=14.sp)
+                   Text(decimal(hero.stats[axis]),color=Ink,style=Numbers.copy(fontSize=16.sp))
                    TextButton(onClick={onCampaign{BaseEngine.stat(it,hero.id,axis)}},enabled=!readOnly && hero.statPoints>0 && hero.stats[axis]<10,contentPadding=PaddingValues(0.dp),modifier=Modifier.size(if(wide)28.dp else 38.dp)){
-                      Text("+",color=if(hero.statPoints>0 && hero.stats[axis]<10)Ink else Frame,fontSize=18.sp)
+                      Text("+",modifier=Modifier.background(if(!readOnly && hero.statPoints>0 && hero.stats[axis]<10)Amber.copy(alpha=pointGlow) else PaperDark).padding(horizontal=5.dp),color=if(!readOnly && hero.statPoints>0 && hero.stats[axis]<10)Ink else MutedInk,fontSize=20.sp)
                    }
                 }}
-                Text("Очки выдаются с новым уровнем. Максимум стата — 10.",color=MutedInk,fontSize=10.sp,lineHeight=14.sp)
+                Text(if(readOnly)"Развитие доступно утром на базе. Очков: ${hero.statPoints}." else if(hero.statPoints==0)"Нет свободных очков. Новый уровень даёт очки развития." else "Очков развития: ${hero.statPoints}. Максимум стата — 10.",color=MutedInk,fontSize=10.sp,lineHeight=14.sp)
                 if(!readOnly && hero.perkPoints>0){Text("ВЫБРАТЬ ПЕРК / ${hero.perkPoints}",color=Ink,fontSize=11.sp);SeedDatabase.perks.filter{it.id !in hero.perks}.forEach{perk->TextButton(onClick={onCampaign{BaseEngine.perk(it,hero.id,perk.id)}}){Text(perk.name,color=Ink,fontSize=11.sp)}}}
              }
              1->{
                 HeroRules.signature(hero)?.let{power->Text(power.name,color=Ink,fontSize=19.sp,lineHeight=23.sp,fontWeight=FontWeight.Bold);Text(power.description,color=Ink,fontSize=13.sp,lineHeight=18.sp)}
-                Text("1 ПРИМЕНЕНИЕ ЗА СМЕНУ",color=MutedInk,fontSize=10.sp)
+                Text("1 ПРИМЕНЕНИЕ ЗА СМЕНУ",color=MutedInk,fontSize=12.sp)
                 Text("Применяется в окне назначенной миссии. Хронос автоматически отменяет первый неудачный бросок.",color=MutedInk,fontSize=11.sp,lineHeight=16.sp)
                 HorizontalDivider(color=Frame)
                 hero.perks.forEach{Text(perkLabel(it),color=Ink,fontSize=12.sp,lineHeight=16.sp)}
              }
              else->{
                 Text(hero.temperament.label(),color=Ink,fontSize=13.sp,lineHeight=18.sp)
-                Text("Базовые статы показаны справа. Статусы, темперамент, перки, штаб и состав отряда меняют результат миссии.",color=MutedInk,fontSize=11.sp,lineHeight=16.sp)
+                Text("Базовые статы показаны на радаре. Статусы, темперамент, перки, штаб и состав отряда меняют результат миссии.",color=MutedInk,fontSize=11.sp,lineHeight=16.sp)
+                if(HeroStatus.INJURED in hero.statuses)Text("ТРЕБУЕТСЯ ЛЕЧЕНИЕ • Назначение на задания заблокировано",color=Color(0xFFAA3328),fontSize=14.sp,lineHeight=18.sp)
                 if(hero.statuses.isEmpty())Text("Медотсек: допущен к работе",color=Color(0xFF28695E),fontSize=12.sp)
                 hero.statuses.forEach{status->
                    if(status==HeroStatus.FATIGUED)Text("Усталость: назначьте отдых во время смены.",color=Ink,fontSize=12.sp)
@@ -91,7 +86,7 @@ import com.capeops.data.SeedDatabase
        else Column(verticalArrangement=Arrangement.spacedBy(8.dp)){identity(Modifier.fillMaxWidth());details(Modifier.fillMaxWidth());chart(Modifier.fillMaxWidth())}
     }
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){
-       c.roster.forEach{h->HeroFileCard(h,Modifier.width(if(wideLayout)72.dp else 84.dp).height(if(wideLayout)60.dp else 116.dp),h.id==hero.id){selected=h.id}}
+       c.roster.forEach{h->HeroFileCard(h,Modifier.width(if(wideLayout)72.dp else 84.dp).height(if(wideLayout)86.dp else 126.dp),h.id==hero.id){selected=h.id}}
     }
  }
 }
@@ -99,7 +94,7 @@ import com.capeops.data.SeedDatabase
 @Composable fun HeroProfileDialog(c: CampaignState,heroId: String,onClose:()->Unit){
  androidx.compose.ui.window.Dialog(onDismissRequest=onClose,properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
     ImmersiveDialogChrome()
-    Column(Modifier.fillMaxSize().opsBackdrop().safeDrawingPadding().padding(12.dp)){
+    Column(Modifier.fillMaxSize().dossierEntrance().opsBackdrop().safeDrawingPadding().padding(12.dp)){
        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
           Text("ДОСЬЕ АГЕНТА / СМЕНА НА ПАУЗЕ",color=Paper,fontSize=11.sp)
           TextButton(onClick=onClose,modifier=Modifier.height(32.dp)){Text("ЗАКРЫТЬ",color=Paper)}

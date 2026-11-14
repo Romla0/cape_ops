@@ -24,21 +24,22 @@ object WaveDirector {
     fun squads(heroes: List<Hero>, cap: Int): List<List<Hero>> =
         (1 until (1 shl heroes.size)).map { mask ->
             heroes.filterIndexed { i, _ -> mask and (1 shl i) != 0 }
-        }.filter { it.size <= cap }
+        }.filter { it.size <= cap && it.none{h->HeroStatus.INJURED in h.statuses} }
 
-    fun schedule(heroes: List<Hero>, day: Int, mode: Mode, hq: String, dispatcher: Set<String>) =
-        plan(heroes, day, mode, hq, dispatcher).map { it.mission }
+    fun schedule(heroes: List<Hero>, day: Int, mode: Mode, hq: String, dispatcher: Set<String>,cityReputation: Int?=null) =
+        plan(heroes, day, mode, hq, dispatcher,cityReputation).map { it.mission }
 
-    fun plan(heroes: List<Hero>, day: Int, mode: Mode, hq: String, dispatcher: Set<String>): List<PlannedCall> {
+    fun plan(heroes: List<Hero>, day: Int, mode: Mode, hq: String, dispatcher: Set<String>,cityReputation: Int?=null): List<PlannedCall> {
         require(heroes.size in 1..5 && heroes.map { it.id }.distinct().size == heroes.size)
         val crisis = if (mode == Mode.ENDLESS) (day - 1) / 3 else 0
         val crimes = (crisis + 2) / 3
         val tech = (crisis + 1) / 3
-        val tiers = when { day < 4 -> listOf("D", "C"); day < 8 -> listOf("D", "C", "B"); else -> listOf("D", "C", "B", "A", "S") }
-        val boss=SeedDatabase.bossForDay(day,mode)?.let{SeedDatabase.bossMission(it)}
+        val tiers = if(cityReputation!=null && cityReputation<50)listOf("D","C")else if(cityReputation!=null && cityReputation<300)listOf("D","C","B")else if(cityReputation!=null)listOf("D","C","B","A","S")else when { day < 4 -> listOf("D", "C"); day < 8 -> listOf("D", "C", "B"); else -> listOf("D", "C", "B", "A", "S") }
+        val boss=SeedDatabase.bossForDay(day,mode)?.let{val cfg=SeedDatabase.bossMission(it);if(cityReputation==null)cfg else CityProgress.assign(listOf(Mission(cfg,0.0)),cityReputation).first().config}
         val candidates = SeedDatabase.missions.filter { it.tier in tiers }.map { m ->
             fun requirements(stats: Stats) = Stats(stats.values.mapIndexed { i, v -> v + if (i == 2) tech.toDouble() else 0.0 })
-            m.copy(requirements = requirements(m.requirements),
+            val assigned=if(cityReputation==null)m else CityProgress.assign(listOf(Mission(m,0.0)),cityReputation).first().config
+            assigned.copy(requirements = requirements(m.requirements),
                 chain = m.chain?.let { it.copy(requirements = requirements(it.requirements)) },
                 wait = m.wait * .85.pow(crimes))
         }
@@ -49,7 +50,7 @@ object WaveDirector {
         val deployments = heroes.associate { it.id to 0 }.toMutableMap()
         val useCount = mutableMapOf<String, Int>()
         val result = mutableListOf<PlannedCall>()
-        val budget = capacity(heroes.size) * 1.15.pow(crimes)
+        val budget = capacity(heroes.count{HeroStatus.INJURED !in it.statuses}) * 1.15.pow(crimes)
         fun tickCeiling(t: Double) = ceil(t * 2 - 1e-9) / 2
         fun prepared(raw: List<Hero>): List<Hero> {
             val conflict=!HeroRules.hasLux(raw) && raw.any{it.temperament==Temperament.SKEPTIC} && raw.any{it.temperament==Temperament.BERSERKER}
@@ -101,7 +102,8 @@ object WaveDirector {
                     .thenBy { it.start }.thenBy { it.duration * it.squad.size })
                 if (ordered.isEmpty()) {
                     if(bossSlot){
-                        val available=heroes.minByOrNull{readyAt.getValue(it.id)}!!
+                        val available=heroes.filter{HeroStatus.INJURED !in it.statuses}.minByOrNull{readyAt.getValue(it.id)}
+                        if(available==null){result+=PlannedCall(Mission(boss!!.copy(id="d${day}_boss"),60.0),emptyList(),60.0,60.0,emptyMap(),0.0,0,false);continue}
                         val start=tickCeiling(max(spawn,readyAt.getValue(available.id)))
                         val duration=2*tickCeiling(TravelMath.duration(listOf(available),boss!!.district,hq,dispatcher,boss))+boss.execution+boss.chain!!.execution
                         result+=PlannedCall(Mission(boss.copy(id="d${day}_boss"),60.0),listOf(available.id),start,start+duration,mapOf(available.id to start+duration),duration,RadarMath.calculate(listOf(available),boss,hq=hq).percent,false)

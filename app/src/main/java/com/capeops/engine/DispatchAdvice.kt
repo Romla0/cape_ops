@@ -13,7 +13,7 @@ object DispatchAdvice {
         val config=ShiftSimulator.config(m)
         if(squad.size>=config.maxSlots)return emptyList()
         val before=if(squad.isEmpty())0 else RadarMath.calculate(squad,config,s.pairs,s.hq,m.dilemmaMod).percent
-        return s.heroes.filter{it.id !in selected && it.deployment==DeploymentState.READY}.map{h->
+        return s.heroes.filter{it.id !in selected && HeroRules.deployable(it)}.map{h->
             val percent=RadarMath.calculate(squad(s,m,selected+h.id),config,s.pairs,s.hq,m.dilemmaMod).percent
             HeroDispatchPreview(h,percent,percent-before)
         }.sortedWith(compareByDescending<HeroDispatchPreview>{it.percent}.thenBy{it.hero.id})

@@ -131,3 +131,6 @@ Four ordered v2 upgrades and the campaign archive are complete. See V2_IMPLEMENT
 - Hero dossier: three tabs, large native vector figure, upgrade controls, radar, roster strip and read-only inspection during shifts.
 - Responsive portrait/landscape and immersive display.
 - Fixed post-dispatch conflict-stress preview and victorious-returning boss health. 77 JVM tests pass.
+
+## Version 2.2
+City architecture, nine-region reputation progression, rarity frames and the supplied UI/UX logic changes are implemented. See V2_2_IMPLEMENTATION_PLAN.md. Tests: 90 passing. All 12 hero PNGs are imported unchanged with English resource names; the five supplied generation prompts are documented.
