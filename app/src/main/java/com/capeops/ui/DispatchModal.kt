@@ -37,7 +37,8 @@ import com.capeops.engine.model.*
  Dialog(onDismissRequest=onDismiss){Surface(color=Panel,shape=RoundedCornerShape(20.dp)){
  Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(9.dp)){
  Text("ВЫЗОВ / ${m.config.tier} • ${m.config.type.label()}",color=Amber,fontSize=11.sp)
- Text(m.config.title,color=Color.White,style=MaterialTheme.typography.titleLarge)
+ Text(config.title,color=Color.White,style=MaterialTheme.typography.titleLarge)
+ if(config.briefing.isNotEmpty())Text(config.briefing,color=Color.Gray,fontSize=12.sp)
  Text("АВТОПАУЗА • Этап ${m.stage} • ${clock(m.remaining)} • $${m.config.cash}",color=Color.Gray,style=Numbers)
  DualRadarChart(config.requirements,radar?.team?:Stats.all(0.0),radar?.percent?:0,config.critical,Modifier.fillMaxWidth().height(205.dp))
  Text("СИЛ • ЛОВ • ИНТ • ХАР • СТО",color=Color.Gray,fontSize=10.sp)

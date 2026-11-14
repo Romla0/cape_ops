@@ -15,7 +15,7 @@ class HeadlessSimulationTest {
  nh}).copy(cash=money)
  var s=ShiftSimulator.start(c);var ticks=0
  while(!s.finished && ticks++<1200){
- if(s.pendingDilemma!=null){val m=s.missions.first{it.config.id==s.pendingDilemma};val squad=s.heroes.filter{it.id in m.squad};val d=ShiftSimulator.dilemma(s)!!;val i=d.choices.indices.filter{!ShiftSimulator.locked(squad,d.choices[it])}.maxByOrNull{idx->val ch=d.choices[idx];if(ch.perk!=null&&squad.any{ch.perk in it.perks})100.0 else ch.axis?.let{RadarMath.calculate(squad,ShiftSimulator.config(m),s.pairs,s.hq).team[it]-ch.threshold}?:0.0}!!;s=ShiftSimulator.choice(s,i)}
+ if(s.pendingDilemma!=null){val m=s.missions.first{it.config.id==s.pendingDilemma};val squad=s.heroes.filter{it.id in m.squad};val d=ShiftSimulator.dilemma(s)!!;val i=DilemmaMath.recommend(squad,ShiftSimulator.config(m),d.choices,s.pairs,s.hq,m.dilemmaMod)!!;s=ShiftSimulator.choice(s,i)}
  for(m in s.missions.filter{it.spawnAt<=s.elapsed && it.state in listOf(MissionState.WAITING,MissionState.STAGE2_WAIT)}){
  if(m.state==MissionState.STAGE2_WAIT){s=ShiftSimulator.dispatch(s,m.config.id,emptyList());continue}
  val ready=s.heroes.filter{it.deployment==DeploymentState.READY};val options=WaveDirector.squads(ready,m.config.maxSlots)

@@ -21,18 +21,18 @@ import kotlinx.serialization.Serializable
  val statuses: Set<HeroStatus> = emptySet(), val deployment: DeploymentState = DeploymentState.READY,
  val timer: Double = 0.0, val consecutive: Int = 0, val xp: Int = 0, val level: Int = 1,
  val statPoints: Int = 0, val perkPoints: Int = 0)
-@Serializable data class ChainConfig(val requirements: Stats, val execution: Double = 16.0, val wait: Double = 20.0)
+@Serializable data class ChainConfig(val requirements: Stats, val execution: Double = 16.0, val wait: Double = 20.0, val critical: StatAxis? = null, val weights: Stats? = null, val title: String = "")
 @Serializable data class MissionConfig(val id: String, val title: String, val tier: String, val type: MissionType,
  val district: District, val requirements: Stats, val weights: Stats, val critical: StatAxis,
  val maxSlots: Int, val execution: Double, val wait: Double, val cash: Int,
- val reputation: Int, val safetyFail: Double, val safetyIgnore: Double, val chain: ChainConfig? = null)
+ val reputation: Int, val safetyFail: Double, val safetyIgnore: Double, val chain: ChainConfig? = null, val briefing: String = "")
 @Serializable data class DilemmaChoice(val title: String, val axis: StatAxis?, val threshold: Double,
  val perk: String? = null, val isPeacefulOrTactical: Boolean = false,
  val successMod: Double = .15, val failureMod: Double = -.15, val force: Boolean = false)
-@Serializable data class DilemmaConfig(val id: String, val title: String, val choices: List<DilemmaChoice>)
+@Serializable data class DilemmaConfig(val id: String, val title: String, val choices: List<DilemmaChoice>, val description: String = "", val missionTypes: Set<MissionType> = MissionType.entries.toSet())
 @Serializable data class Mission(val config: MissionConfig, val spawnAt: Double, val state: MissionState = MissionState.WAITING,
  val remaining: Double = config.wait, val squad: List<String> = emptyList(), val stage: Int = 1,
- val incomingSquad: List<String> = emptyList(), val dilemmaChecked: Boolean = false, val dilemmaMod: Double = 0.0, val successful: Boolean = false)
+ val dilemma: DilemmaConfig? = null, val incomingSquad: List<String> = emptyList(), val dilemmaChecked: Boolean = false, val dilemmaMod: Double = 0.0, val successful: Boolean = false)
 @Serializable data class ShiftState(val heroes: List<Hero>, val missions: List<Mission>, val elapsed: Double = 0.0,
  val cash: Int = 0, val reputation: Int = 0, val safety: Double = 70.0,
  val pairs: Map<String, Int> = emptyMap(), val random: Long = 1L,

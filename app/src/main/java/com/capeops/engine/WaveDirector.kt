@@ -70,7 +70,7 @@ object WaveDirector {
                         if (start >= spawn + mission.wait) return@mapNotNull null
                         val chance = RadarMath.calculate(squad, mission, hq = hq).percent
                         if (chance < 75) return@mapNotNull null
-                        if (mission.chain != null && RadarMath.calculate(squad, mission.copy(requirements = mission.chain.requirements), hq = hq).percent < 75)
+                        if (mission.chain != null && RadarMath.calculate(squad, MissionMath.stage(mission,2), hq = hq).percent < 75)
                             return@mapNotNull null
                         val duration = 2 * tickCeiling(TravelMath.duration(squad, mission.district, hq, dispatcher)) +
                             tickCeiling(mission.execution) + (mission.chain?.let { tickCeiling(it.execution) } ?: 0.0)

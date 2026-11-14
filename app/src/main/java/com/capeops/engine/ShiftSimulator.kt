@@ -8,7 +8,7 @@ object ShiftSimulator {
  val hs=c.roster.filter{it.id in c.active}.map{it.copy(deployment=DeploymentState.READY,timer=0.0,consecutive=0)}
  return ShiftState(hs,WaveDirector.schedule(hs,c.day,c.mode,c.hq,c.dispatcher),cash=c.cash,reputation=c.reputation,safety=c.safety,pairs=c.pairs,reputationFactor=if(c.mode==Mode.ENDLESS)Math.pow(1.5,((c.day-1)/9).toDouble()) else 1.0,random=c.day.toLong()*917,hq=c.hq,dispatcher=c.dispatcher)
  }
- fun config(m: Mission)=if(m.stage==2)m.config.copy(requirements=m.config.chain!!.requirements,execution=m.config.chain.execution)else m.config
+ fun config(m: Mission)=MissionMath.stage(m.config,m.stage)
  fun dispatch(s: ShiftState,id: String,ids: List<String>): ShiftState {
  val m=s.missions.find{it.config.id==id}?:return s
  if(s.finished || s.pendingDilemma!=null || (s.elapsed>=180.0 && m.state==MissionState.WAITING) || m.spawnAt>s.elapsed || m.state !in listOf(MissionState.WAITING,MissionState.STAGE2_WAIT))return s
@@ -22,14 +22,13 @@ object ShiftSimulator {
  return s.copy(missions=s.missions.map{if(it==m)updated else it},heroes=s.heroes.map{h->if(h.id in merged)h.copy(deployment=if(flight==0.0 || h.id !in new)DeploymentState.EXECUTING else DeploymentState.EN_ROUTE,timer=updated.remaining,statuses=if(conflict && h.temperament in listOf(Temperament.SKEPTIC,Temperament.BERSERKER) && "perk_stress_proof" !in h.perks)h.statuses+HeroStatus.STRESSED else h.statuses)else h})
  }
  fun rest(s: ShiftState,id: String)=s.copy(heroes=s.heroes.map{if(it.id==id && it.deployment==DeploymentState.READY && HeroStatus.FATIGUED in it.statuses)it.copy(deployment=DeploymentState.RESTING,timer=if("perk_quick_recovery" in it.perks)22.5 else 45.0)else it})
- fun dilemma(s: ShiftState)=s.pendingDilemma?.let{id->s.missions.find{it.config.id==id}}?.let{SeedDatabase.dilemmas[(it.config.id.hashCode() and Int.MAX_VALUE)%8]}
- fun locked(squad: List<Hero>, c: DilemmaChoice)=c.isPeacefulOrTactical && squad.any{HeroStatus.STRESSED in it.statuses || it.temperament==Temperament.BERSERKER}
+ fun dilemma(s: ShiftState)=s.pendingDilemma?.let{id->s.missions.find{it.config.id==id}}?.let{it.dilemma?:SeedDatabase.legacyDilemma(it.config.id)}
+ fun locked(squad: List<Hero>, c: DilemmaChoice)=DilemmaMath.locked(squad,c)
  fun choice(s: ShiftState,index: Int): ShiftState {
  val m=s.missions.find{it.config.id==s.pendingDilemma}?:return s
  val c=dilemma(s)?.choices?.getOrNull(index)?:return s
  val squad=s.heroes.filter{it.id in m.squad};if(locked(squad,c))return s
- val team=RadarMath.calculate(squad,config(m),s.pairs,s.hq).team
- val pass=(c.perk!=null && squad.any{c.perk in it.perks}) || (c.axis!=null && team[c.axis]>=c.threshold)
+ val pass=DilemmaMath.assess(squad,config(m),c,s.pairs,s.hq).passes
  val vulnerable=squad.filter{"perk_invulnerable" !in it.perks};val (rng,roll)=random(s)
  val injured=if(!pass && c.force && vulnerable.isNotEmpty())vulnerable[(roll*vulnerable.size).toInt()].id else null
  return rng.copy(pendingDilemma=s.dilemmaQueue.firstOrNull(),dilemmaQueue=s.dilemmaQueue.drop(1),missions=rng.missions.map{if(it==m)it.copy(dilemmaMod=it.dilemmaMod+if(pass)c.successMod else c.failureMod)else it},heroes=rng.heroes.map{h->if(!pass && h.id in m.squad)h.copy(statuses=h.statuses+(if("perk_stress_proof" !in h.perks)setOf(HeroStatus.STRESSED)else emptySet())+(if(h.id==injured)setOf(HeroStatus.INJURED)else emptySet()))else h})
@@ -63,11 +62,11 @@ object ShiftSimulator {
  if(m.state==MissionState.WAITING && m.remaining==0.0){s=finish(s,m,false,true);continue}
  if(m.state==MissionState.STAGE2_WAIT && m.remaining==0.0){s=finish(s,m,false);continue}
  if(m.state==MissionState.EN_ROUTE && m.remaining==0.0){m=m.copy(state=MissionState.EXECUTING,remaining=config(m).execution,incomingSquad=emptyList());s=s.copy(missions=s.missions.map{if(it.config.id==id)m else it})}
- if(m.state==MissionState.EXECUTING && !m.dilemmaChecked && old>config(m).execution*.5 && m.remaining<=config(m).execution*.5){val(rng,roll)=random(s);m=m.copy(dilemmaChecked=true);s=rng.copy(missions=rng.missions.map{if(it.config.id==id)m else it},pendingDilemma=if(roll<.4 && rng.pendingDilemma==null)id else rng.pendingDilemma,dilemmaQueue=if(roll<.4 && rng.pendingDilemma!=null)rng.dilemmaQueue+id else rng.dilemmaQueue)}
+ if(m.state==MissionState.EXECUTING && !m.dilemmaChecked && old>config(m).execution*.5 && m.remaining<=config(m).execution*.5){val(rng,roll)=random(s);m=m.copy(dilemmaChecked=true,dilemma=if(roll<.4)SeedDatabase.dilemmaFor(config(m))else m.dilemma);s=rng.copy(missions=rng.missions.map{if(it.config.id==id)m else it},pendingDilemma=if(roll<.4 && rng.pendingDilemma==null)id else rng.pendingDilemma,dilemmaQueue=if(roll<.4 && rng.pendingDilemma!=null)rng.dilemmaQueue+id else rng.dilemmaQueue)}
  if(m.state==MissionState.EXECUTING && m.remaining==0.0){
  val squad=s.heroes.filter{it.id in m.squad};val(rng,roll)=random(s);s=rng
  val pass=roll*100<RadarMath.calculate(squad,config(m),s.pairs,s.hq,m.dilemmaMod).percent
- if(pass && m.stage==1 && m.config.chain!=null){m=m.copy(stage=2,state=MissionState.STAGE2_WAIT,remaining=m.config.chain.wait,dilemmaChecked=false,dilemmaMod=0.0);s=s.copy(missions=s.missions.map{if(it.config.id==id)m else it})}else {s=finish(s,m,pass);m=s.missions.first{it.config.id==id}}
+ if(pass && m.stage==1 && m.config.chain!=null){m=m.copy(stage=2,state=MissionState.STAGE2_WAIT,remaining=m.config.chain.wait,dilemmaChecked=false,dilemma=null,dilemmaMod=0.0);s=s.copy(missions=s.missions.map{if(it.config.id==id)m else it})}else {s=finish(s,m,pass);m=s.missions.first{it.config.id==id}}
  }
  if(m.state==MissionState.RETURNING && m.remaining==0.0){s=s.copy(heroes=s.heroes.map{h->if(h.id in m.squad){val n=h.consecutive+1;h.copy(deployment=DeploymentState.READY,timer=0.0,consecutive=n,statuses=if(n>=2)h.statuses+HeroStatus.FATIGUED else h.statuses)}else h},missions=s.missions.map{if(it.config.id==id)m.copy(state=if(m.successful)MissionState.SUCCESS else MissionState.FAILED)else it})}
  else if(m.squad.isNotEmpty()) {val dep=when(m.state){MissionState.EN_ROUTE->DeploymentState.EN_ROUTE;MissionState.RETURNING->DeploymentState.RETURNING;else->DeploymentState.EXECUTING};s=s.copy(heroes=s.heroes.map{if(it.id in m.squad)it.copy(deployment=if(dep==DeploymentState.EN_ROUTE && m.incomingSquad.isNotEmpty() && it.id !in m.incomingSquad)DeploymentState.EXECUTING else dep,timer=m.remaining)else it})}

@@ -82,3 +82,16 @@ Starting balance $2500, five initial heroes, 30 XP per level, 10 XP per success,
 - [x] Installed versionCode 3 / versionName 1.0.2 on the emulator; launch restored the menu and Resume for the existing campaign.
 
 The feasibility witness assumes successful calls without adverse dilemma outcomes. It demonstrates a possible dispatch schedule, not a guarantee of player victory. Existing in-progress shifts retain their saved schedule.
+
+## Iteration 1.0.3 [COMPLETED]
+
+- [x] Author 20 unique mission titles/briefings and cover all district/type combinations.
+- [x] Give CHAIN stage two its own radar objective, keeping defaults for older saves.
+- [x] Author eight distinct dilemmas with mission-type applicability and meaningful check/perk/outcome differences.
+- [x] Centralize choice checks and projected outcomes in DilemmaMath; rank telepath recommendations by projected mission success.
+- [x] Snapshot new dilemmas in saves; preserve legacy pending options.
+- [x] Show stat thresholds, perk alternatives, result forecasts and adverse status effects in three readable cards.
+- [x] All 34 tests pass, including the updated greedy bot and the 14-day contract.
+- [x] `testDebugUnitTest assembleDebug --warning-mode all` and `git diff --check` pass without warnings/errors.
+- [x] Emulator: visually inspect all three cards and locked variants on temporary test saves; apply a failed force choice and verify -20 percentage points, one injured hero and dismissal.
+- [x] Restore the original emulator campaign and verify its economy, roster, elapsed shift time and mission IDs.

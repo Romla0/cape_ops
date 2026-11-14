@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import com.capeops.engine.TravelMath
+import com.capeops.engine.ShiftSimulator
 import com.capeops.engine.model.*
 
 @Composable
@@ -101,14 +102,14 @@ fun CityMapCanvas(s: ShiftState, onMission: (String) -> Unit, modifier: Modifier
             val actionable = mission.state in listOf(MissionState.WAITING, MissionState.STAGE2_WAIT)
             Column(
                 Modifier.offset(x=mapWidth*q.x-29.dp, y=mapHeight*q.y-20.dp).width(58.dp)
-                    .semantics { contentDescription="${mission.config.title}. ${mission.state.label()}. ${clock(mission.remaining)}" }
+                    .semantics { contentDescription="${ShiftSimulator.config(mission).title}. ${mission.state.label()}. ${clock(mission.remaining)}" }
                     .clickable(enabled=actionable) { onMission(mission.config.id) },
                 horizontalAlignment=Alignment.CenterHorizontally
             ) {
                 Box(Modifier.size(40.dp), contentAlignment=Alignment.Center) {
                     Text(clock(mission.remaining).removeSuffix("s"), color=color(mission), style=Numbers.copy(fontSize=10.sp))
                 }
-                Text(mission.config.title, color=Color.White, fontSize=9.sp, lineHeight=10.sp,
+                Text(ShiftSimulator.config(mission).title, color=Color.White, fontSize=9.sp, lineHeight=10.sp,
                     maxLines=2, overflow=TextOverflow.Ellipsis, textAlign=TextAlign.Center)
                 Text(if (mission.stage == 2) "ЭТАП 2" else mission.config.type.label(),
                     color=color(mission), fontSize=8.sp, maxLines=1)

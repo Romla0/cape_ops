@@ -48,3 +48,13 @@ WaveDirector now reserves heroes across the entire shift instead of checking eac
 `WaveDirector.plan` exposes a feasibility witness for diagnostics and tests, without assigning squads for the player. It forecasts successes and manual recovery, not immunity from RNG or failed dilemmas. Tests replay that witness through ShiftSimulator for days 1, 7 and 14, verify budgets and reservations across all 14 days, cover fatigued rosters of one to five heroes and check crisis spawn intervals. All 25 tests pass, including the full greedy-bot contract.
 
 Updated generation applies to newly started shifts. Existing saves retain their current mission schedule.
+
+## Version 1.0.3
+
+The 20 missions now have unique titles and briefings; their district/type combinations cover all 16 pairs. CHAIN stage two can specify a new critical axis, weights and objective title. MissionMath applies that profile consistently to simulation, dispatch previews and wave feasibility checks. Existing saved missions retain their old data.
+
+Eight authored dilemmas have distinct descriptions, checks, perk alternatives and probability modifiers. Applicability filters keep situation selection compatible with the mission type. New dilemmas snapshot their complete content into the save; previously pending dilemmas without a snapshot preserve their original three options.
+
+DilemmaMath supplies the same checks to the engine, UI and greedy bot. Cards show the actual stat/threshold, perk alternative, predicted check result, probability modifier, projected mission chance and status consequences. Telepathy recommends the highest projected mission chance, including stress and the average of possible injury outcomes after a failed force check. The displayed approximation is an expectation when the injured hero is random, not a guaranteed mission result.
+
+All 34 tests pass, including the full 14-day contract. Emulator QA used temporary controlled saves to inspect three available choices, telepath highlighting, blocked peaceful choices and application of an adverse outcome. The original emulator campaign was backed up and restored after testing.

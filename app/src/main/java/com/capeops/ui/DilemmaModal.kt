@@ -1,4 +1,5 @@
 package com.capeops.ui
+
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -10,25 +11,53 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Dialog
 import com.capeops.engine.*
 import com.capeops.engine.model.*
+import kotlin.math.roundToInt
+
 @Composable fun DilemmaModal(s: ShiftState,onChoice:(Int)->Unit){
- val m=s.missions.firstOrNull{it.config.id==s.pendingDilemma}?:return
- val d=ShiftSimulator.dilemma(s)?:return;val squad=s.heroes.filter{it.id in m.squad}
- val team=RadarMath.calculate(squad,ShiftSimulator.config(m),s.pairs,s.hq).team
- val best=d.choices.indices.filter{!ShiftSimulator.locked(squad,d.choices[it])}.maxByOrNull{idx->val c=d.choices[idx];if(c.perk!=null&&squad.any{c.perk in it.perks})100.0 else c.axis?.let{team[it]-c.threshold}?:0.0}
- Dialog(onDismissRequest={}){Surface(color=Panel,shape=RoundedCornerShape(20.dp)){
- Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
- Text("ДИЛЕММА • АВТОПАУЗА",color=Amber,fontSize=11.sp)
- Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){squad.forEach{HeroAvatar(it,40.dp)}}
- Text(d.title,color=Color.White,style=MaterialTheme.typography.titleLarge)
- d.choices.forEachIndexed{i,c->val locked=ShiftSimulator.locked(squad,c);val recommended=squad.any{"perk_telepathy" in it.perks}&&i==best
- Surface(color=if(recommended)Green.copy(alpha=.15f)else Bg,shape=RoundedCornerShape(12.dp),modifier=Modifier.fillMaxWidth().clickable(enabled=!locked){onChoice(i)}){
- Column(Modifier.padding(15.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
- Text((if(locked)"🔒 " else "")+c.title,color=if(locked)Red else if(recommended)Green else Color.White)
- Text(if(locked)"Стресс / Берсерк: выбор заблокирован" else "${c.axis?.label()} ≥ ${c.threshold} • ${c.perk?.let{perkLabel(it)}?:"проверка стата"}",color=Color.Gray,fontSize=10.sp)
- if(recommended)Text("Рекомендация телепата",color=Green,fontSize=10.sp)
- }
- }
- }
- }
- }}
+    val m=s.missions.firstOrNull{it.config.id==s.pendingDilemma}?:return
+    val d=ShiftSimulator.dilemma(s)?:return
+    val squad=s.heroes.filter{it.id in m.squad}
+    val config=ShiftSimulator.config(m)
+    val best=DilemmaMath.recommend(squad,config,d.choices,s.pairs,s.hq,m.dilemmaMod)
+    Dialog(onDismissRequest={}){
+        Surface(color=Panel,shape=RoundedCornerShape(20.dp)){
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
+                Text("ДИЛЕММА • АВТОПАУЗА",color=Amber,fontSize=11.sp,lineHeight=14.sp)
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){squad.forEach{HeroAvatar(it,40.dp)}}
+                Text(config.title,color=Cyan,fontSize=12.sp,lineHeight=15.sp)
+                Text(d.title,color=Color.White,style=MaterialTheme.typography.titleMedium.copy(fontSize=20.sp,lineHeight=24.sp))
+                if(d.description.isNotEmpty())Text(d.description,color=Color.Gray,fontSize=12.sp,lineHeight=15.sp)
+                d.choices.forEachIndexed{i,c->
+                    val check=DilemmaMath.assess(squad,config,c,s.pairs,s.hq)
+                    val recommended=squad.any{"perk_telepathy" in it.perks} && i==best
+                    Surface(color=if(recommended)Green.copy(alpha=.15f)else Bg,shape=RoundedCornerShape(12.dp),
+                        modifier=Modifier.fillMaxWidth().clickable(enabled=!check.locked){onChoice(i)}){
+                        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                            Text((if(check.locked)"🔒 " else "")+c.title,color=if(check.locked)Red else if(recommended)Green else Color.White,fontSize=14.sp,lineHeight=17.sp)
+                            if(check.locked){
+                                Text("Стресс / Берсерк: мирный или тактический выбор заблокирован",color=Red,fontSize=11.sp,lineHeight=14.sp)
+                            }else{
+                                val value=check.statValue?.let{java.lang.String.format(java.util.Locale.US,"%.1f",it)}
+                                Text(if(c.axis!=null)"${c.axis.label()}: $value / ${c.threshold}" else "Без проверки стата",style=Numbers.copy(lineHeight=15.sp),color=Color.Gray)
+                                c.perk?.let{Text("ИЛИ "+perkLabel(it).substringBefore(':')+if(check.perkPass)" ✓" else " —",color=if(check.perkPass)Green else Color.Gray,fontSize=11.sp,lineHeight=14.sp)}
+                                Text(if(check.passes)"Проверка пройдёт" else "Проверка не пройдёт",color=if(check.passes)Green else Amber,fontSize=12.sp,lineHeight=15.sp)
+                                val mod=(check.modifier*100).roundToInt()
+                                val projected=DilemmaMath.projectedPercent(squad,config,c,s.pairs,s.hq,m.dilemmaMod)!!.roundToInt()
+                                Text("${if(mod>=0)"+" else ""}$mod п.п. • Шанс миссии ≈ $projected%",style=Numbers.copy(lineHeight=15.sp),color=if(check.passes)Green else Amber)
+                                if(!check.passes){
+                                    val risks=buildList{
+                                        if(squad.any{"perk_stress_proof" !in it.perks})add("стресс отряда")
+                                        if(c.force && squad.any{"perk_invulnerable" !in it.perks})add("травма одного героя")
+                                    }
+                                    if(risks.isNotEmpty())Text("Последствия: "+risks.joinToString(", "),color=Red,fontSize=11.sp,lineHeight=14.sp)
+                                }
+                                if(recommended)Text("Рекомендация телепата",color=Green,fontSize=11.sp,lineHeight=14.sp)
+                            }
+                        }
+                    }
+                }
+                if(s.dilemmaQueue.isNotEmpty())Text("Ещё решений на паузе: ${s.dilemmaQueue.size}",color=Amber,fontSize=11.sp,lineHeight=14.sp)
+            }
+        }
+    }
 }
