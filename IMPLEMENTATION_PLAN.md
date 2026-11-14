@@ -55,3 +55,17 @@ Phase 4 evidence: compileDebugKotlin and assembleDebug passed; map, dock and Dis
 ## Balancing decisions
 
 Starting balance $2500, five initial heroes, 30 XP per level, 10 XP per success, expansions $1000/$2000. Missions and dilemmas are original prototype content because no records were supplied. Perk choices at levels 3/6/9 expose the nine specified perks without extra prerequisite nodes, which the source does not define. Endless adds a stacking crisis every three days in a repeating crimes/technology/media cycle.
+
+## Iteration 1.0.1 [COMPLETED]
+
+- [x] Reproduce parallel-dilemma clock skew and CHAIN reinforcement deployment bugs in failing regression tests.
+- [x] Advance all missions in the same tick; queue simultaneous dilemmas and preserve the queue in saves.
+- [x] Track incoming heroes separately so on-site heroes stay at the mission; calculate flight from the incoming squad.
+- [x] Stabilize fractional countdown and the exact 180-second overtime boundary.
+- [x] Label city pins with mission title, type and countdown; retain locations through CHAIN transitions and free slots after completion.
+- [x] Use Compose click targets for pins instead of restarting the map gesture detector every simulation tick.
+- [x] Add HUD menu navigation and system Back handling with paused Resume.
+- [x] Display immediate on-site stage-two start versus reinforcement flight in Dispatch.
+- [x] `testDebugUnitTest assembleDebug --warning-mode all`: 20 tests, 0 failures; successful build without warnings.
+- [x] Emulator: existing v1.0 save restored, day-two map visually inspected, signed pin opened Dispatch, Back dismissed it, HUD menu paused and preserved the shift with Resume available.
+- [x] `git diff --check` passed.

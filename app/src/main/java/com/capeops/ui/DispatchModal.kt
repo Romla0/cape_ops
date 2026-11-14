@@ -36,17 +36,22 @@ import com.capeops.engine.model.*
  val radar=if(squad.isEmpty())null else RadarMath.calculate(squad,config,s.pairs,s.hq,m.dilemmaMod)
  Dialog(onDismissRequest=onDismiss){Surface(color=Panel,shape=RoundedCornerShape(20.dp)){
  Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(9.dp)){
- Text("ВЫЗОВ / ${m.config.tier} • ${m.config.type}",color=Amber,fontSize=11.sp)
+ Text("ВЫЗОВ / ${m.config.tier} • ${m.config.type.label()}",color=Amber,fontSize=11.sp)
  Text(m.config.title,color=Color.White,style=MaterialTheme.typography.titleLarge)
- Text("Этап ${m.stage} • ${clock(m.remaining)} • $${m.config.cash}",color=Color.Gray,style=Numbers)
+ Text("АВТОПАУЗА • Этап ${m.stage} • ${clock(m.remaining)} • $${m.config.cash}",color=Color.Gray,style=Numbers)
  DualRadarChart(config.requirements,radar?.team?:Stats.all(0.0),radar?.percent?:0,config.critical,Modifier.fillMaxWidth().height(205.dp))
  Text("СИЛ • ЛОВ • ИНТ • ХАР • СТО",color=Color.Gray,fontSize=10.sp)
  if(radar?.criticalDeficit==true)Text("Критический недобор: ${config.critical.label()} (кап 70%)",color=Red,fontSize=11.sp)
  SquadSlotsRow(squad,m.config.maxSlots,s.pairs){if(it !in m.squad)selected=selected-it}
  Text("ВЫБРАТЬ ГЕРОЕВ",color=Color.Gray,fontSize=10.sp)
  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly){s.heroes.forEach{h->Column(Modifier.clickable(enabled=h.deployment==DeploymentState.READY){selected=if(h.id in selected)selected-h.id else if(selected.size<m.config.maxSlots)selected+h.id else selected},horizontalAlignment=Alignment.CenterHorizontally){HeroAvatar(h,40.dp);Text(if(h.id in selected)"✓" else if(h.deployment!=DeploymentState.READY)"—" else "+",color=if(h.id in selected)Green else Cyan)}}}
- if(squad.isNotEmpty())Text("Полёт ${clock(TravelMath.duration(squad,m.config.district,s.hq,s.dispatcher))} • Синергия +${radar?.let{RadarMath.synergy(squad,s.pairs)}?:0}",style=Numbers,color=Green)
- Button(onClick={onDispatch(selected)},enabled=selected.isNotEmpty(),colors=ButtonDefaults.buttonColors(containerColor=Amber),modifier=Modifier.fillMaxWidth()){Text("ОТПРАВИТЬ ОТРЯД",color=Bg,fontSize=12.sp)}
+ if(squad.isNotEmpty()){
+ val arrivals=squad.filter{it.id !in m.squad}
+ val flight=if(arrivals.isEmpty())0.0 else TravelMath.duration(arrivals,m.config.district,s.hq,s.dispatcher)
+ Text(if(m.state==MissionState.STAGE2_WAIT && arrivals.isEmpty())"Отряд на месте • старт без перелёта" else "Полёт ${clock(flight)} • Синергия +${RadarMath.synergy(squad,s.pairs)}",style=Numbers,color=Green)
+ if(m.state==MissionState.STAGE2_WAIT && arrivals.isNotEmpty())Text("${m.squad.size} на месте • ${arrivals.size} в подкреплении",color=Color.Gray,fontSize=11.sp)
+ }
+ Button(onClick={onDispatch(selected)},enabled=selected.isNotEmpty(),colors=ButtonDefaults.buttonColors(containerColor=Amber),modifier=Modifier.fillMaxWidth()){Text(if(m.state==MissionState.STAGE2_WAIT)"НАЧАТЬ ЭТАП 2" else "ОТПРАВИТЬ ОТРЯД",color=Bg,fontSize=12.sp)}
  TextButton(onClick=onDismiss,modifier=Modifier.align(Alignment.CenterHorizontally)){Text("НАЗАД",color=Color.Gray)}
  }
  }}

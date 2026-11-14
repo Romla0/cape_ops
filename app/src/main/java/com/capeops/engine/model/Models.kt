@@ -32,11 +32,11 @@ import kotlinx.serialization.Serializable
 @Serializable data class DilemmaConfig(val id: String, val title: String, val choices: List<DilemmaChoice>)
 @Serializable data class Mission(val config: MissionConfig, val spawnAt: Double, val state: MissionState = MissionState.WAITING,
  val remaining: Double = config.wait, val squad: List<String> = emptyList(), val stage: Int = 1,
- val dilemmaChecked: Boolean = false, val dilemmaMod: Double = 0.0, val successful: Boolean = false)
+ val incomingSquad: List<String> = emptyList(), val dilemmaChecked: Boolean = false, val dilemmaMod: Double = 0.0, val successful: Boolean = false)
 @Serializable data class ShiftState(val heroes: List<Hero>, val missions: List<Mission>, val elapsed: Double = 0.0,
  val cash: Int = 0, val reputation: Int = 0, val safety: Double = 70.0,
  val pairs: Map<String, Int> = emptyMap(), val random: Long = 1L,
- val pendingDilemma: String? = null, val finished: Boolean = false,
+ val pendingDilemma: String? = null, val dilemmaQueue: List<String> = emptyList(), val finished: Boolean = false,
  val reputationFactor: Double = 1.0, val successes: Int = 0, val failures: Int = 0, val hq: String = "standard", val dispatcher: Set<String> = emptySet())
 @Serializable data class CampaignState(val day: Int = 1, val cash: Int = 2500, val reputation: Int = 0,
  val safety: Double = 70.0, val debtDays: Int = 0, val roster: List<Hero> = emptyList(),
