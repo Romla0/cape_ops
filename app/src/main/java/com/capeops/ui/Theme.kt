@@ -1,0 +1,11 @@
+package com.capeops.ui
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
+val Bg=Color(0xFF0B0F17);val Panel=Color(0xFF111928);val Cyan=Color(0xFF00E5FF);val Red=Color(0xFFFF3B5C);val Green=Color(0xFF10B981);val Amber=Color(0xFFF59E0B);val Purple=Color(0xFFA855F7)
+val Numbers=TextStyle(fontFeatureSettings="tnum",fontSize=12.sp)
+fun clock(t: Double)=java.lang.String.format(java.util.Locale.US,"%04.1fs",t)
+
+fun com.capeops.engine.model.Temperament.label()=when(this){com.capeops.engine.model.Temperament.TEAM_PLAYER->"Лидер: аура от 3 героев";com.capeops.engine.model.Temperament.LONER->"Одиночка: +2.5 соло, штраф в группе";com.capeops.engine.model.Temperament.BERSERKER->"Берсерк: сильнее с травмой";com.capeops.engine.model.Temperament.SKEPTIC->"Скептик: интеллект в паре"}
+fun com.capeops.engine.model.StatAxis.label()=listOf("Сила","Ловкость","Интеллект","Харизма","Стойкость")[ordinal]
+fun perkLabel(id: String)=com.capeops.data.SeedDatabase.perks.find{it.id==id}?.name?:id

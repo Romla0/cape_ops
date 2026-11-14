@@ -1,0 +1,57 @@
+# CAPE OPS implementation plan
+
+Native Android requirements in the user request override the React instructions in the source DOCX. The two Markdown specifications were extracted in full from Parts 1 and 2 of that source. Part 3 is retained as source context only.
+
+The source does not define mission records, dilemma records, starting funds, XP thresholds, recruitment availability, HQ expansion costs or exact solvability budgeting. These will be explicit, documented balancing choices; the specified formulas remain authoritative.
+
+## Phase 1 [COMPLETED]
+- [x] Gradle wrapper, Android application, portrait manifest
+- [x] Immutable models in engine/model; ten exact heroes and nine perks
+- [x] Sixteen missions across D–S, four districts and types; eight dilemmas
+- Gate: `./gradlew compileDebugKotlin`
+
+## Phase 2 [COMPLETED]
+- [x] RadarMath: HeroEff, normalized mean, pair synergy, coverage, weighted probability, critical cap, dilemma modifier
+- [x] TravelMath: district flight, agility, speedster, helicopter multiplier
+- [x] RadarMathTest: each step, all temperaments, state/perk stacking and critical boundaries
+- Gate: `./gradlew testDebugUnitTest`
+
+## Phase 3 [COMPLETED]
+- [x] WaveDirector capacity N*155*.75, phased schedule and feasible squads
+- [x] ShiftSimulator: travel, execution, return, rest, queue, overtime, dilemmas and chains
+- [x] Campaign economy, salaries, perfect shift, debt and 14-day outcomes
+- [x] HeadlessSimulationTest at dt=.5 through day fourteen
+- Gate: `./gradlew testDebugUnitTest`
+
+## Phase 4 [COMPLETED]
+- [x] HeroAvatar.kt vector portraits and live overlays
+- [x] DualRadarChart.kt five-axis polygons and deficit indicator
+- [x] CityMapCanvas.kt four districts, pins, routes and moving markers
+- [x] HeroDock5Slots.kt fixed five columns and rest
+- [x] DispatchModal.kt and DilemmaModal.kt with five squad slots and choice locking
+- Gate: `./gradlew compileDebugKotlin` plus UI inspection
+
+## Phase 5 [COMPLETED]
+- [x] MorningBaseScreen.kt roster, treatment, upgrades, recruitment and active selection
+- [x] EveningReportScreen.kt and MainMenuScreen.kt
+- [x] GameViewModel.kt StateFlow ticker, speeds, auto-pause and persistence
+- [x] Contract, Endless crises, ALP unlocks
+- Gates: `./gradlew testDebugUnitTest` and `./gradlew assembleDebug`
+- [x] Mark completed only after corresponding checks pass
+
+Phase 4 evidence: compileDebugKotlin and assembleDebug passed; map, dock and Dispatch dialog inspected on Android emulator.
+
+## Final verification evidence
+
+- Phase 1: compileDebugKotlin passed before phase 2 began.
+- Phase 2: eight RadarMathTest tests passed before phase 3 began.
+- Phase 3: all eleven engine tests passed, including the 14-day greedy bot contract, before phase 4 began.
+- Phase 4: compileDebugKotlin and assembleDebug passed; fixed dock and Dispatch slots inspected on emulator before phase 5 began.
+- Phase 5: `testDebugUnitTest assembleDebug --warning-mode all` passed, 15 tests, zero failures and no warnings in the final build.
+- Engine import audit: no android or androidx imports.
+- Android emulator: launch, menu, morning roster, recruitment controls, five-slot dock, Dispatch 100% forecast, flight overlay, patrol success, return and cash reward inspected. Force-stop/relaunch restored identical shift time paused.
+- Physical Samsung Galaxy S24 FE testing has not been performed. Emulator screen geometry was used for visual checks; physical-device verification remains external validation.
+
+## Balancing decisions
+
+Starting balance $2500, five initial heroes, 30 XP per level, 10 XP per success, expansions $1000/$2000. Missions and dilemmas are original prototype content because no records were supplied. Perk choices at levels 3/6/9 expose the nine specified perks without extra prerequisite nodes, which the source does not define. Endless adds a stacking crisis every three days in a repeating crimes/technology/media cycle.
