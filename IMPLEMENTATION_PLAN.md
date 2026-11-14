@@ -69,3 +69,16 @@ Starting balance $2500, five initial heroes, 30 XP per level, 10 XP per success,
 - [x] `testDebugUnitTest assembleDebug --warning-mode all`: 20 tests, 0 failures; successful build without warnings.
 - [x] Emulator: existing v1.0 save restored, day-two map visually inspected, signed pin opened Dispatch, Back dismissed it, HUD menu paused and preserved the shift with Resume available.
 - [x] `git diff --check` passed.
+
+## Iteration 1.0.2 [COMPLETED]
+
+- [x] Replace isolated mission solvability checks with a deterministic calendar of hero reservations.
+- [x] Include travel, both CHAIN stages, initial fatigue recovery, conflict-induced stress and rest after two planned deployments.
+- [x] Preserve daily capacity and phase budget shares; spread arrivals through their phase windows.
+- [x] Scale actual spawn intervals under the crime crisis.
+- [x] Verify non-overlapping reservations and budgets on days 1–14, fatigued rosters of sizes 1–5, and reducer replay of the witness on days 1, 7 and 14.
+- [x] All 25 tests pass, including the full 14-day greedy-bot contract.
+- [x] `testDebugUnitTest assembleDebug --warning-mode all` passed with no warnings.
+- [x] Installed versionCode 3 / versionName 1.0.2 on the emulator; launch restored the menu and Resume for the existing campaign.
+
+The feasibility witness assumes successful calls without adverse dilemma outcomes. It demonstrates a possible dispatch schedule, not a guarantee of player victory. Existing in-progress shifts retain their saved schedule.

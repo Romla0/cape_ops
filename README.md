@@ -25,7 +25,7 @@ Progress saves locally every second and after player actions. Leaving the applic
 
 The user's native Android instructions override Part 3 of the attached Word document, which described React. `game_design_document_project_cape_ops.md` and `ui_ux_spec_project_cape_ops.md` contain the extracted Parts 1 and 2. No existing application was present.
 
-The document defines hero stats, perks and core formulas but does not provide mission or dilemma tables, XP thresholds, starting economy, expansion prices or a detailed scheduler algorithm. This prototype authors 20 missions, eight dilemmas, $2500 starting funds, five initial heroes, 30 XP per level, 10 XP per success, $1000/$2000 expansions and five-axis stat caps of 10. The director budgets hero-seconds per phase and only chooses calls with a feasible squad at 75% or better before availability constraints. It does not guarantee every generated call can be won.
+The document defines hero stats, perks and core formulas but does not provide mission or dilemma tables, XP thresholds, starting economy, expansion prices or a detailed scheduler algorithm. This prototype authors 20 missions, eight dilemmas, $2500 starting funds, five initial heroes, 30 XP per level, 10 XP per success, $1000/$2000 expansions and five-axis stat caps of 10. The director budgets hero-seconds per phase and builds a deterministic feasibility witness with non-overlapping hero reservations, flights, execution and manual fatigue recovery. Both CHAIN stages must have a forecast of at least 75%. The witness assumes successful outcomes without adverse dilemmas; player decisions and RNG can still make calls fail.
 
 Hero status is a set; Ready means no negative status. Deployment readiness is separate. Perk choices at levels 3/6/9 use all nine specified perks, excluding already owned perks; the source provides no dependency tree. All authored balance lives in SeedDatabase and pure engine files.
 
@@ -40,3 +40,11 @@ Android emulator smoke testing covers application launch, morning roster, fixed 
 Mission pins show names, types and countdowns. Tap the HUD menu or press system Back to pause and return to the menu; Resume retains the shift. CHAIN Dispatch distinguishes an immediate on-site start from reinforcements flying from HQ.
 
 Concurrent dilemmas queue without skipping other missions' simulation steps. On-site heroes remain at the mission while reinforcements travel. Fractional countdowns and the 180-second boundary use a floating-point tolerance. Existing 1.0 saves remain readable; new queue and incoming-squad fields have defaults. The test suite now contains 20 tests including deterministic concurrent dilemmas, reinforcement travel, exact overtime timing and queued-save continuation.
+
+## Version 1.0.2
+
+WaveDirector now reserves heroes across the entire shift instead of checking each mission independently. Fatigued heroes receive a possible initial manual rest; heroes are reserved for recovery after two planned deployments. The planner checks conflict-induced stress and both stages of CHAIN calls, rounds time conservatively to half-second simulation ticks, and keeps the specified 25/55/20 phase workload budgets. Calls are spread through each phase. Crime crises increase the actual spawn rate as well as the workload budget.
+
+`WaveDirector.plan` exposes a feasibility witness for diagnostics and tests, without assigning squads for the player. It forecasts successes and manual recovery, not immunity from RNG or failed dilemmas. Tests replay that witness through ShiftSimulator for days 1, 7 and 14, verify budgets and reservations across all 14 days, cover fatigued rosters of one to five heroes and check crisis spawn intervals. All 25 tests pass, including the full greedy-bot contract.
+
+Updated generation applies to newly started shifts. Existing saves retain their current mission schedule.
