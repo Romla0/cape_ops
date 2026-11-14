@@ -58,3 +58,13 @@ Eight authored dilemmas have distinct descriptions, checks, perk alternatives an
 DilemmaMath supplies the same checks to the engine, UI and greedy bot. Cards show the actual stat/threshold, perk alternative, predicted check result, probability modifier, projected mission chance and status consequences. Telepathy recommends the highest projected mission chance, including stress and the average of possible injury outcomes after a failed force check. The displayed approximation is an expectation when the injured hero is random, not a guaranteed mission result.
 
 All 34 tests pass, including the full 14-day contract. Emulator QA used temporary controlled saves to inspect three available choices, telepath highlighting, blocked peaceful choices and application of an adverse outcome. The original emulator campaign was backed up and restored after testing.
+
+## Version 1.0.4
+
+Morning Base shows daily payroll and the balance remaining after salaries. Candidate comparison displays all five base stats against a selectable roster hero, signed differences, temperament/perk effects, salary difference, hire cost and total payroll after recruitment. Comparisons use base stats explicitly, before status, temperament or HQ modifiers. Morning market portraits use the required 64 dp size.
+
+MarketEngine owns deterministic, atomic market transactions. Paid rerolls replace at least one candidate when alternatives exist. Scouting ranks unhired heroes by the selected stat and costs nothing when the best candidates are already offered. Empty markets and the final three candidates never charge a refresh fee. Hiring checks the actual offer list as well as funds, duplicates and capacity; legacy offers containing owned heroes normalize for free on entering Morning Base. Reopening the base preserves existing valid offers and seed.
+
+Capped stat buttons are disabled without consuming points. Headquarters selection rejects dispatcher-perk keys. Starting a replacement run requests confirmation when campaign progress exists; cancellation preserves the current run, and license points/unlocks remain persistent.
+
+All 42 tests pass, including the 14-day contract. Emulator QA inspected candidate comparison and payroll information, verified new-run cancellation, and restored the exact campaign, shift and screen saved before testing.

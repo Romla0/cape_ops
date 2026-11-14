@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.*
 import kotlinx.serialization.*
 import kotlinx.serialization.json.Json
 @Serializable data class GameUi(val campaign: CampaignState=CampaignEngine.initial(),val shift: ShiftState?=null,
- val screen: String="menu",val speed: Int=0,val open: String?=null,val market: List<String> = emptyList(),val marketSeed: Int=0)
+ val screen: String="menu",val speed: Int=0,val open: String?=null,val market: List<String> = emptyList(),val marketSeed: Int=0,val marketNote: String="")
 class GameViewModel(app: Application): AndroidViewModel(app){
  private val prefs=app.getSharedPreferences("cape_ops_v1",0)
  private val json=Json{ignoreUnknownKeys=true;encodeDefaults=true}
@@ -34,6 +34,13 @@ class GameViewModel(app: Application): AndroidViewModel(app){
  fun dispatch(ids: List<String>)=set{u->u.shift?.let{s->u.open?.let{id->u.copy(shift=ShiftSimulator.dispatch(s,id,ids),open=null)}}?:u}
  fun rest(id: String)=set{u->u.shift?.let{u.copy(shift=ShiftSimulator.rest(it,id))}?:u}
  fun choice(i: Int)=set{u->u.shift?.let{u.copy(shift=ShiftSimulator.choice(it,i))}?:u}
- fun market(reroll: Boolean=false,axis: StatAxis?=null)=set{u->val cost=if(axis!=null)300 else if(reroll)100 else 0
- if(u.campaign.cash<cost)u else {val seed=u.marketSeed+1;var options=SeedDatabase.heroes.filter{h->u.campaign.roster.none{it.id==h.id}};options=if(axis!=null)options.sortedByDescending{it.stats[axis]}else options.shuffled(kotlin.random.Random(seed));u.copy(campaign=u.campaign.copy(cash=u.campaign.cash-cost),market=options.take(3).map{it.id},marketSeed=seed)}}
+
+ fun market(reroll: Boolean=false,axis: StatAxis?=null)=set{u->
+ val result=MarketEngine.refresh(u.campaign,u.market,u.marketSeed,reroll,axis)
+ u.copy(campaign=result.campaign,market=result.offers,marketSeed=result.seed,marketNote=result.note)
+ }
+ fun recruit(id: String)=set{u->
+ val result=MarketEngine.hire(u.campaign,u.market,u.marketSeed,id)
+ u.copy(campaign=result.campaign,market=result.offers,marketSeed=result.seed,marketNote=result.note)
+ }
 }

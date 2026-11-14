@@ -75,6 +75,11 @@ object ShiftSimulator {
  }
 }
 object CampaignEngine {
+ fun hasProgress(c: CampaignState,hasShift: Boolean): Boolean {
+ val initial=initial()
+ return c.outcome==Outcome.PLAYING && (hasShift || c.day>1 || c.cash!=initial.cash || c.reputation!=0 || c.safety!=initial.safety || c.debtDays!=0 || c.roster!=initial.roster || c.active!=initial.active || c.capacity!=initial.capacity || c.pairs.isNotEmpty())
+ }
+
  fun initial()=CampaignState(roster=SeedDatabase.heroes.take(5),active=SeedDatabase.heroes.take(5).map{it.id})
  fun evening(c: CampaignState,s: ShiftState): CampaignState {
  require(s.finished)

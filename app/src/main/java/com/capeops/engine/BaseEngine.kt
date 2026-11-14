@@ -27,6 +27,6 @@ object BaseEngine {
  val price=prices[key]?:return c;if(key in c.unlocks||c.alp<price)return c
  return c.copy(alp=c.alp-price,unlocks=c.unlocks+key)
  }
- fun hq(c: CampaignState,key: String)=if(key=="standard" || key in c.unlocks)c.copy(hq=key)else c
+ fun hq(c: CampaignState,key: String)=if(key=="standard" || (key in setOf("tech","media") && key in c.unlocks))c.copy(hq=key)else c
  fun dispatcher(c: CampaignState,key: String)=if(key in c.unlocks && key in listOf("helicopters","negotiator"))c.copy(dispatcher=if(key in c.dispatcher)c.dispatcher-key else c.dispatcher+key)else c
 }

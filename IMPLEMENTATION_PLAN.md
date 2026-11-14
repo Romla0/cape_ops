@@ -95,3 +95,15 @@ The feasibility witness assumes successful calls without adverse dilemma outcome
 - [x] `testDebugUnitTest assembleDebug --warning-mode all` and `git diff --check` pass without warnings/errors.
 - [x] Emulator: visually inspect all three cards and locked variants on temporary test saves; apply a failed force choice and verify -20 percentage points, one injured hero and dismissal.
 - [x] Restore the original emulator campaign and verify its economy, roster, elapsed shift time and mission IDs.
+
+## Iteration 1.0.4 [COMPLETED]
+
+- [x] Move market transactions into the pure JVM MarketEngine.
+- [x] Prevent charges for empty/exhausted markets and unchanged scouting results; guarantee a different paid reroll when alternatives exist.
+- [x] Validate hiring against current offers and normalize legacy purchased IDs without charging a refresh.
+- [x] Add selectable hero comparison, base-stat differences, perk/temperament context and payroll forecasts.
+- [x] Use 64 dp morning-market avatars and disable capped stat allocations.
+- [x] Restrict HQ archetype keys and confirm replacement of a run with existing progress.
+- [x] All 42 tests pass, including market edge cases, progress detection and the full 14-day contract.
+- [x] `testDebugUnitTest assembleDebug --warning-mode all` and `git diff --check` pass without warnings/errors.
+- [x] Emulator: inspect comparison; cancel new-run confirmation and verify unchanged campaign/shift; restore the exact pre-QA campaign, shift and screen.
