@@ -78,3 +78,11 @@ Evening Report separates successful, failed and ignored calls, then reconciles o
 Open the journal from Evening Report or the main menu during an active shift. Filters show outcomes, all events or dilemma decisions. Returning to an active shift leaves it paused. Legacy saves reconstruct available outcomes and income without inventing missing timestamps, rolls, reasons or choices. Detailed events are recorded from this version onward. The journal belongs to the current shift and is replaced when the next shift begins.
 
 All 51 tests pass. Emulator QA verified the old-save report/journal and a real new dispatch: Granite completed a 100% call with roll 55.588197661563754, earning $300 and 8 REP. The journal and saved cash ledger agreed; system Back returned to a paused shift. The original pre-QA campaign and screen were restored afterward.
+
+## Version 2.0
+
+Native vector city now uses extruded buildings, lit facades, cast shadows, raised docks and bridges, illustrated incidents and moving flight timers. Five mission scene banners accompany dispatch and dilemmas. The supplied v2 catalog adds 12 distinct hero portraits, rarity economics, once-per-shift signatures and four two-phase villains with auras and mandatory second-phase decisions.
+
+The campaign archive keeps the last 30 settled shift snapshots with read-only reports and journals. Legacy saves retain campaign progress and owned heroes while receiving v2 catalog metadata; historical reports retain their original payroll. Legacy Oracle remains playable.
+
+Validation: 71 passing JVM tests and successful debug APK assembly; final city inspected on an Android emulator. Original emulator campaign restored after visual QA. See V2_IMPLEMENTATION_PLAN.md for authored boss balance parameters and verification limits.

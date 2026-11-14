@@ -16,6 +16,7 @@ import kotlin.math.floor
 import kotlin.math.roundToInt
 
 private fun ShiftEventType.label()=when(this){
+    ShiftEventType.SIGNATURE_USED->"СИГНАТУРНАЯ СИЛА"
     ShiftEventType.DISPATCHED->"ОТРЯД НАЗНАЧЕН";ShiftEventType.ARRIVED->"ПРИБЫТИЕ НА МЕСТО"
     ShiftEventType.DILEMMA_RESOLVED->"РЕШЕНИЕ ДИЛЕММЫ";ShiftEventType.STAGE_COMPLETED->"ЭТАП ЗАВЕРШЁН"
     ShiftEventType.MISSION_SUCCEEDED->"ВЫЗОВ ВЫПОЛНЕН";ShiftEventType.MISSION_FAILED->"ВЫЗОВ ПРОВАЛЕН"
@@ -23,6 +24,7 @@ private fun ShiftEventType.label()=when(this){
     ShiftEventType.REST_STARTED->"ОТДЫХ НАЧАТ";ShiftEventType.REST_COMPLETED->"УСТАЛОСТЬ СНЯТА"
 }
 private fun ResolutionReason.label()=when(this){
+    ResolutionReason.CHRONO_REWIND->"Хронос-Прайм отменил неудачный бросок."
     ResolutionReason.WAIT_TIMEOUT->"Истёк срок назначения отряда."
     ResolutionReason.QUEUE_OVERFLOW->"Очередь заполнена: вызов вытеснен новым."
     ResolutionReason.SHIFT_ENDED->"Смена закончилась без назначения отряда."

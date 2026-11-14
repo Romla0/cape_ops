@@ -1,18 +1,44 @@
 package com.capeops.data
 import com.capeops.engine.model.*
 object SeedDatabase {
- private fun hero(id: String, name: String, rank: String, t: Temperament, s: Stats, perk: String, pay: Int) = Hero("hero_$id",name,rank,t,s,setOf("perk_$perk"),pay*3,pay)
- val heroes = listOf(
- hero("volt_runner","Вольт-Раннер","D",Temperament.TEAM_PLAYER,Stats.of(3,6,4,4,3),"speedster_travel",100),
- hero("granite","Гранит","D",Temperament.LONER,Stats.of(6,2,3,3,6),"static_shield",100),
- hero("whisper","Шепот","D",Temperament.SKEPTIC,Stats.of(2,4,6,5,3),"telepathy",100),
- hero("blaze_fist","Пылающий Кулак","C",Temperament.BERSERKER,Stats.of(7,5,2,3,5),"quick_recovery",200),
- hero("cyber_owl","Кибер-Сова","C",Temperament.SKEPTIC,Stats.of(3,5,7,4,4),"tactical_genius",200),
- hero("paladin_lux","Паладин Люкс","C",Temperament.TEAM_PLAYER,Stats.of(5,4,4,7,5),"stress_proof",200),
- hero("wraith_zero","Фантом Зеро","B",Temperament.LONER,Stats.of(6,8,6,3,4),"solo_surge",350),
- hero("titan_rex","Титан Рекс","B",Temperament.BERSERKER,Stats.of(8,3,3,4,8),"invulnerable",350),
- hero("aegis_prime","Эгида Прайм","A",Temperament.TEAM_PLAYER,Stats.of(7,6,6,8,7),"team_haste",600),
- hero("oracle_x","Оракул Икс","A",Temperament.SKEPTIC,Stats.of(4,6,9,8,6),"telepathy",600))
+ private fun hero(id: String,name: String,rarity: Rarity,t: Temperament,s: Stats,perk: String?,tag: PowerTag,kind: SignatureKind,power: String,description: String)=
+     Hero("hero_$id",name,when(rarity){Rarity.COMMON->"D";Rarity.RARE->"C";Rarity.EPIC->"B";Rarity.LEGENDARY->"S"},t,s,perk?.let{setOf("perk_$it")}?:emptySet(),rarity.hire,rarity.salary,rarity=rarity,powerTag=tag,signature=SignaturePower(kind,power,description))
+ private fun stats(vararg v: Double)=Stats(v.toList())
+ val heroes=listOf(
+ hero("volt_runner","Вольт-Раннер",Rarity.COMMON,Temperament.TEAM_PLAYER,stats(3.0,7.0,4.0,4.0,3.0),"speedster_travel",PowerTag.ELECTRIC,SignatureKind.TELEPORT,"Импульсный Разряд","Мгновенно доставляет летящий отряд на точку."),
+ hero("granite","Гранит",Rarity.COMMON,Temperament.LONER,stats(6.0,2.0,3.0,3.0,6.0),"static_shield",PowerTag.SEISMIC,SignatureKind.BASTION,"Каменный Бастион","Отряд не получает травм и не теряет безопасность при провале текущей миссии."),
+ hero("whisper","Шепот",Rarity.COMMON,Temperament.SKEPTIC,stats(2.0,4.0,6.0,5.0,3.0),"telepathy",PowerTag.PSIONIC,SignatureKind.PSI_SCAN,"Пси-Сканер","Мгновенно выигрывает текущую дилемму независимо от проверки."),
+ hero("blaze_fist","Пылающий Кулак",Rarity.RARE,Temperament.BERSERKER,stats(7.0,5.0,2.0,3.0,5.0),"quick_recovery",PowerTag.SOLAR_FIRE,SignatureKind.SUPERNOVA,"Сверхновая","Выполнение вдвое быстрее; +3 Сила отряду на текущей миссии."),
+ hero("cyber_owl","Кибер-Сова",Rarity.RARE,Temperament.SKEPTIC,stats(3.0,5.0,7.5,4.0,4.0),"tactical_genius",PowerTag.CYBER_HACK,SignatureKind.PROTOCOL_FREEZE,"Перехват Протокола","Замораживает ожидание всех текущих вызовов на 15 секунд."),
+ hero("paladin_lux","Паладин Люкс",Rarity.RARE,Temperament.TEAM_PLAYER,stats(5.0,4.0,4.0,7.5,5.5),"stress_proof",PowerTag.PHOTON_SHIELD,SignatureKind.LUX_CLEANSE,"Свет Эгиды","Снимает усталость и стресс со всего отряда."),
+ hero("cryo_valkyrie","Крио-Валькирия",Rarity.RARE,Temperament.TEAM_PLAYER,stats(5.5,6.0,5.0,5.0,5.5),null,PowerTag.CRYO,SignatureKind.ABSOLUTE_ZERO,"Абсолютный Ноль","Обнуляет требование Стойкости на текущей миссии."),
+ hero("wraith_zero","Фантом Зеро",Rarity.EPIC,Temperament.LONER,stats(6.5,8.5,7.0,3.0,5.0),"solo_surge",PowerTag.SHADOW_VOID,SignatureKind.SHADOW_DOUBLE,"Теневой Двойник","В одиночку занимает все слоты тенями и получает +15 п.п. успеха."),
+ hero("titan_rex","Титан Рекс",Rarity.EPIC,Temperament.BERSERKER,stats(8.5,4.0,3.5,4.5,8.5),"invulnerable",PowerTag.GRAVITY,SignatureKind.GRAVITY_STRIKE,"Гравитационный Удар","Компенсирует недостающие статы своей эффективной Силой."),
+ hero("siren_nova","Сирена Нова",Rarity.EPIC,Temperament.SKEPTIC,stats(4.0,6.5,7.5,8.5,5.5),null,PowerTag.PSIONIC,SignatureKind.CITY_VOICE,"Голос Мегаполиса","Успех текущего вызова дополнительно восстанавливает 8 п.п. безопасности."),
+ hero("aegis_prime","Эгида Прайм",Rarity.LEGENDARY,Temperament.TEAM_PLAYER,stats(8.5,7.5,7.0,9.0,8.5),"team_haste",PowerTag.PHOTON_SHIELD,SignatureKind.AVANGUARD,"Небесный Авангард","Шанс успеха текущей миссии не опускается ниже 95%."),
+ hero("chronos_rex","Хронос-Прайм",Rarity.LEGENDARY,Temperament.SKEPTIC,stats(6.0,9.0,9.5,7.5,7.0),null,PowerTag.CHRONO,SignatureKind.TIME_LOOP,"Петля Времени","Один неудачный финальный бросок за смену автоматически становится успехом."))
+ val villains=listOf(
+ Villain("villain_dr_overclock","Доктор Оверклок",3,District.DOWNTOWN,"B",stats(6.0,7.0,8.0,4.0,6.0),StatAxis.INTELLECT,
+ BossAura("Рой глушилок: −1.5 Ловкость / Интеллект",stats(0.0,-1.5,-1.5,0.0,0.0)),setOf(PowerTag.ELECTRIC,PowerTag.CYBER_HACK),1100,30,6.0,15.0),
+ Villain("villain_magma_colossus","Магма-Колосс",6,District.INDUSTRIAL_ZONE,"A",stats(8.5,6.0,5.0,4.0,8.5),StatAxis.ENDURANCE,
+ BossAura("Пекло 2000°C: −2 Сила / Стойкость",stats(-2.0,0.0,0.0,0.0,-2.0)),setOf(PowerTag.CRYO,PowerTag.GRAVITY),1600,40,8.0,18.0),
+ Villain("villain_mind_weaver","Архитектор Кошмаров",9,District.SUBURBS,"A",stats(5.0,7.0,8.5,8.5,7.0),StatAxis.CHARISMA,
+ BossAura("Массовая Иллюзия: −2 Харизма / Интеллект",stats(0.0,0.0,-2.0,-2.0,0.0),setOf(PowerTag.PSIONIC,PowerTag.PHOTON_SHIELD)),setOf(PowerTag.PSIONIC,PowerTag.PHOTON_SHIELD),2000,50,10.0,20.0),
+ Villain("villain_omega_zero","Император Пустоты ОМЕГА",14,District.PORT,"S",stats(9.5,8.5,9.0,8.0,9.5),StatAxis.MIGHT,
+ BossAura("Сингулярность: −1.5 ко всем статам",Stats.all(-1.5)),setOf(PowerTag.SHADOW_VOID,PowerTag.CHRONO,PowerTag.PHOTON_SHIELD),3500,80,15.0,25.0))
+ fun bossForDay(day: Int,mode: Mode): Villain? {
+     if(if(mode==Mode.CONTRACT)day !in setOf(3,6,9,12,14) else day<3 || day%3!=0)return null
+     return when{day<6->villains[0];day<9->villains[1];day<14->villains[2];mode==Mode.CONTRACT->villains[3];else->villains[((day/3-5)%4+3)%4]}
+ }
+ fun bossMission(v: Villain)=MissionConfig("boss_${v.id}","УГРОЗА ОМЕГА: ${v.name}",v.rank,MissionType.BOSS_VILLAIN,v.district,v.requirements,
+     weights(v.critical),v.critical,5,22.0,45.0,v.cash,v.reputation,v.safetyFail,v.safetyFail,
+     ChainConfig(v.requirements,26.0,20.0,v.critical,weights(v.critical),"Ярость: ${v.name}"),
+     "Двухфазный рейд. Подавите ауру подходящей силой и подготовьтесь к дилемме второй фазы.",boss=v)
+ fun bossDilemma(v: Villain)=DilemmaConfig("rage_${v.id}","Ярость: ${v.name}",listOf(
+     DilemmaChoice("Сбить концентрацию злодея",StatAxis.CHARISMA,7.0,"perk_telepathy",true,.20,-.15),
+     DilemmaChoice("Принять удар и открыть брешь",StatAxis.MIGHT,6.5,"perk_invulnerable",successMod=.20,failureMod=-.20,force=true),
+     DilemmaChoice("Разобрать схему защиты",StatAxis.INTELLECT,6.5,"perk_tactical_genius",true,.15,-.10)),
+     "Первая защита разрушена. Злодей меняет тактику: решение определит шансы второй фазы.",setOf(MissionType.BOSS_VILLAIN))
  val perkNames=mapOf("speedster_travel" to "Сверхскорость: полёт −40%","telepathy" to "Телепатия: +2 Харизма, подсказки","invulnerable" to "Неуязвимость: иммунитет к травмам","quick_recovery" to "Регенерация: отдых 22.5с","static_shield" to "Статический щит: +1 Сила, +1.5 Стойкость","team_haste" to "Командный рывок: +1.5 Ловкость, быстрый полёт от 2 героев","solo_surge" to "Пик одиночки: +1.5 ко всему в одиночку","tactical_genius" to "Тактический гений: +2 Интеллект, снимает его кап","stress_proof" to "Хладнокровие: иммунитет к стрессу и конфликту")
  val perks = listOf("speedster_travel","telepathy","invulnerable","quick_recovery","static_shield","team_haste","solo_surge","tactical_genius","stress_proof").map { Perk("perk_$it",perkNames[it]?:it) }
  // Original prototype content; the source document supplies no mission/dilemma records.

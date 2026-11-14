@@ -23,7 +23,7 @@ object DilemmaMath {
         val stressed=if(check.passes)squad else squad.map{h->
             if("perk_stress_proof" in h.perks)h else h.copy(statuses=h.statuses+HeroStatus.STRESSED)
         }
-        val vulnerable=if(!check.passes && choice.force)stressed.filter{"perk_invulnerable" !in it.perks} else emptyList()
+        val vulnerable=if(!check.passes && choice.force && !mission.powers.bastion)stressed.filter{"perk_invulnerable" !in it.perks} else emptyList()
         // A failed force check injures one random eligible hero; average the exact integer-roll chances.
         val outcomes=if(vulnerable.isEmpty())listOf(stressed)else vulnerable.map{victim->
             stressed.map{h->if(h.id==victim.id)h.copy(statuses=h.statuses+HeroStatus.INJURED)else h}

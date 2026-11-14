@@ -23,8 +23,8 @@ class ReportMathTest {
     @Test fun settlementReconcilesOpeningIncomePayrollBonusAndCampaign() {
         val s=run();val report=ReportMath.settlement(c,s);val end=CampaignEngine.evening(c,s)
         assertEquals(2500,report.openingCash);assertEquals(301,report.missionIncome)
-        assertEquals(700,report.payroll);assertEquals(500,report.bonusCash)
-        assertEquals(2601,report.closingCash);assertEquals(end.cash,report.closingCash)
+        assertEquals(800,report.payroll);assertEquals(500,report.bonusCash)
+        assertEquals(2501,report.closingCash);assertEquals(end.cash,report.closingCash)
         assertEquals(22,report.closingReputation);assertEquals(end.reputation,report.closingReputation)
         assertEquals(report.openingCash+report.missionIncome-report.payroll+report.bonusCash,end.cash)
     }

@@ -13,7 +13,7 @@ import com.capeops.engine.*
 import com.capeops.engine.model.*
 import kotlin.math.roundToInt
 
-@Composable fun DilemmaModal(s: ShiftState,onChoice:(Int)->Unit){
+@Composable fun DilemmaModal(s: ShiftState,onChoice:(Int)->Unit,onSignature:(String)->Unit={}){
     val m=s.missions.firstOrNull{it.config.id==s.pendingDilemma}?:return
     val d=ShiftSimulator.dilemma(s)?:return
     val squad=s.heroes.filter{it.id in m.squad}
@@ -22,11 +22,13 @@ import kotlin.math.roundToInt
     Dialog(onDismissRequest={}){
         Surface(color=Panel,shape=RoundedCornerShape(20.dp)){
             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
+                MissionSceneBanner(m,squad=squad)
                 Text("ДИЛЕММА • АВТОПАУЗА",color=Amber,fontSize=11.sp,lineHeight=14.sp)
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){squad.forEach{HeroAvatar(it,40.dp)}}
                 Text(config.title,color=Cyan,fontSize=12.sp,lineHeight=15.sp)
                 Text(d.title,color=Color.White,style=MaterialTheme.typography.titleMedium.copy(fontSize=20.sp,lineHeight=24.sp))
                 if(d.description.isNotEmpty())Text(d.description,color=Color.Gray,fontSize=12.sp,lineHeight=15.sp)
+                SignatureControls(s,m,onSignature,compact=true)
                 d.choices.forEachIndexed{i,c->
                     val check=DilemmaMath.assess(squad,config,c,s.pairs,s.hq)
                     val recommended=squad.any{"perk_telepathy" in it.perks} && i==best
@@ -47,7 +49,7 @@ import kotlin.math.roundToInt
                                 if(!check.passes){
                                     val risks=buildList{
                                         if(squad.any{"perk_stress_proof" !in it.perks})add("стресс отряда")
-                                        if(c.force && squad.any{"perk_invulnerable" !in it.perks})add("травма одного героя")
+                                        if(c.force && !config.powers.bastion && squad.any{"perk_invulnerable" !in it.perks})add("травма одного героя")
                                     }
                                     if(risks.isNotEmpty())Text("Последствия: "+risks.joinToString(", "),color=Red,fontSize=11.sp,lineHeight=14.sp)
                                 }

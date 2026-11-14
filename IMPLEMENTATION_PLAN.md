@@ -121,3 +121,6 @@ The feasibility witness assumes successful calls without adverse dilemma outcome
 - [x] Restore original campaign, screen and every prior shift field after QA.
 
 Journal scope is the current shift; it does not yet archive previous days after advancing the campaign.
+
+## Delivered v2.0
+Four ordered v2 upgrades and the campaign archive are complete. See V2_IMPLEMENTATION_PLAN.md for scope, balance choices and final verification. 71 unit tests pass; debug APK builds successfully. Final city visually checked on emulator and original campaign restored.

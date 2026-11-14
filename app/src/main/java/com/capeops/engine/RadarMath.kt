@@ -3,12 +3,12 @@ import com.capeops.engine.model.*
 import kotlin.math.*
 fun pairKey(a: String,b: String) = listOf(a,b).sorted().joinToString("|")
 data class RadarResult(val effective: List<Stats>, val base: Stats, val team: Stats, val coverage: Stats,
- val weighted: Double, val capped: Double, val probability: Double, val percent: Int, val criticalDeficit: Boolean)
+ val weighted: Double, val capped: Double, val probability: Double, val percent: Int, val criticalDeficit: Boolean,val bossSuppressed: Boolean=false,val bossBonus: Double=0.0)
 object RadarMath {
- fun effective(squad: List<Hero>, hq: String = "standard"): List<Stats> {
+ fun effective(squad: List<Hero>, hq: String = "standard",mission: MissionConfig?=null): List<Stats> {
  val n=squad.size
- val aura=if(n>=3 && squad.any{it.temperament==Temperament.TEAM_PLAYER})1.0 else 0.0
- val conflict=squad.any{it.temperament==Temperament.SKEPTIC} && squad.any{it.temperament==Temperament.BERSERKER}
+ val aura=if(n>=2 && squad.any{it.id=="hero_aegis_prime"})1.5 else if(n>=3 && squad.any{it.temperament==Temperament.TEAM_PLAYER})1.0 else 0.0
+ val conflict=!HeroRules.hasLux(squad) && squad.any{it.temperament==Temperament.SKEPTIC} && squad.any{it.temperament==Temperament.BERSERKER}
  return squad.map { h -> Stats(StatAxis.entries.map { a ->
  var v=h.stats[a]+aura
  if((hq=="tech" && a==StatAxis.INTELLECT)||(hq=="media" && a==StatAxis.CHARISMA))v+=1
@@ -26,6 +26,7 @@ object RadarMath {
  Temperament.SKEPTIC->if(a==StatAxis.INTELLECT && squad.count{it.temperament==Temperament.SKEPTIC}>=2)v+=1.5
  else->Unit }
  if(conflict && h.temperament in listOf(Temperament.SKEPTIC,Temperament.BERSERKER) && "perk_stress_proof" !in h.perks)v-=1.5
+ if(mission?.boss!=null && !BossMath.suppressed(squad,mission.boss) && HeroRules.tag(h) !in mission.boss.aura.immuneTags)v+=mission.boss.aura.penalties[a]
  max(0.0,v)
  }) }
  }
@@ -36,22 +37,29 @@ object RadarMath {
  }
  fun calculate(squad: List<Hero>, mission: MissionConfig, pairs: Map<String,Int> = emptyMap(), hq: String = "standard", dilemmaMod: Double = 0.0): RadarResult {
  require(squad.isNotEmpty());require(abs(mission.weights.values.sum()-1)<1e-8)
- val eff=effective(squad,hq)
+ val eff=effective(squad,hq,mission)
  val base=Stats(StatAxis.entries.map{a->eff.map{it[a]}.average().coerceIn(0.0,10.0)})
  val bonus=synergy(squad,pairs)
- val team=Stats(base.values.map{(it+bonus).coerceIn(0.0,10.0)})
+ val power=mission.powers
+ val substitute=squad.indexOfFirst{it.id==power.substituteMightHero}.takeIf{it>=0}?.let{eff[it][StatAxis.MIGHT]}
+ val team=Stats(base.values.mapIndexed{i,v->
+ var value=v+bonus+if(i==StatAxis.MIGHT.ordinal)power.mightBonus else 0.0
+ if(substitute!=null && value<mission.requirements.values[i])value=max(value,substitute)
+ value.coerceIn(0.0,10.0)})
  val coverage=Stats(StatAxis.entries.map{if(mission.requirements[it]==0.0)1.0 else (team[it]/mission.requirements[it]).coerceIn(0.0,1.0)})
  val weighted=StatAxis.entries.sumOf{mission.weights[it]*coverage[it]}
  val deficit=coverage[mission.critical]<.5 && !(mission.critical==StatAxis.INTELLECT && squad.any{"perk_tactical_genius" in it.perks})
  val capped=if(deficit)min(weighted,.7)else weighted
- val p=(capped+dilemmaMod).coerceIn(.05,1.0)
- return RadarResult(eff,base,team,coverage,weighted,capped,p,(100*p).roundToInt(),deficit)
+ val bossSuppressed=BossMath.suppressed(squad,mission.boss)
+ val bossBonus=if(bossSuppressed).15 else 0.0
+ val p=max(power.successFloor,capped+dilemmaMod+power.shadowBonus+bossBonus).coerceIn(.05,1.0)
+ return RadarResult(eff,base,team,coverage,weighted,capped,p,(100*p).roundToInt(),deficit,bossSuppressed,bossBonus)
  }
 }
 object TravelMath {
- fun duration(squad: List<Hero>, district: District, hq: String = "standard", dispatcher: Set<String> = emptySet()): Double {
+ fun duration(squad: List<Hero>, district: District, hq: String = "standard", dispatcher: Set<String> = emptySet(),mission: MissionConfig?=null): Double {
  require(squad.isNotEmpty())
- val agility=RadarMath.effective(squad,hq).map{it[StatAxis.AGILITY]}.average()
+ val agility=RadarMath.effective(squad,hq,mission).map{it[StatAxis.AGILITY]}.average()
  val speed=if(squad.any{"perk_speedster_travel" in it.perks || (squad.size>=2 && "perk_team_haste" in it.perks)}) .6 else 1.0
  return max(2.0,district.flight*(1-.04*agility)*speed*if("helicopters" in dispatcher).85 else 1.0)
  }

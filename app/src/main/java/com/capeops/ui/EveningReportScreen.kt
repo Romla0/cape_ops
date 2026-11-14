@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.*
 import com.capeops.*
 import com.capeops.engine.ReportMath
+import com.capeops.engine.ArchiveMath
 import com.capeops.engine.model.*
 
 @Composable private fun ReportLine(label: String,value: String,color: Color=Color.White){
@@ -21,12 +22,17 @@ import com.capeops.engine.model.*
 private fun signed(value: Int)=if(value>0)"+$value" else "$value"
 
 @Composable fun EveningReportScreen(u: GameUi,vm: GameViewModel){
-    val c=u.campaign;val s=u.shift?:return
+    val s=u.shift?:return
+    val c=u.campaign.archive.find{it.day==u.campaign.day && it.mode==u.campaign.mode}?.let{ArchiveMath.view(it)}?:u.campaign
+    EveningReportContent(c,s,{vm.screen("journal")},{vm.screen("menu")},if(c.outcome==Outcome.PLAYING)vm::next else null,vm::openArchive)
+}
+@Composable fun EveningReportContent(c: CampaignState,s: ShiftState,onJournal:()->Unit,onExit:()->Unit,
+    onNext:(()->Unit)?=null,onArchive:(()->Unit)?=null,archived: Boolean=false){
     val report=ReportMath.settlement(c,s)
     val ignored=ReportMath.journal(s).count{it.type==ShiftEventType.MISSION_IGNORED}
     val failed=(s.failures-ignored).coerceAtLeast(0)
     Column(Modifier.fillMaxSize().background(Bg).verticalScroll(rememberScrollState()).padding(22.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
-        Text("ВЕЧЕРНИЙ ОТЧЁТ",color=Cyan,style=MaterialTheme.typography.headlineSmall)
+        Text(if(archived)"ОТЧЁТ В АРХИВЕ" else "ВЕЧЕРНИЙ ОТЧЁТ",color=Cyan,style=MaterialTheme.typography.headlineSmall)
         Text("ДЕНЬ ${c.day} • ${if(report.perfect)"ИДЕАЛЬНАЯ СМЕНА" else "СМЕНА ЗАВЕРШЕНА"}",color=Amber,fontSize=12.sp)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
             listOf("УСПЕХ" to s.successes,"ПРОВАЛ" to failed,"ПРОПУЩЕНО" to ignored).forEachIndexed{i,(label,value)->
@@ -59,8 +65,9 @@ private fun signed(value: Int)=if(value>0)"+$value" else "$value"
             Text(if(c.outcome==Outcome.VICTORY)"КОНТРАКТ ВЫПОЛНЕН" else "АГЕНТСТВО ЗАКРЫТО",color=if(c.outcome==Outcome.VICTORY)Green else Red,style=MaterialTheme.typography.headlineSmall)
             Text("Лицензия: ${c.alp} ALP • Ранг ${if(c.reputation>=500)"S" else if(c.reputation>=350)"B" else if(c.reputation>=250)"C" else "D"}",color=Amber)
         }
-        OutlinedButton(onClick={vm.screen("journal")},modifier=Modifier.fillMaxWidth()){Text("ЖУРНАЛ ВЫЗОВОВ")}
-        if(c.outcome==Outcome.PLAYING)Button(onClick=vm::next,modifier=Modifier.fillMaxWidth()){Text("СЛЕДУЮЩИЙ ДЕНЬ")}
-        TextButton(onClick={vm.screen("menu")}){Text("ГЛАВНОЕ МЕНЮ / ALP МАГАЗИН")}
+        OutlinedButton(onClick=onJournal,modifier=Modifier.fillMaxWidth()){Text("ЖУРНАЛ ВЫЗОВОВ")}
+        if(onNext!=null)Button(onClick=onNext,modifier=Modifier.fillMaxWidth()){Text("СЛЕДУЮЩИЙ ДЕНЬ")}
+        if(onArchive!=null)OutlinedButton(onClick=onArchive,modifier=Modifier.fillMaxWidth()){Text("АРХИВ КАМПАНИИ")}
+        TextButton(onClick=onExit){Text(if(archived)"К СПИСКУ СМЕН" else "ГЛАВНОЕ МЕНЮ / ALP МАГАЗИН")}
     }
 }

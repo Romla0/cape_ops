@@ -19,4 +19,19 @@ class RadarMathTest {
  @Test fun synergyAfterMeanAndClamps(){val a=plain.copy(id="a");val b=plain.copy(id="b");for((wins,bonus) in listOf(0 to 0.0,1 to 0.0,2 to .5,4 to 1.0,7 to 1.5)){val r=RadarMath.calculate(listOf(a,b),mission,mapOf(pairKey("a","b") to wins));eq(5+bonus,r.team[StatAxis.MIGHT])};eq(1.5,RadarMath.synergy(listOf(a,b,plain.copy(id="c")),mapOf("a|b" to 7,"a|c" to 7)));eq(10.0,RadarMath.calculate(listOf(a.copy(stats=Stats.all(20.0))),mission).base[StatAxis.MIGHT])}
  @Test fun tacticalAndZeroRequirements(){val m=mission.copy(critical=StatAxis.INTELLECT,requirements=Stats(listOf(0.0,0.0,10.0,0.0,0.0)));val h=plain.copy(stats=Stats.all(0.0),perks=setOf("perk_tactical_genius"));val r=RadarMath.calculate(listOf(h),m);assertFalse(r.criticalDeficit);eq(1.0,r.coverage[StatAxis.MIGHT]);eq(.05,RadarMath.calculate(listOf(h),m,dilemmaMod=-10.0).probability);eq(1.0,RadarMath.calculate(listOf(h),m,dilemmaMod=10.0).probability)}
  @Test fun perkAndTravelFormula(){val h=plain.copy(perks=setOf("perk_telepathy","perk_static_shield","perk_solo_surge","perk_team_haste"));val r=RadarMath.effective(listOf(h),"tech")[0];eq(8.0,r[StatAxis.ENDURANCE]);eq(7.5,r[StatAxis.INTELLECT]);eq(8.5,r[StatAxis.CHARISMA]);eq(6*.8,TravelMath.duration(listOf(plain),District.DOWNTOWN));eq(6*.8*.6*.85,TravelMath.duration(listOf(plain.copy(perks=setOf("perk_speedster_travel"))),District.DOWNTOWN,dispatcher=setOf("helicopters")));eq(2.0,TravelMath.duration(listOf(plain.copy(stats=Stats.all(100.0))),District.PORT))}
+
+ @Test fun bossAuraIsAppliedBeforeAveragingAndWeaknessAddsFifteenPoints(){
+ val boss=SeedDatabase.villains[0];val mission=SeedDatabase.bossMission(boss)
+ val h=plain.copy(id="probe",stats=Stats.all(8.0),powerTag=PowerTag.SEISMIC)
+ val debuffed=RadarMath.calculate(listOf(h),mission)
+ eq(6.5,debuffed.effective[0][StatAxis.INTELLECT]);assertFalse(debuffed.bossSuppressed)
+ val counter=h.copy(powerTag=PowerTag.ELECTRIC);val result=RadarMath.calculate(listOf(counter),mission)
+ eq(8.0,result.effective[0][StatAxis.INTELLECT]);assertTrue(result.bossSuppressed);eq(.15,result.bossBonus)
+ eq(.15,RadarMath.calculate(listOf(counter,counter.copy(id="second")),mission).bossBonus)
+ }
+ @Test fun legendaryPhotonAndChronoCounterAnyVillain(){
+ val m=SeedDatabase.bossMission(SeedDatabase.villains[1]);val h=plain.copy(id="probe",powerTag=PowerTag.PHOTON_SHIELD,rarity=Rarity.LEGENDARY)
+ assertTrue(RadarMath.calculate(listOf(h),m).bossSuppressed);assertFalse(RadarMath.calculate(listOf(h.copy(rarity=Rarity.RARE)),m).bossSuppressed)
+ assertTrue(RadarMath.calculate(listOf(h.copy(powerTag=PowerTag.CHRONO)),m).bossSuppressed)
+ }
 }

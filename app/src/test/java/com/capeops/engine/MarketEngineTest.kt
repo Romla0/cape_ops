@@ -25,7 +25,7 @@ class MarketEngineTest {
         val last=initial.copy(roster=SeedDatabase.heroes.take(8),capacity=12)
         val refresh=MarketEngine.refresh(last,emptyList(),2,axis=StatAxis.INTELLECT)
         assertEquals(last.cash,refresh.campaign.cash)
-        assertEquals(SeedDatabase.heroes.takeLast(2).map{it.id},refresh.offers)
+        assertEquals(setOf("hero_titan_rex","hero_siren_nova"),refresh.offers.toSet())
     }
 
     @Test fun scoutFindsTheBestUnhiredHeroesAndDoesNotChargeForIdenticalResults() {
@@ -86,6 +86,6 @@ class MarketEngineTest {
         val stale=listOf(SeedDatabase.heroes[5].id,SeedDatabase.heroes[6].id,SeedDatabase.heroes[7].id)
         val normalized=MarketEngine.refresh(legacy,stale,first.seed)
         assertEquals(legacy,normalized.campaign)
-        assertEquals(SeedDatabase.heroes.takeLast(3).map{it.id},normalized.offers)
+        assertEquals(setOf("hero_wraith_zero","hero_titan_rex","hero_siren_nova"),normalized.offers.toSet())
     }
 }

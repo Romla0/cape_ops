@@ -28,7 +28,7 @@ import com.capeops.data.SeedDatabase
  Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
  Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
  HeroAvatar(h,64.dp)
- Column(Modifier.weight(1f)){Text(h.name,color=Color.White);Text("${h.rank} • УР ${h.level} • XP ${h.xp} • $${h.salary}/день",style=Numbers,color=Color.Gray);Text(h.temperament.label(),fontSize=10.sp,color=Cyan)}
+ Column(Modifier.weight(1f)){Text(h.name,color=Color.White);Text("${h.rarity.label()} • УР ${h.level} • XP ${h.xp} • $${h.salary}/день",style=Numbers,color=Color.Gray);Text(h.temperament.label(),fontSize=10.sp,color=rarityColor(h.rarity))}
  Checkbox(checked=h.id in c.active,onCheckedChange={vm.campaign{BaseEngine.active(it,h.id)}})
  }
  Text("СИЛ ${h.stats.values[0]}   ЛОВ ${h.stats.values[1]}   ИНТ ${h.stats.values[2]}   ХАР ${h.stats.values[3]}   СТО ${h.stats.values[4]}",style=Numbers.copy(fontSize=10.sp),color=Color.Gray)
@@ -45,11 +45,14 @@ import com.capeops.data.SeedDatabase
  if(c.roster.size>=c.capacity)Text("Штаб заполнен: расширьте ростер, чтобы нанять героя.",color=Amber,fontSize=12.sp)
  Row{TextButton(onClick={vm.market(true)},enabled=c.cash>=100 && available>3){Text("Реролл $100")};TextButton(onClick={scout=true},enabled=c.cash>=300 && available>3){Text("Скаут $300")}}
  u.market.mapNotNull{id->SeedDatabase.heroes.find{it.id==id}}.filter{h->c.roster.none{it.id==h.id}}.forEach{h->Surface(color=Panel,shape=RoundedCornerShape(10.dp)){
- Row(Modifier.fillMaxWidth().padding(10.dp),verticalAlignment=Alignment.CenterVertically){HeroAvatar(h,64.dp);Column(Modifier.weight(1f).padding(start=10.dp)){Text(h.name,color=Color.White);Text("${h.rank} • $${h.salary}/день",style=Numbers,color=Color.Gray);Text("СИЛ / ЛОВ / ИНТ / ХАР / СТО",fontSize=8.sp,color=Color.Gray);Text(h.stats.values.joinToString(" / "){it.toInt().toString()},style=Numbers.copy(fontSize=10.sp),color=Cyan);Text(h.perks.joinToString{perkLabel(it)},fontSize=10.sp,color=Green);TextButton(onClick={comparison=h},contentPadding=PaddingValues(0.dp)){Text("СРАВНИТЬ",fontSize=11.sp)}};TextButton(onClick={vm.recruit(h.id)},enabled=c.cash>=h.hire && c.roster.size<c.capacity){Text("$${h.hire}")}}
+ Row(Modifier.fillMaxWidth().padding(10.dp),verticalAlignment=Alignment.CenterVertically){HeroAvatar(h,64.dp);Column(Modifier.weight(1f).padding(start=10.dp)){Text(h.name,color=Color.White);Text("${h.rarity.label()} • $${h.salary}/день",style=Numbers,color=Color.Gray);Text("СИЛ / ЛОВ / ИНТ / ХАР / СТО",fontSize=8.sp,color=Color.Gray);Text(h.stats.values.joinToString(" / "){it.toInt().toString()},style=Numbers.copy(fontSize=10.sp),color=Cyan);Text(h.perks.joinToString{perkLabel(it)},fontSize=10.sp,color=Green);TextButton(onClick={comparison=h},contentPadding=PaddingValues(0.dp)){Text("СРАВНИТЬ",fontSize=11.sp)}};TextButton(onClick={vm.recruit(h.id)},enabled=c.cash>=h.hire && c.roster.size<c.capacity){Text("$${h.hire}")}}
  }}
+ TextButton(onClick=vm::elite,enabled=c.cash>=500){Text("Элитный поиск $500 • Легенды",color=Amber)}
+ Text("Легенды: от 120 REP или после элитного поиска.",color=Color.Gray,fontSize=11.sp)
  if(c.capacity<12)OutlinedButton(onClick={vm.campaign{BaseEngine.expand(it)}},enabled=c.cash>=if(c.capacity==6)1000 else 2000){Text("Расширить штаб ${c.capacity} → ${if(c.capacity==6)9 else 12}: $${if(c.capacity==6)1000 else 2000}")}
  Text("Герои в резерве восстанавливают травму и стресс за полный день.",color=Color.Gray,fontSize=12.sp)
  Button(onClick=vm::begin,enabled=c.active.size==5,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Amber)){Text("НАЧАТЬ СМЕНУ • 5 ГЕРОЕВ",color=Bg)}
+ OutlinedButton(onClick=vm::openArchive,modifier=Modifier.fillMaxWidth()){Text("АРХИВ КАМПАНИИ")}
  TextButton(onClick={vm.screen("menu")}){Text("ГЛАВНОЕ МЕНЮ")}
  }
  if(comparison!=null)HeroComparisonDialog(comparison!!,c,{comparison=null}){vm.recruit(comparison!!.id);comparison=null}

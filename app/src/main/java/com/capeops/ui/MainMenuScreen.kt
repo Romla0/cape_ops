@@ -19,6 +19,7 @@ import com.capeops.engine.model.*
  Text("Назначайте отряды на вызовы. Следите за усталостью и безопасностью. Пауза и 2× доступны во время смены. Победа: 14 дней и 250 REP.",color=Color.Gray,fontSize=14.sp)
  if(u.shift!=null && !u.shift.finished)Button(onClick={vm.screen("shift")},modifier=Modifier.fillMaxWidth()){Text("ПРОДОЛЖИТЬ СМЕНУ")}
  else if(c.outcome==Outcome.PLAYING)Button(onClick={vm.screen(if(u.shift?.finished==true)"evening" else "morning")},modifier=Modifier.fillMaxWidth()){Text("ПРОДОЛЖИТЬ • ДЕНЬ ${c.day}")}
+ OutlinedButton(onClick=vm::openArchive,modifier=Modifier.fillMaxWidth()){Text("АРХИВ КАМПАНИИ (${c.archive.size})")}
  if(u.shift!=null)OutlinedButton(onClick={vm.screen("journal")},modifier=Modifier.fillMaxWidth()){Text("ЖУРНАЛ СМЕНЫ")}
  Button(onClick={if(CampaignEngine.hasProgress(c,u.shift!=null))pendingMode=Mode.CONTRACT else vm.newGame(Mode.CONTRACT)},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Amber)){Text("НОВЫЙ КОНТРАКТ",color=Bg)}
  OutlinedButton(onClick={if(CampaignEngine.hasProgress(c,u.shift!=null))pendingMode=Mode.ENDLESS else vm.newGame(Mode.ENDLESS,dev)},enabled=dev||"endless" in c.unlocks,modifier=Modifier.fillMaxWidth()){Text("БЕСКОНЕЧНАЯ СМЕНА")}
@@ -33,7 +34,7 @@ import com.capeops.engine.model.*
  }
  if(pendingMode!=null)AlertDialog(containerColor=Panel,onDismissRequest={pendingMode=null},
  title={Text(if(pendingMode==Mode.CONTRACT)"Начать новый контракт?" else "Начать бесконечный режим?")},
- text={Text("Текущий забег будет заменён. Очки лицензии, открытые штабы и перки диспетчера сохранятся.")},
+ text={Text("Текущий забег и его архив будут заменены. Очки лицензии, открытые штабы и перки диспетчера сохранятся.")},
  confirmButton={TextButton(onClick={vm.newGame(pendingMode!!,dev);pendingMode=null}){Text("НАЧАТЬ ЗАНОВО")}},
  dismissButton={TextButton(onClick={pendingMode=null}){Text("ОТМЕНА")}})
 }
