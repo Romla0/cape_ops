@@ -124,3 +124,10 @@ Journal scope is the current shift; it does not yet archive previous days after 
 
 ## Delivered v2.0
 Four ordered v2 upgrades and the campaign archive are complete. See V2_IMPLEMENTATION_PLAN.md for scope, balance choices and final verification. 71 unit tests pass; debug APK builds successfully. Final city visually checked on emulator and original campaign restored.
+
+## Delivered v2.1 — user image references
+- Dense teal isometric city and thin amber/metal monitor framing.
+- Warm paper mission dossier: scene/briefing, radar and five slots, numeric requirements and marginal candidate forecasts.
+- Hero dossier: three tabs, large native vector figure, upgrade controls, radar, roster strip and read-only inspection during shifts.
+- Responsive portrait/landscape and immersive display.
+- Fixed post-dispatch conflict-stress preview and victorious-returning boss health. 77 JVM tests pass.

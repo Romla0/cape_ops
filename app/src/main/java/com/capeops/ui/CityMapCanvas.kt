@@ -47,12 +47,7 @@ fun CityMapCanvas(s: ShiftState, onMission: (String) -> Unit, modifier: Modifier
             }
         }
         visible.associate { mission ->
-            val district = mission.config.district.ordinal
-            val slot = assignments.getValue(mission.config.id)
-            mission.config.id to Offset(
-                (if (district < 2) .12f else .60f) + (slot % 3) * .14f,
-                (if (district == 0 || district == 2) .14f else .64f) + (slot / 3) * .11f
-            )
+            mission.config.id to districtPoint(mission.config.district,assignments.getValue(mission.config.id))
         }
     }
     fun travel(m: Mission): Double {
@@ -69,7 +64,8 @@ fun CityMapCanvas(s: ShiftState, onMission: (String) -> Unit, modifier: Modifier
         val mapWidth = maxWidth
         val mapHeight = maxHeight
         Canvas(Modifier.fillMaxSize().clipToBounds()) {
-            val hq = Offset(size.width * .5f, size.height * .5f)
+            val hqPoint=cityPoint(49.5f,50f)
+            val hq = Offset(size.width*hqPoint.x,size.height*hqPoint.y)
             drawCity(sweep)
             visible.forEach { m ->
                 val q = positions.getValue(m.config.id)
@@ -82,7 +78,7 @@ fun CityMapCanvas(s: ShiftState, onMission: (String) -> Unit, modifier: Modifier
                         else -> 1.0
                     }.coerceIn(0.0, 1.0).toFloat()
                     val marker=hq+(point-hq)*ratio
-                    val angle=atan2(point.y-hq.y,point.x-hq.x)*180/PI.toFloat()
+                    val angle=atan2(point.y-hq.y,point.x-hq.x)*180/PI.toFloat()+if(m.state==MissionState.RETURNING)180f else 0f
                     withTransform({rotate(angle,pivot=marker)}){
                         val jet=androidx.compose.ui.graphics.Path().apply{moveTo(marker.x+8.dp.toPx(),marker.y);lineTo(marker.x-5.dp.toPx(),marker.y-5.dp.toPx());lineTo(marker.x-2.dp.toPx(),marker.y);lineTo(marker.x-5.dp.toPx(),marker.y+5.dp.toPx());close()}
                         drawPath(jet,Cyan)
@@ -92,8 +88,9 @@ fun CityMapCanvas(s: ShiftState, onMission: (String) -> Unit, modifier: Modifier
                 }
                 val isBoss=m.config.boss!=null
                 drawCircle((if(isBoss)Amber else color(m)).copy(alpha=pulse*(if(isBoss).28f else .1f)),(if(isBoss)30 else 25).dp.toPx(),point)
-                drawCircle(Bg.copy(alpha=.92f),18.dp.toPx(),point)
-                drawIncidentIcon(incidentIcon(m.config),point,(if(isBoss)16 else 11).dp.toPx(),if(isBoss)Red else color(m))
+                drawCircle(if(isBoss)Red else color(m),15.dp.toPx(),point)
+                drawCircle(Paper,15.dp.toPx(),point,style=Stroke(1.3.dp.toPx()))
+                drawIncidentIcon(incidentIcon(m.config),point,(if(isBoss)10 else 8).dp.toPx(),Paper)
                 if(isBoss){val hp=BossMath.hp(m);for(i in 0..1){val x=point.x-21.dp.toPx()+i*22.dp.toPx();drawLine(Panel,Offset(x,point.y+23.dp.toPx()),Offset(x+19.dp.toPx(),point.y+23.dp.toPx()),3.dp.toPx());drawLine(if(i==0)Red else Amber,Offset(x,point.y+23.dp.toPx()),Offset(x+19.dp.toPx()*(if(i==0)hp.first else hp.second),point.y+23.dp.toPx()),3.dp.toPx())}}
                 val total = when (m.state) {
                     MissionState.WAITING -> m.config.wait
@@ -110,30 +107,26 @@ fun CityMapCanvas(s: ShiftState, onMission: (String) -> Unit, modifier: Modifier
             val q = positions.getValue(mission.config.id)
             val actionable = mission.state !in listOf(MissionState.SUCCESS,MissionState.FAILED,MissionState.IGNORED)
             Column(
-                Modifier.offset(x=mapWidth*q.x-29.dp, y=mapHeight*q.y-20.dp).width(58.dp)
+                Modifier.offset(x=mapWidth*q.x-29.dp, y=mapHeight*q.y-52.dp).width(58.dp)
                     .semantics { contentDescription="${ShiftSimulator.config(mission).title}. ${mission.state.label()}. ${clock(mission.remaining)}" }
                     .clickable(enabled=actionable) { onMission(mission.config.id) },
                 horizontalAlignment=Alignment.CenterHorizontally
             ) {
+                Text(mission.config.boss?.name ?: ShiftSimulator.config(mission).title, modifier=Modifier.background(Bg.copy(alpha=.85f)).padding(horizontal=2.dp), color=Paper, fontSize=9.sp, lineHeight=10.sp,
+                    maxLines=2, overflow=TextOverflow.Ellipsis, textAlign=TextAlign.Center)
+                Text("${mission.squad.size}/${mission.config.maxSlots} • ${clock(mission.remaining)}",modifier=Modifier.background(Bg.copy(alpha=.85f)),style=Numbers.copy(fontSize=9.sp,lineHeight=12.sp),color=color(mission))
                 Box(Modifier.size(40.dp), contentAlignment=Alignment.Center) {
                     Text(mission.config.tier,Modifier.align(Alignment.TopEnd).offset(x=7.dp,y=(-5).dp).background(Panel),color=Amber,style=Numbers.copy(fontSize=9.sp))
                 }
-                Text(mission.config.boss?.name ?: ShiftSimulator.config(mission).title, color=Color.White, fontSize=9.sp, lineHeight=10.sp,
-                    maxLines=2, overflow=TextOverflow.Ellipsis, textAlign=TextAlign.Center)
-                Text("${mission.squad.size}/${mission.config.maxSlots} • ${clock(mission.remaining)}",style=Numbers.copy(fontSize=9.sp,lineHeight=12.sp),color=color(mission))
-                Text(if(mission.config.boss!=null)"БОСС • ${mission.stage}/2" else if (mission.stage == 2) "ЭТАП 2" else mission.config.type.label(),
-                    color=color(mission), fontSize=8.sp, maxLines=1)
+
             }
         }
         visible.filter { it.state == MissionState.EN_ROUTE || it.state == MissionState.RETURNING }.forEach { m ->
             val q=positions.getValue(m.config.id)
             val ratio=(if(m.state==MissionState.EN_ROUTE) 1-m.remaining/travel(m) else m.remaining/travel(m)).coerceIn(0.0,1.0).toFloat()
-            Text("✈ ${clock(m.remaining)}",Modifier.offset(x=(mapWidth*(.5f+(q.x-.5f)*ratio)-22.dp).coerceIn(0.dp,mapWidth-48.dp),y=mapHeight*(.5f+(q.y-.5f)*ratio)-20.dp).background(Panel),color=Cyan,style=Numbers.copy(fontSize=9.sp))
+            Text("✈ ${clock(m.remaining)}",Modifier.offset(x=(mapWidth*(cityPoint(49.5f,50f).x+(q.x-cityPoint(49.5f,50f).x)*ratio)-22.dp).coerceIn(0.dp,mapWidth-48.dp),y=mapHeight*(cityPoint(49.5f,50f).y+(q.y-cityPoint(49.5f,50f).y)*ratio)-20.dp).background(Panel),color=Cyan,style=Numbers.copy(fontSize=9.sp))
         }
-        Text("ДАУНТАУН", Modifier.align(Alignment.TopStart).padding(16.dp), color=Color.Gray, fontSize=10.sp)
-        Text("ПРОМЗОНА", Modifier.align(Alignment.TopEnd).padding(16.dp), color=Color.Gray, fontSize=10.sp)
-        Text("ПОРТ", Modifier.align(Alignment.CenterStart).offset(y=mapHeight*.06f).padding(start=16.dp), color=Color.Gray, fontSize=10.sp)
-        Text("ПРИГОРОД", Modifier.align(Alignment.CenterEnd).offset(y=mapHeight*.06f).padding(end=16.dp), color=Color.Gray, fontSize=10.sp)
-        Text("HQ", Modifier.align(Alignment.Center).offset(y=25.dp), color=Cyan, fontSize=12.sp)
+        val hq=cityPoint(49.5f,50f)
+        Text("CAPE HQ",Modifier.offset(x=mapWidth*hq.x-75.dp,y=mapHeight*hq.y-4.dp).background(Bg.copy(alpha=.8f)).padding(3.dp),color=Amber,fontSize=8.sp)
     }
 }

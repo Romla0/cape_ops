@@ -27,7 +27,7 @@ fun sceneKind(config: MissionConfig)=when{
 }
 @Composable fun MissionSceneBanner(mission: Mission,modifier: Modifier=Modifier,squad: List<Hero> = emptyList()){
     val boss=mission.config.type==MissionType.BOSS_VILLAIN
-    Box(modifier.fillMaxWidth().height(108.dp).clip(RoundedCornerShape(12.dp)).border(1.5.dp,if(boss)Red else tierColor(mission.config.tier),RoundedCornerShape(12.dp))){
+    Box(modifier.fillMaxWidth().height(108.dp).clip(RoundedCornerShape(2.dp)).border(1.5.dp,if(boss)Red else tierColor(mission.config.tier),RoundedCornerShape(2.dp))){
         Canvas(Modifier.fillMaxSize()){
             drawRect(Brush.verticalGradient(listOf(Color(0xFF10263B),Bg)))
             withTransform({scale(size.width/430f,size.height/108f,pivot=Offset.Zero)}){

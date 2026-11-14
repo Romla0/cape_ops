@@ -12,7 +12,7 @@ import com.capeops.engine.model.*
 @Composable fun MainMenuScreen(u: GameUi,vm: GameViewModel){
  var pendingMode by remember{mutableStateOf<Mode?>(null)}
  val c=u.campaign;var dev by remember{mutableStateOf(false)}
- Column(Modifier.fillMaxSize().background(Bg).verticalScroll(rememberScrollState()).padding(28.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
+ Column(Modifier.fillMaxSize().opsBackdrop().verticalScroll(rememberScrollState()).padding(28.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
  Spacer(Modifier.height(32.dp));Text("CAPE / OPS",color=Cyan,style=MaterialTheme.typography.displaySmall)
  Text("ДИСПЕТЧЕРСКАЯ СЛУЖБА",color=Color.Gray,fontSize=12.sp)
  Text("Пять героев. Один город. 14 дней контракта.",color=Color.White)

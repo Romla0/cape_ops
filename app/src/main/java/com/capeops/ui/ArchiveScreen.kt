@@ -14,7 +14,7 @@ import com.capeops.engine.*
 import com.capeops.engine.model.*
 
 @Composable fun ArchiveScreen(c: CampaignState,onOpen:(Int)->Unit,onBack:()->Unit){
-    Column(Modifier.fillMaxSize().background(Bg).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+    Column(Modifier.fillMaxSize().opsBackdrop().padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text("АРХИВ КАМПАНИИ",color=Cyan,fontSize=19.sp);TextButton(onClick=onBack){Text("НАЗАД")}}
         Text("Последние ${ArchiveMath.LIMIT} закрытых смен текущего забега. Суммы и состав сохранены на дату отчёта.",color=Color.Gray,fontSize=12.sp,lineHeight=16.sp)
         if(c.archive.isEmpty())Text("Отчёты появятся после завершения смены.",color=Color.White,fontSize=14.sp)

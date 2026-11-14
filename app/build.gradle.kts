@@ -2,7 +2,7 @@ plugins { id("org.jetbrains.kotlin.plugin.serialization"); id("com.android.appli
 android {
  namespace = "com.capeops"
  compileSdk = 36
- defaultConfig { applicationId = "com.capeops"; minSdk = 26; targetSdk = 36; versionCode = 20; versionName = "2.0" }
+ defaultConfig { applicationId = "com.capeops"; minSdk = 26; targetSdk = 36; versionCode = 21; versionName = "2.1" }
  buildFeatures { compose = true }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }

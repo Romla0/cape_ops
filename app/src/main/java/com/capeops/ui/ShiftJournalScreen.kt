@@ -37,7 +37,7 @@ private fun ResolutionReason.label()=when(this){
     val all=remember(s){ReportMath.journal(s)}
     val visible=all.filter{when(filter){0->it.type in ReportMath.resolutionTypes;2->it.type==ShiftEventType.DILEMMA_RESOLVED;else->true}}
         .sortedByDescending{it.at?:Double.NEGATIVE_INFINITY}
-    Column(Modifier.fillMaxSize().background(Bg).padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+    Column(Modifier.fillMaxSize().opsBackdrop().padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
             Text("ЖУРНАЛ СМЕНЫ",color=Cyan,fontSize=20.sp)
             TextButton(onClick=onBack){Text("НАЗАД")}

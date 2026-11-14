@@ -2,7 +2,7 @@ package com.capeops.ui
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
-val Bg=Color(0xFF0B0F17);val Panel=Color(0xFF111928);val Cyan=Color(0xFF00E5FF);val Red=Color(0xFFFF3B5C);val Green=Color(0xFF10B981);val Amber=Color(0xFFF59E0B);val Purple=Color(0xFFA855F7)
+val Bg=Color(0xFF071F26);val Panel=Color(0xFF102F35);val Cyan=Color(0xFF77C8BD);val Red=Color(0xFFD66C50);val Green=Color(0xFF80B899);val Amber=Color(0xFFD3A652);val Purple=Color(0xFFAE91B1)
 val Numbers=TextStyle(fontFeatureSettings="tnum",fontSize=12.sp)
 fun clock(t: Double)=java.lang.String.format(java.util.Locale.US,"%04.1fs",t)
 

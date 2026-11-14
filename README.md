@@ -86,3 +86,11 @@ Native vector city now uses extruded buildings, lit facades, cast shadows, raise
 The campaign archive keeps the last 30 settled shift snapshots with read-only reports and journals. Legacy saves retain campaign progress and owned heroes while receiving v2 catalog metadata; historical reports retain their original payroll. Legacy Oracle remains playable.
 
 Validation: 71 passing JVM tests and successful debug APK assembly; final city inspected on an Android emulator. Original emulator campaign restored after visual QA. See V2_IMPLEMENTATION_PLAN.md for authored boss balance parameters and verification limits.
+
+## Version 2.1 — operations desk visual direction
+
+The user's city, mission and hero-profile references now guide the native interface: dark teal monitor, thin metal frames, warm paper dossiers and amber controls. The city is a dense projected wireframe with lit blocks, a canal and industrial/port architecture; mission anchors share its projection. Portrait and landscape layouts are supported with immersive system bars (swipe to reveal).
+
+Dispatch shows a scene and briefing, squad radar/slots, and five numeric requirements. Candidate suggestions calculate the actual post-dispatch squad, including conflict-induced stress, HQ, synergy, boss aura and dilemma modifiers. The hero dossier has Development, Powers and Info tabs, stat upgrades, perks, treatment and a roster strip. Shift cards open a read-only dossier on pause; upgrades remain a morning action.
+
+Validation: 77 passing JVM tests; emulator checks cover map, mission selection/dispatch, dossier tabs and both orientations. Original campaign is backed up and restored after temporary visual-QA fixtures. Portrait artwork remains native vector illustration.

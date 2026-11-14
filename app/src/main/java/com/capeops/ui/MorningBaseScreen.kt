@@ -17,27 +17,14 @@ import com.capeops.data.SeedDatabase
  var comparison by remember{mutableStateOf<Hero?>(null)}
  var scout by remember{mutableStateOf(false)}
  LaunchedEffect(c.day,c.roster.map{it.id}){vm.market()}
- Column(Modifier.fillMaxSize().background(Bg).verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+ Column(Modifier.fillMaxSize().opsBackdrop().verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
  Text("УТРО / ДЕНЬ ${c.day}",color=Cyan,style=MaterialTheme.typography.headlineMedium)
  Text("$${c.cash} • ${c.reputation} REP • ${c.safety.toInt()}% безопасность",color=Color.White,style=Numbers)
  if(c.mode==Mode.ENDLESS)Text("Кризис ${((c.day-1)/3)}: ${if(c.day>=4)"преступность " else ""}${if(c.day>=7)"техносбой " else ""}${if(c.day>=10)"медиа-истерия" else ""}",color=Amber,fontSize=12.sp)
  val payroll=c.roster.sumOf{it.salary}
  Text("Зарплаты: $$payroll/день • После зарплат: $${c.cash-payroll}",style=Numbers,color=if(c.cash>=payroll)Color.Gray else Amber)
  Text("НА СМЕНУ: ${c.active.size}/5 • РОСТЕР ${c.roster.size}/${c.capacity}",color=Amber)
- c.roster.forEach{h->Surface(color=Panel,shape=RoundedCornerShape(12.dp)){
- Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
- Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
- HeroAvatar(h,64.dp)
- Column(Modifier.weight(1f)){Text(h.name,color=Color.White);Text("${h.rarity.label()} • УР ${h.level} • XP ${h.xp} • $${h.salary}/день",style=Numbers,color=Color.Gray);Text(h.temperament.label(),fontSize=10.sp,color=rarityColor(h.rarity))}
- Checkbox(checked=h.id in c.active,onCheckedChange={vm.campaign{BaseEngine.active(it,h.id)}})
- }
- Text("СИЛ ${h.stats.values[0]}   ЛОВ ${h.stats.values[1]}   ИНТ ${h.stats.values[2]}   ХАР ${h.stats.values[3]}   СТО ${h.stats.values[4]}",style=Numbers.copy(fontSize=10.sp),color=Color.Gray)
- Text(h.perks.joinToString(" • "){perkLabel(it)},fontSize=10.sp,color=Green)
- h.statuses.forEach{status->if(status!=HeroStatus.FATIGUED)TextButton(onClick={vm.campaign{BaseEngine.treat(it,h.id,status)}},enabled=c.cash>=250){Text("${if(status==HeroStatus.INJURED)"Медотсек" else "Психолог"}: $250",color=Amber)}else Text("Усталость: отдых во время смены",color=Amber,fontSize=11.sp)}
- if(h.statPoints>0){Text("Распределить +${h.statPoints}",color=Cyan);Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){StatAxis.entries.forEach{a->TextButton(onClick={vm.campaign{BaseEngine.stat(it,h.id,a)}},enabled=h.stats[a]<10 ,contentPadding=PaddingValues(0.dp),modifier=Modifier.weight(1f)){Text(a.label().take(3)+if(h.stats[a]<10)"+" else "10",fontSize=10.sp)}}}}
- if(h.perkPoints>0)TextButton(onClick={upgrade=h.id}){Text("Выбрать перк (${h.perkPoints})",color=Green)}
- }
- }}
+ HeroDossier(c,onCampaign={change->vm.campaign(change)})
  Text("РЫНОК НАЙМА",color=Cyan,style=MaterialTheme.typography.titleLarge)
  val available=MarketEngine.available(c).size
  if(u.marketNote.isNotEmpty())Text(u.marketNote,color=Amber,fontSize=12.sp,lineHeight=16.sp)
