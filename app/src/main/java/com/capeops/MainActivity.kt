@@ -73,7 +73,7 @@ class MainActivity: ComponentActivity(){
  else->MainMenuScreen(u,vm)
  }
  }
- if(u.screen in setOf("menu","agency","morning"))PlayAction(u,vm)
+ if(u.screen=="menu")PlayAction(u,vm)
  AgencyNavigation(u.screen,vm::screen)
  }
  if(debugMenu)AlertDialog(onDismissRequest={debugMenu=false},title={Text("МЕНЮ РАЗРАБОТЧИКА")},text={Column{

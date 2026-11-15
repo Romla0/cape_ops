@@ -22,7 +22,7 @@ import com.capeops.engine.model.*
  Column(Modifier.fillMaxWidth().background(Color(0xFF061F27)).padding(horizontal=18.dp).padding(top=6.dp,bottom=10.dp)){
   Box(Modifier.fillMaxWidth().height(1.dp).background(Cyan.copy(alpha=.18f)))
   Row(Modifier.fillMaxWidth().padding(top=6.dp).height(48.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-   listOf("agency" to "АГЕНТСТВО","morning" to "КОМАНДА").forEach{(id,label)->
+   listOf("agency" to "АГЕНТСТВО","menu" to "ИГРА","morning" to "КОМАНДА").forEach{(id,label)->
     val selected=id==current
     Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(if(selected)Cyan.copy(alpha=.12f)else Color.Transparent).selectable(selected=selected,role=Role.Tab,onClick={onSelect(id)}),contentAlignment=Alignment.Center){
      Text(label,color=if(selected)Amber else PaperDark,fontSize=12.sp,fontWeight=if(selected)FontWeight.Bold else FontWeight.Medium,maxLines=1)

@@ -135,3 +135,5 @@ Current build: [2.5.0 notes](docs/V2_5_0_RELEASE_NOTES.md). Art handoff: [all ev
 Version 2.5.1: operations menu uses illustrated, accent-framed buttons for Void League, quests and archive. Native QA verified all three routes and compact-screen layout. Gameplay and saves are unchanged.
 
 Version 2.5.2 imports the supplied Chancellor Vex portrait unchanged. All nine district bosses now have their own art, with the existing silhouette/reveal rules.
+
+Version 2.5.3 restores fixed bottom tabs Agency | Game | Team. The Play action is only on Game, with no duplicate start action on Agency or Team.
