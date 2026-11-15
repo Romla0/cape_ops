@@ -2,7 +2,7 @@ plugins { id("org.jetbrains.kotlin.plugin.serialization"); id("com.android.appli
 android {
  namespace = "com.capeops"
  compileSdk = 36
- defaultConfig { applicationId = "com.capeops"; minSdk = 26; targetSdk = 36; versionCode = 33; versionName = "2.6.0"; testInstrumentationRunner = "com.capeops.DebugGestureInstrumentation" }
+ defaultConfig { applicationId = "com.capeops"; minSdk = 26; targetSdk = 36; versionCode = 34; versionName = "2.7.0"; testInstrumentationRunner = "com.capeops.DebugGestureInstrumentation" }
  buildFeatures { compose = true }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }
@@ -18,3 +18,16 @@ dependencies {
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
 android { packaging { jniLibs { keepDebugSymbols += "**/libandroidx.graphics.path.so" } } }
+
+val generatedArt = layout.buildDirectory.dir("generated/art")
+val packArt by tasks.registering(Exec::class) {
+ inputs.dir(rootProject.file("art/source"))
+ inputs.file(rootProject.file("tools/art_pack.py"))
+ outputs.dir(generatedArt)
+ commandLine("python3",rootProject.file("tools/art_pack.py").absolutePath,"--output",generatedArt.get().asFile.absolutePath)
+}
+android.sourceSets.getByName("main").apply {
+ assets.srcDir(generatedArt.map { it.dir("assets") })
+ res.srcDir(generatedArt.map { it.dir("res") })
+}
+tasks.named("preBuild").configure { dependsOn(packArt) }

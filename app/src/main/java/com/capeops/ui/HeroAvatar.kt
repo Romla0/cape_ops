@@ -21,7 +21,7 @@ fun PowerTag.label()=when(this){PowerTag.ELECTRIC->"ЭЛЕКТРИЧЕСТВО";
 fun PowerTag.glyph()=when(this){PowerTag.ELECTRIC->"ϟ";PowerTag.SEISMIC->"◆";PowerTag.PSIONIC->"◉";PowerTag.SOLAR_FIRE->"♨";PowerTag.CYBER_HACK->"⌘";PowerTag.PHOTON_SHIELD->"✦";PowerTag.SHADOW_VOID->"◐";PowerTag.GRAVITY->"◎";PowerTag.CRYO->"❄";PowerTag.CHRONO->"⌛"}
 
 @Composable fun HeroAvatar(hero: Hero,dimension: Dp,modifier: Modifier=Modifier){
-    val art=heroPortraitResource(hero.id)?.let{ImageBitmap.imageResource(it)}
+    val art=heroPortraitResource(hero.id)?.let{gameArtBitmap(it)}
     val motion=rememberInfiniteTransition(label="portrait")
     val pulse by motion.animateFloat(.3f,1f,infiniteRepeatable(tween(1000),RepeatMode.Reverse),label="glow")
     Box(modifier.size(dimension),contentAlignment=Alignment.Center){

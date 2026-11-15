@@ -17,11 +17,12 @@ import com.capeops.engine.model.*
 import com.capeops.data.VoidLeague
 @Composable fun condensedFont()=remember{FontFamily(android.graphics.Typeface.create("sans-serif-condensed",android.graphics.Typeface.BOLD))}
 @Composable fun ResourceHeader(u: GameUi){
+ var currency by remember{mutableStateOf<Int?>(null)}
  val c=u.campaign;val live=u.shift?.takeIf{!it.finished}
  val cash=live?.cash?:c.cash;val rep=live?.reputation?:c.reputation
  Row(Modifier.fillMaxWidth().background(Bg).padding(horizontal=12.dp,vertical=10.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-  listOf(Triple("ДЕНЬГИ",(if(cash<0)"−"else"")+"$"+kotlin.math.abs(cash.toLong()),if(cash<0)Red else Paper),Triple("РЕПУТАЦИЯ","$rep REP",Cyan),Triple("ЛИЦЕНЗИЯ","${c.alp} ALP",Amber)).forEachIndexed{index,(label,value,color)->
-   Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)){
+  listOf(Triple("ДЕНЬГИ",(if(cash<0)"−"else"")+"$"+kotlin.math.abs(cash.toLong()),if(cash<0)Red else Paper),Triple("РЕПУТАЦИЯ","$rep REP",Cyan)).forEachIndexed{index,(label,value,color)->
+   Column(Modifier.weight(1f).heightIn(min=48.dp).clip(RoundedCornerShape(10.dp)).clickable{currency=index},horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)){
     Text(label,color=PaperDark,fontSize=9.sp,letterSpacing=.5.sp,maxLines=1)
     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
      ResourceGlyph(index,color)
@@ -29,6 +30,15 @@ import com.capeops.data.VoidLeague
     }
    }
   }
+ }
+ currency?.let{kind->
+  val title=listOf("Деньги","Репутация · REP","Лицензия · ALP")[kind]
+  val explanation=listOf(
+   "Получайте оплату за выполненные вызовы и победы над боссами. Частичное выполнение приносит часть награды. Идеальная смена даёт премию. Школа переговоров увеличивает доход. Деньги нужны для найма, зарплат, аптечек, улучшения отделов и расширения штаба. Долг не завершает игру.",
+   "Выполняйте вызовы и побеждайте боссов районов. За идеальную смену выдаётся дополнительная репутация. Пропуски и провалы снижают REP. Наберите репутацию для вызова босса текущего района. Победите его всей пятёркой, чтобы перейти в следующий район. Старый район останется под защитой, новых вызовов там не будет.",
+   "За выполненный вызов: 2 ALP, за частичный успех: 1 ALP. За идеальную смену: ещё 3 ALP. Начисление происходит в итогах смены; достижение 250 REP один раз приносит ещё 100 ALP. ALP расходуются на отделы агентства и уровни штаба и сохраняются между забегами."
+  )[kind]
+  AlertDialog(onDismissRequest={currency=null},containerColor=Panel,title={Text(title,color=Paper)},text={Text(explanation,color=PaperDark,fontSize=14.sp,lineHeight=21.sp)},confirmButton={TextButton(onClick={currency=null}){Text("ПОНЯТНО",color=Cyan)}})
  }
 }
 @Composable private fun ResourceGlyph(kind: Int,color: Color){
@@ -45,7 +55,7 @@ import com.capeops.data.VoidLeague
  Box(modifier.background(Brush.verticalGradient(listOf(Color(0xFF143D46),Bg)),RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp))){
   val context=androidx.compose.ui.platform.LocalContext.current
   val art=remember(level){context.resources.getIdentifier("hq_level_$level","drawable",context.packageName)}
-  if(art!=0)Image(androidx.compose.ui.res.painterResource(art),"Штаб уровня $level",Modifier.fillMaxSize(),contentScale=androidx.compose.ui.layout.ContentScale.Fit)
+  if(art!=0)Image(gameArtPainter(art),"Штаб уровня $level",Modifier.fillMaxSize(),contentScale=androidx.compose.ui.layout.ContentScale.Fit)
   else Canvas(Modifier.fillMaxSize()){
    withTransform({scale(size.width/360,size.height/170,pivot=Offset.Zero)}){
     fun polygon(color: Color,vararg xy: Float){drawPath(Path().apply{for(i in xy.indices step 2)if(i==0)moveTo(xy[i],xy[i+1])else lineTo(xy[i],xy[i+1]);close()},color)}
@@ -69,16 +79,18 @@ import com.capeops.data.VoidLeague
  }
 }
 @Composable fun LeagueBanner(c: CampaignState,onClick:()->Unit,modifier:Modifier=Modifier){
- val next=VoidLeague.bosses.firstOrNull{it.zone !in c.defeatedDistrictBosses}?:VoidLeague.bosses.last()
+ val revealed=CityZone.entries.any{DistrictBossEngine.portraitRevealed(c,it)}
+ val next=CityZone.entries.firstOrNull{it !in c.defeatedDistrictBosses}
  Surface(onClick=onClick,modifier=modifier.fillMaxWidth(),shape=RoundedCornerShape(13.dp),color=Color(0xFF182735),border=BorderStroke(1.dp,Purple.copy(alpha=.35f))){
-  Row(Modifier.padding(10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-   BossPortrait(next.villain.id,next.villain.name,DistrictBossEngine.portraitRevealed(c,next.zone),Modifier.size(60.dp,72.dp))
-   Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){
-    Text("ЛИГА ПУСТОТЫ",fontFamily=condensedFont(),color=Paper,fontSize=19.sp,fontWeight=FontWeight.Bold)
-    Text("Районы под контролем: ${c.defeatedDistrictBosses.size}/9",color=PaperDark,fontSize=12.sp)
-    LinearProgressIndicator(progress={c.defeatedDistrictBosses.size/9f},color=Purple,trackColor=Bg,modifier=Modifier.fillMaxWidth().height(3.dp))
+  Column(Modifier.padding(10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+   SystemArtImage(if(revealed)"villains"else"villains_dark",if(revealed)"Лига Пустоты: доступ открыт"else"Лига Пустоты: доступ закрыт")
+   Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+     Text("ЛИГА ПУСТОТЫ",fontFamily=condensedFont(),color=Paper,fontSize=19.sp,fontWeight=FontWeight.Bold)
+     Text("Побеждено ${c.defeatedDistrictBosses.size}/9"+if(next!=null)" · Разведданные ${BossIntel.count(c,next)}/3"else" · Все досье раскрыты",color=PaperDark,fontSize=12.sp)
+    }
+    Text("›",color=Purple,fontSize=30.sp)
    }
-   Text("›",color=Purple,fontSize=30.sp)
   }
  }
 }

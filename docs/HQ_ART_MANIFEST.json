@@ -1,7 +1,7 @@
 [
   {
     "level": 1,
-    "file": "app/src/main/res/drawable-nodpi/hq_level_1.png",
+    "file": "art/source/hq_level_1.png",
     "sha256": "5fc3d9b24229f6cec06ac053e7aada91a3c0665cebc92ec67e861514fdfed69c",
     "size": [
       871,
@@ -10,7 +10,7 @@
   },
   {
     "level": 2,
-    "file": "app/src/main/res/drawable-nodpi/hq_level_2.png",
+    "file": "art/source/hq_level_2.png",
     "sha256": "c7c7987aedc77237a8d737672d95cc1ac10f3c41f9b6ade63bf4e5c809cab90b",
     "size": [
       949,
@@ -19,7 +19,7 @@
   },
   {
     "level": 3,
-    "file": "app/src/main/res/drawable-nodpi/hq_level_3.png",
+    "file": "art/source/hq_level_3.png",
     "sha256": "ff7d3fe959beb5548a10eaa2b0f5339428ac7ee23f72d89c97cd09d8d3c76e97",
     "size": [
       955,
@@ -28,7 +28,7 @@
   },
   {
     "level": 4,
-    "file": "app/src/main/res/drawable-nodpi/hq_level_4.png",
+    "file": "art/source/hq_level_4.png",
     "sha256": "83ccfddcd51940b21217bd61491541e2c90c99b5150a4582be6cd4a7ac7f548f",
     "size": [
       982,
@@ -37,7 +37,7 @@
   },
   {
     "level": 5,
-    "file": "app/src/main/res/drawable-nodpi/hq_level_5.png",
+    "file": "art/source/hq_level_5.png",
     "sha256": "13f486ccfbec27cee01fd7a77c907289d942bbb2e23c942422527c0d74919480",
     "size": [
       1024,

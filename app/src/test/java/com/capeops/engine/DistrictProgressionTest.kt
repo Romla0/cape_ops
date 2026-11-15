@@ -7,22 +7,22 @@ import kotlinx.serialization.decodeFromString
 import org.junit.Test
 import org.junit.Assert.*
 class DistrictProgressionTest {
- private fun team(): CampaignState {val heroes=SeedDatabase.heroes.take(5);return CampaignEngine.initial().copy(cash=5000,reputation=500,cityReputation=500,roster=heroes,active=heroes.map{it.id})}
+ private fun team(): CampaignState {val heroes=SeedDatabase.heroes.take(5);return CampaignEngine.initial().copy(cash=5000,reputation=500,cityReputation=500,bossIntel=CityZone.entries.associateWith{3},defeatedDistrictBosses=setOf(CityZone.FINANCIAL),roster=heroes,active=heroes.map{it.id})}
  @Test fun thresholdsAreUniqueAndIncreaseByFifty(){
   assertEquals(listOf(0,50,100,150,200,250,300,350,400),CityZone.entries.map{it.requiredRep})
  }
  @Test fun reputationAloneNeverOpensAnyNewDistrict(){
-  val c=team();assertEquals(listOf(CityZone.FINANCIAL),CityProgress.unlocked(c))
+  val c=team().copy(defeatedDistrictBosses=emptySet());assertEquals(listOf(CityZone.FINANCIAL),CityProgress.unlocked(c))
   val s=ShiftSimulator.start(c);assertTrue(s.missions.all{it.config.cityZone==CityZone.FINANCIAL})
  }
  @Test fun victoryAndReputationAreBothRequiredAndTheOrderCannotBeSkipped(){
-  val c=team().copy(reputation=50,cityReputation=50)
+  val c=team().copy(reputation=100,cityReputation=100)
   assertNull(DistrictBossEngine.gate(c,CityZone.GREENWICH))
   assertNotNull(DistrictBossEngine.gate(c,CityZone.CHINATOWN))
-  val won=c.copy(defeatedDistrictBosses=setOf(CityZone.GREENWICH))
-  assertEquals(listOf(CityZone.FINANCIAL,CityZone.GREENWICH),CityProgress.unlocked(won))
+  val won=c.copy(defeatedDistrictBosses=setOf(CityZone.FINANCIAL,CityZone.GREENWICH))
+  assertEquals(listOf(CityZone.FINANCIAL,CityZone.GREENWICH,CityZone.CHINATOWN),CityProgress.unlocked(won))
   assertNotNull(DistrictBossEngine.gate(won,CityZone.CHINATOWN))
-  assertNull(DistrictBossEngine.gate(won.copy(reputation=100,cityReputation=100),CityZone.CHINATOWN))
+  assertNull(DistrictBossEngine.gate(won.copy(reputation=150,cityReputation=150),CityZone.CHINATOWN))
  }
  @Test fun everyDistrictHasItsOwnBossAndFinalLeaderIsNox(){
   val bosses=VoidLeague.bosses
@@ -57,8 +57,8 @@ class DistrictProgressionTest {
   val win=s.copy(finished=true,successes=1,cash=c.cash+700,reputation=c.reputation+15,missions=s.missions.map{it.copy(state=MissionState.SUCCESS,successful=true)})
   val after=DistrictBossEngine.settle(c,win)
   assertEquals(c.day,after.day);assertEquals(c.cash+700,after.cash)
-  assertEquals(setOf(CityZone.GREENWICH),after.defeatedDistrictBosses)
-  assertEquals(listOf(CityZone.FINANCIAL,CityZone.GREENWICH),CityProgress.unlocked(after))
+  assertEquals(setOf(CityZone.FINANCIAL,CityZone.GREENWICH),after.defeatedDistrictBosses)
+  assertEquals(listOf(CityZone.FINANCIAL,CityZone.GREENWICH,CityZone.CHINATOWN),CityProgress.unlocked(after))
   assertEquals(after,Json.decodeFromString<CampaignState>(Json.encodeToString(after)))
  }
  @Test fun legacyOpenDistrictsArePreservedWithoutGivingNewReputationOrMoney(){

@@ -2,6 +2,11 @@ package com.capeops.engine
 import com.capeops.engine.model.*
 import com.capeops.data.SeedDatabase
 object BaseEngine {
+ fun recoveryDay(c: CampaignState,force: Boolean=false): CampaignState {
+  if(c.roster.isEmpty() || (!force && c.roster.any{HeroStatus.INJURED !in it.statuses}) || c.roster.none{HeroStatus.INJURED in it.statuses})return c
+  return c.copy(day=c.day+1,roster=c.roster.map{it.copy(statuses=it.statuses-HeroStatus.INJURED-HeroStatus.FATIGUED-HeroStatus.STRESSED,fatigue=0,stress=0,timer=0.0,deployment=DeploymentState.READY)},active=c.active.ifEmpty{c.roster.take(5).map{it.id}})
+ }
+
  fun treatmentCost(c: CampaignState)=if(AgencyEngine.hqLevel(c)>=5)150 else 250
  val prices=mapOf("tech" to 150,"media" to 150,"helicopters" to 100,"negotiator" to 200)
  fun treat(c: CampaignState,id: String,status: HeroStatus): CampaignState {

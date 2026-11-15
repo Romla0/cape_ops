@@ -27,7 +27,7 @@ fun sceneKind(config: MissionConfig)=when{
 }
 @Composable fun MissionSceneBanner(mission: Mission,modifier: Modifier=Modifier,squad: List<Hero> = emptyList()){
     val art=eventArtResource(mission)
-    if(art!=0){androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(art),mission.config.title,modifier.fillMaxWidth().height(108.dp).clip(RoundedCornerShape(10.dp)),contentScale=androidx.compose.ui.layout.ContentScale.Crop);return}
+    if(art!=0){androidx.compose.foundation.Image(gameArtPainter(art),mission.config.title,modifier.fillMaxWidth().aspectRatio(1024f/572f).clip(RoundedCornerShape(10.dp)),contentScale=androidx.compose.ui.layout.ContentScale.Crop);return}
     val boss=mission.config.type==MissionType.BOSS_VILLAIN
     Box(modifier.fillMaxWidth().height(108.dp).clip(RoundedCornerShape(2.dp)).border(1.5.dp,if(boss)Red else tierColor(mission.config.tier),RoundedCornerShape(2.dp))){
         Canvas(Modifier.fillMaxSize()){

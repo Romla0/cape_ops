@@ -21,31 +21,26 @@ import com.capeops.engine.model.*
    Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
      Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
-      Text("ТЕКУЩИЙ КОНТРАКТ",fontFamily=condensedFont(),color=Paper,fontSize=18.sp,fontWeight=FontWeight.Bold)
-      Text(if(c.mode==Mode.ENDLESS)"Бесконечная смена" else "День ${c.day} / 14",color=Cyan,fontSize=14.sp,fontWeight=FontWeight.Bold)
+      Text("ТЕКУЩАЯ КАМПАНИЯ",fontFamily=condensedFont(),color=Paper,fontSize=18.sp,fontWeight=FontWeight.Bold)
+      Text(if(c.mode==Mode.ENDLESS)"Бесконечная смена" else "День ${c.day} · без ограничения",color=Cyan,fontSize=14.sp,fontWeight=FontWeight.Bold)
      }
      Box{
       OperationsMenuToggle(menu){menu=!menu}
-      OperationsMenu(menu,c.archive.size,{menu=false}){destination->if(destination=="archive")vm.openArchive()else vm.screen(destination)}
+      OperationsMenu(menu,c.archive.size,{menu=false}){destination->when(destination){"archive"->vm.openArchive();"reset"->pendingMode=Mode.CONTRACT;else->vm.screen(destination)}}
      }
     }
     Text(when(c.outcome){Outcome.VICTORY->"Контракт выполнен";Outcome.DEFEAT->"КОНТРАКТ ПРОВАЛЕН";else->if(u.shift?.finished==false)"Смена в работе"else if(u.shift?.finished==true)"Готовы к следующему дню"else "Команда ждёт приказа"},color=PaperDark,fontSize=13.sp)
-    LinearProgressIndicator(progress={if(c.mode==Mode.ENDLESS)0f else ((c.day-1)/14f).coerceIn(0f,1f)},color=Cyan,trackColor=Bg,modifier=Modifier.fillMaxWidth().height(4.dp))
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text("Цель: 250 REP",color=PaperDark,fontSize=12.sp);Text("Команда ${c.active.size}/5",color=Paper,fontSize=12.sp)}
+    LinearProgressIndicator(progress={(c.reputation/BossFlow.requiredRep(BossFlow.current(c)).toFloat()).coerceIn(0f,1f)},color=Cyan,trackColor=Bg,modifier=Modifier.fillMaxWidth().height(4.dp))
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(if(c.defeatedDistrictBosses.size==9)"Город под защитой"else"Следующий бой: ${BossFlow.requiredRep(BossFlow.current(c))} REP",color=PaperDark,fontSize=12.sp);Text("Команда ${c.active.size}/5",color=Paper,fontSize=12.sp)}
    }
   }
-  Surface(onClick={vm.screen("agency")},shape=RoundedCornerShape(14.dp),color=Panel){HeadquartersScene(AgencyEngine.hqLevel(c),Modifier.fillMaxWidth().height(190.dp))}
   LeagueBanner(c,{vm.screen("districts")})
-  if(u.shift?.finished==true && c.outcome==Outcome.PLAYING)DevelopmentPreview(c,vm::screen)
   Text("РЕЖИМЫ",color=PaperDark,fontFamily=condensedFont(),fontSize=13.sp,letterSpacing=1.sp)
-  if(c.outcome==Outcome.PLAYING)Surface(onClick={if(progressed)pendingMode=Mode.CONTRACT else {vm.newGame(Mode.CONTRACT);vm.screen("morning")}},shape=RoundedCornerShape(12.dp),color=Amber.copy(alpha=.11f),border=BorderStroke(1.dp,Amber.copy(alpha=.25f))){
-   Row(Modifier.fillMaxWidth().heightIn(min=54.dp).padding(horizontal=14.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text(if(progressed)"Сбросить прогресс"else"Новая игра",color=Paper,fontSize=15.sp,fontWeight=FontWeight.Bold);Text("›",color=Amber,fontSize=26.sp)}
-  }
   val endless="endless" in c.unlocks
   Surface(onClick={if(progressed)pendingMode=Mode.ENDLESS else vm.newGame(Mode.ENDLESS)},enabled=endless,color=Panel,shape=RoundedCornerShape(12.dp)){
    Row(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
     Text(if(endless)"∞"else"⌑",color=if(endless)Cyan else PaperDark.copy(alpha=.45f),fontSize=25.sp)
-    Column{Text("Бесконечная смена",color=if(endless)Paper else PaperDark.copy(alpha=.55f),fontSize=15.sp,fontWeight=FontWeight.Bold);if(!endless)Text("Откроется после победы в контракте",color=PaperDark.copy(alpha=.5f),fontSize=11.sp)}
+    Column{Text("Бесконечная смена",color=if(endless)Paper else PaperDark.copy(alpha=.55f),fontSize=15.sp,fontWeight=FontWeight.Bold);if(!endless)Text("Откроется после достижения 250 REP",color=PaperDark.copy(alpha=.5f),fontSize=11.sp)}
    }
   }
  }

@@ -7,9 +7,10 @@ import android.view.accessibility.AccessibilityNodeInfo
 
 /** Device smoke test: two fingers must not open debug; three downward fingers must. */
 class DebugGestureInstrumentation: Instrumentation(){
+ private var artMode=false
  private var iconMode=false
  private var diceMode=false
- override fun onCreate(arguments: Bundle?){super.onCreate(arguments);diceMode=arguments?.getString("mode")=="dice";iconMode=arguments?.getString("mode")=="icon";start()}
+ override fun onCreate(arguments: Bundle?){super.onCreate(arguments);diceMode=arguments?.getString("mode")=="dice";iconMode=arguments?.getString("mode")=="icon";artMode=arguments?.getString("mode")=="art";start()}
  private fun contains(node: AccessibilityNodeInfo?,text: String): Boolean {
   if(node==null)return false
   if(node.text?.contains(text)==true)return true
@@ -40,6 +41,31 @@ class DebugGestureInstrumentation: Instrumentation(){
  override fun onStart(){
   val result=Bundle()
   try{
+   if(artMode){
+    val entries=org.json.JSONObject(targetContext.assets.open("art/catalog.json").bufferedReader().use{it.readText()}).getJSONObject("entries")
+    var count=0
+    entries.keys().forEach{key->
+     val r=entries.getJSONObject(key)
+     if(r.has("file")){
+      val id=targetContext.resources.getIdentifier(key,"drawable",targetContext.packageName)
+      check(id!=0){"Missing art resource ID: $key"}
+      check(targetContext.resources.getResourceEntryName(id)==key){"Alias name changed: $key"}
+      val image=com.capeops.ui.GameArtStore.bitmap(targetContext,key)
+      check(image!=null && image.width==r.getInt("width") && image.height==r.getInt("height")){"Incorrect region for $key"};count++
+     }
+    }
+    val heroes=com.capeops.data.SeedDatabase.heroes.take(5)
+    val base=com.capeops.engine.CampaignEngine.initial().copy(roster=heroes,active=heroes.map{it.id},cash=2500,reputation=500,bossIntel=com.capeops.engine.model.CityZone.entries.associateWith{3})
+    fun fixture(name: String,u: com.capeops.GameUi){java.io.File(targetContext.cacheDir,name).writeText(kotlinx.serialization.json.Json{encodeDefaults=true}.encodeToString(com.capeops.GameUi.serializer(),u))}
+    fixture("qa-five.json",com.capeops.GameUi(campaign=base,screen="districts"))
+    for(zone in listOf(com.capeops.engine.model.CityZone.FINANCIAL,com.capeops.engine.model.CityZone.GREENWICH)){
+     val c=base.copy(defeatedDistrictBosses=if(zone==com.capeops.engine.model.CityZone.GREENWICH)setOf(com.capeops.engine.model.CityZone.FINANCIAL)else emptySet())
+     val encounter=com.capeops.engine.DistrictBossEngine.start(c,zone)!!
+     for(stage in 1..2){val battle=encounter.copy(missions=encounter.missions.map{it.copy(stage=stage)});fixture("qa-arena-${zone.name}-$stage.json",com.capeops.GameUi(campaign=c,shift=battle,bossFight=true,screen="boss"))}
+    }
+    result.putString("verification","Decoded and mapped $count catalog images")
+    finish(Activity.RESULT_OK,result);return
+   }
    if(iconMode){
     val icon=targetContext.packageManager.getApplicationIcon(targetContext.packageName)
     check(icon is android.graphics.drawable.AdaptiveIconDrawable){"Launcher icon is not adaptive"}

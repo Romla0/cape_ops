@@ -19,8 +19,8 @@ object ReportMath {
                 m.state in setOf(MissionState.FAILED,MissionState.IGNORED,MissionState.RETURNING)->(-3*s.reputationFactor).roundToInt()
                 else->0}
         }
-        val bonus=if(perfect)500 else 0
-        val repBonus=if(perfect)15 else 0
+        val bonus=if(perfect)if(s.economyVersion>=2)75 else 500 else 0
+        val repBonus=if(perfect)if(s.economyVersion>=2)5 else 15 else 0
         return ShiftSettlement(s.opening?.cash?:s.cash-income,income,payroll,perfect,bonus,repBonus,
             s.cash-payroll+bonus,s.opening?.reputation?:s.reputation-missionRep,missionRep,s.reputation+repBonus,s.opening?.safety)
     }

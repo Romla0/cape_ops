@@ -18,13 +18,13 @@ class SignaturePowerTest {
         assertEquals(13,SeedDatabase.heroes.size)
         assertEquals(13,SeedDatabase.heroes.map{it.id}.toSet().size)
         SeedDatabase.heroes.forEach{assertEquals(it.rarity.hire,it.hire);assertEquals(it.rarity.salary,it.salary);assertNotNull(it.signature);assertNotNull(it.powerTag)}
-        assertEquals(375,Rarity.RARE.hire);assertEquals(500,Rarity.EPIC.salary);assertEquals(1600,Rarity.LEGENDARY.hire)
+        assertEquals(300,Rarity.RARE.hire);assertEquals(120,Rarity.EPIC.salary);assertEquals(1400,Rarity.LEGENDARY.hire)
         val c=CampaignEngine.initial().copy(cash=5000)
         assertFalse(MarketEngine.available(c).any{it.rarity==Rarity.LEGENDARY})
         assertEquals(4,MarketEngine.available(c.copy(reputation=120)).count{it.rarity==Rarity.LEGENDARY})
         assertEquals(2,MarketEngine.available(c.copy(reputation=120)).count{it.rarity==Rarity.MYTHIC})
-        assertEquals(3200,Rarity.MYTHIC.hire)
-        listOf("hero_chronos_rex","hero_aegis_prime").forEach{id->val h=SeedDatabase.heroes.first{it.id==id};assertEquals(Rarity.MYTHIC,h.rarity);assertEquals("S",h.rank);assertEquals(1800,BaseEngine.recruit(c.copy(reputation=120),id).cash)}
+        assertEquals(2800,Rarity.MYTHIC.hire)
+        listOf("hero_chronos_rex","hero_aegis_prime").forEach{id->val h=SeedDatabase.heroes.first{it.id==id};assertEquals(Rarity.MYTHIC,h.rarity);assertEquals("S",h.rank);assertEquals(2200,BaseEngine.recruit(c.copy(reputation=120),id).cash)}
         val elite=MarketEngine.elite(c,0);assertEquals(4500,elite.campaign.cash);assertEquals(6,elite.offers.size)
         assertEquals(elite.campaign,MarketEngine.elite(elite.campaign,elite.seed).campaign)
     }

@@ -16,7 +16,7 @@ import kotlinx.serialization.Serializable
  companion object { fun of(vararg v: Int) = Stats(v.map(Int::toDouble)); fun all(v: Double) = Stats(List(5) { v }) }
 }
 @Serializable data class Perk(val id: String, val name: String)
-@Serializable enum class Rarity(val hire: Int,val salary: Int) { COMMON(150,100), RARE(375,250), EPIC(800,500), LEGENDARY(1600,1000), MYTHIC(3200,1000) }
+@Serializable enum class Rarity(val hire: Int,val salary: Int) { COMMON(150,25), RARE(300,60), EPIC(700,120), LEGENDARY(1400,220), MYTHIC(2800,350) }
 @Serializable enum class PowerTag { ELECTRIC, SEISMIC, PSIONIC, SOLAR_FIRE, CYBER_HACK, PHOTON_SHIELD, SHADOW_VOID, GRAVITY, CRYO, CHRONO }
 @Serializable enum class SignatureKind { TELEPORT, BASTION, PSI_SCAN, SUPERNOVA, PROTOCOL_FREEZE, LUX_CLEANSE, ABSOLUTE_ZERO, SHADOW_DOUBLE, GRAVITY_STRIKE, CITY_VOICE, AVANGUARD, TIME_LOOP, WALL_CRAWL }
 @Serializable data class SignaturePower(val kind: SignatureKind,val name: String,val description: String)
@@ -37,7 +37,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class MissionConfig(val id: String, val title: String, val tier: String, val type: MissionType,
  val district: District, val requirements: Stats, val weights: Stats, val critical: StatAxis,
  val maxSlots: Int, val execution: Double, val wait: Double, val cash: Int,
- val reputation: Int, val safetyFail: Double, val safetyIgnore: Double, val chain: ChainConfig? = null, val briefing: String = "", val powers: MissionPowers = MissionPowers(), val boss: Villain? = null,val cityZone: CityZone? = null,val sourceDistrict: District? = null,val conditions: Set<MissionCondition> = emptySet(),val unlocksZone: CityZone? = null)
+ val reputation: Int, val safetyFail: Double, val safetyIgnore: Double, val chain: ChainConfig? = null, val briefing: String = "", val powers: MissionPowers = MissionPowers(), val boss: Villain? = null,val cityZone: CityZone? = null,val sourceDistrict: District? = null,val conditions: Set<MissionCondition> = emptySet(),val unlocksZone: CityZone? = null,val intelTarget: CityZone?=null)
 @Serializable data class DilemmaChoice(val title: String, val axis: StatAxis?, val threshold: Double,
  val perk: String? = null, val isPeacefulOrTactical: Boolean = false,
  val successMod: Double = .15, val failureMod: Double = -.15, val force: Boolean = false)
@@ -61,7 +61,7 @@ import kotlinx.serialization.Serializable
  val cash: Int = 0, val reputation: Int = 0, val safety: Double = 70.0,
  val pairs: Map<String, Int> = emptyMap(), val random: Long = 1L,
  val pendingDilemma: String? = null, val dilemmaQueue: List<String> = emptyList(), val finished: Boolean = false,
- val defeatedDistrictBosses: Set<CityZone> = emptySet(),val queueCapacity: Int = 2,val duration: Double = 180.0,val intakeEndsAt: Double = 155.0,val pacingVersion: Int = 0,val isBossEncounter: Boolean = false,val pendingDice: DiceCheck? = null,val inspiration: Int = 3,val day: Int = 1,val mode: Mode = Mode.CONTRACT,val partials: Int = 0,val rulesVersion: Int = 2, val interceptionUsed: Boolean = false, val assistantNotice: String? = null, val cityReputation: Int = 0,val endedEarly: Boolean = false,val waitFreezeRemaining: Double = 0.0, val frozenMissionIds: Set<String> = emptySet(), val opening: ShiftOpening? = null, val events: List<ShiftEvent> = emptyList(), val reputationFactor: Double = 1.0, val successes: Int = 0, val failures: Int = 0, val hq: String = "standard", val dispatcher: Set<String> = emptySet(),val agencyLevels: Map<String,Int> = emptyMap(),val agencyFunding: Boolean=false,val economyVersion: Int=0)
+ val defeatedDistrictBosses: Set<CityZone> = emptySet(),val queueCapacity: Int = 2,val duration: Double = 180.0,val intakeEndsAt: Double = 155.0,val pacingVersion: Int = 0,val isBossEncounter: Boolean = false,val pendingDice: DiceCheck? = null,val inspiration: Int = 3,val day: Int = 1,val mode: Mode = Mode.CONTRACT,val partials: Int = 0,val rulesVersion: Int = 2, val interceptionUsed: Boolean = false, val assistantNotice: String? = null, val cityReputation: Int = 0,val endedEarly: Boolean = false,val waitFreezeRemaining: Double = 0.0, val frozenMissionIds: Set<String> = emptySet(), val opening: ShiftOpening? = null, val events: List<ShiftEvent> = emptyList(), val reputationFactor: Double = 1.0, val successes: Int = 0, val failures: Int = 0, val hq: String = "standard", val dispatcher: Set<String> = emptySet(),val agencyLevels: Map<String,Int> = emptyMap(),val agencyFunding: Boolean=false,val economyVersion: Int=0,val assistantArt: String?=null,val bossIntel: Map<CityZone,Int> = emptyMap(),val lastInterceptionDay: Int = -100,val awaitingBoss: Boolean=false)
 @Serializable data class ArchivedShift(val day: Int,val mode: Mode,val cash: Int,val reputation: Int,
  val safety: Double,val debtDays: Int,val roster: List<Hero>,val capacity: Int,val alp: Int,
  val outcome: Outcome,val shift: ShiftState)
@@ -69,7 +69,7 @@ import kotlinx.serialization.Serializable
  val safety: Double = 70.0, val debtDays: Int = 0, val roster: List<Hero> = emptyList(),
  val active: List<String> = emptyList(), val capacity: Int = 6, val pairs: Map<String, Int> = emptyMap(),
  val mode: Mode = Mode.CONTRACT, val outcome: Outcome = Outcome.PLAYING, val alp: Int = 0,
- val unlocks: Set<String> = emptySet(), val hq: String = "standard", val dispatcher: Set<String> = emptySet(), val archive: List<ArchivedShift> = emptyList(), val territoryVersion: Int = 0,val defeatedDistrictBosses: Set<CityZone> = emptySet(),val bossCooldowns: Map<CityZone,Int> = emptyMap(),val bossHistory: List<ShiftState> = emptyList(),val inspirationBonus: Int = 0,val eliteMarketUnlocked: Boolean = false,val cityReputation: Int = 0,val agencyLevels: Map<String,Int> = emptyMap(),val revealedBosses: Set<CityZone> = emptySet(),val headquartersLevel: Int=1,val formation: List<String?> = emptyList(),val medkits: Int=0,val balanceVersion: Int=0)
+ val unlocks: Set<String> = emptySet(), val hq: String = "standard", val dispatcher: Set<String> = emptySet(), val archive: List<ArchivedShift> = emptyList(), val territoryVersion: Int = 0,val defeatedDistrictBosses: Set<CityZone> = emptySet(),val bossCooldowns: Map<CityZone,Int> = emptyMap(),val bossHistory: List<ShiftState> = emptyList(),val inspirationBonus: Int = 0,val eliteMarketUnlocked: Boolean = false,val cityReputation: Int = 0,val agencyLevels: Map<String,Int> = emptyMap(),val revealedBosses: Set<CityZone> = emptySet(),val headquartersLevel: Int=1,val formation: List<String?> = emptyList(),val medkits: Int=0,val balanceVersion: Int=0,val bossIntel: Map<CityZone,Int> = emptyMap(),val milestoneDay: Int?=null,val bossChallengeDays: Map<CityZone,Int> = emptyMap(),val lastInterceptionDay: Int = -100)
 
 @Serializable enum class CityZone(val title: String,val requiredRep: Int,val district: District){
  FINANCIAL("Нулевой квартал",0,District.DOWNTOWN),

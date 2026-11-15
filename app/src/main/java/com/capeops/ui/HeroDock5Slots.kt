@@ -53,7 +53,7 @@ private fun actionSpeech(h: Hero)=if(h.intercepted)"Меня перехвати�
     val color=when{h.intercepted->Red;injured->Red;ready->Green;h.deployment==DeploymentState.RESTING->Amber;else->Cyan}
     Box(Modifier.size(58.dp).semantics{contentDescription="${h.name}, ${actionSpeech(h)}, усталость ${h.fatigue}%"}.clickable{onInspect(h.id)},contentAlignment=Alignment.Center){
      val resource=heroPortraitResource(h.id)
-     if(resource!=null)Image(painterResource(resource),h.name,Modifier.size(50.dp).clip(CircleShape).background(Panel).border(1.dp,color.copy(alpha=.5f),CircleShape),contentScale=ContentScale.Crop)
+     if(resource!=null)Image(gameArtPainter(resource),h.name,Modifier.size(50.dp).clip(CircleShape).background(Panel).border(1.dp,color.copy(alpha=.5f),CircleShape),contentScale=ContentScale.Crop)
      else Box(Modifier.size(50.dp).clip(CircleShape)){HeroAvatar(h,50.dp)}
      Canvas(Modifier.fillMaxSize()){
       if(!ready && !injured){

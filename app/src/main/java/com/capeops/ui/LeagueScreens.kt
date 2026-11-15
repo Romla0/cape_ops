@@ -16,16 +16,17 @@ import com.capeops.engine.model.*
 
 @Composable fun DistrictsScreen(u: GameUi,vm: GameViewModel){
  val c=u.campaign
- var selected by remember{mutableStateOf<CityZone?>(null)}
+ var selected by remember(u.open){mutableStateOf(runCatching{u.open?.takeIf{it.startsWith("boss:")}?.removePrefix("boss:")?.let{CityZone.valueOf(it)}}.getOrNull())}
  Column(Modifier.fillMaxSize().opsBackdrop(frame=false).verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){TextButton(onClick={vm.screen("menu")},modifier=Modifier.size(48.dp)){Text("‹",fontSize=28.sp)};Text("ЛИГА ПУСТОТЫ",fontFamily=condensedFont(),color=Paper,fontSize=26.sp,fontWeight=FontWeight.Bold)}
   Text("Нажмите на противника — откроется досье. Победа над каждым боссом освобождает его район.",color=PaperDark,fontSize=13.sp,lineHeight=19.sp)
+  SystemArtImage(if(CityZone.entries.any{DistrictBossEngine.portraitRevealed(c,it)})"villains"else"villains_dark","Лига Пустоты")
   VoidLeague.bosses.chunked(3).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
    row.forEach{boss->val known=DistrictBossEngine.portraitRevealed(c,boss.zone);val won=boss.zone in c.defeatedDistrictBosses
     Column(Modifier.weight(1f).clickable{selected=boss.zone}.padding(vertical=8.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)){
-     BossPortrait(boss.villain.id,boss.villain.name,known,Modifier.fillMaxWidth().aspectRatio(1f).clip(CircleShape).border(2.dp,if(won)Green else if(known)Purple else Frame.copy(alpha=.35f),CircleShape))
+     BossPortrait(boss.villain.id,boss.villain.name,known,Modifier.fillMaxWidth().aspectRatio(1f).clip(CircleShape).border(2.dp,if(won)Green else if(known)Purple else Frame.copy(alpha=.35f),CircleShape),avatar=true)
      Text(boss.villain.name,color=Paper,fontFamily=condensedFont(),fontSize=14.sp,lineHeight=17.sp,maxLines=2,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
-     Text(if(won)"✓ Побеждён"else"${boss.zone.requiredRep} REP",color=if(won)Green else PaperDark,fontSize=11.sp)
+     Text(if(won)"✓ Побеждён"else"${BossIntel.count(c,boss.zone)}/3 · ${BossFlow.requiredRep(boss.zone)} REP",color=if(won)Green else PaperDark,fontSize=11.sp)
     }
    }
    repeat(3-row.size){Spacer(Modifier.weight(1f))}
@@ -33,22 +34,30 @@ import com.capeops.engine.model.*
  }
  selected?.let{zone->val boss=VoidLeague.get(zone);val known=DistrictBossEngine.portraitRevealed(c,zone);val won=zone in c.defeatedDistrictBosses
   val gate=if(u.shift?.finished==false)"Завершите текущую смену"else DistrictBossEngine.gate(c,zone)
-  androidx.compose.ui.window.Dialog(onDismissRequest={selected=null},properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
+  androidx.compose.ui.window.Dialog(onDismissRequest={selected=null;vm.close()},properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
    ImmersiveDialogChrome()
    Column(Modifier.fillMaxSize().opsBackdrop(frame=false).safeDrawingPadding().padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){Text(boss.zone.title,color=Cyan,fontSize=15.sp,modifier=Modifier.weight(1f));IconButton(onClick={selected=null},modifier=Modifier.size(48.dp)){Text("×",color=Paper,fontSize=28.sp)}}
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){Text(boss.zone.title,color=Cyan,fontSize=15.sp,modifier=Modifier.weight(1f));IconButton(onClick={selected=null;vm.close()},modifier=Modifier.size(48.dp)){Text("×",color=Paper,fontSize=28.sp)}}
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
      BossPortrait(boss.villain.id,boss.villain.name,known,Modifier.fillMaxWidth().height(230.dp))
      Text(boss.villain.name,color=Paper,fontFamily=condensedFont(),fontSize=28.sp,fontWeight=FontWeight.Bold)
-     Text(boss.epithet,color=Purple,fontSize=14.sp)
-     if(!known)Text("Портрет откроется, когда станет доступен бой.",color=PaperDark,fontSize=12.sp)
-     Text("ПРЕДЫСТОРИЯ",color=Cyan,fontSize=11.sp);Text(boss.origin,color=Paper,fontSize=14.sp,lineHeight=21.sp)
-     Text("ХАРАКТЕР",color=Cyan,fontSize=11.sp);Text(boss.personality,color=Paper,fontSize=14.sp,lineHeight=21.sp)
-     Text("БОЕВОЙ ПРОФИЛЬ",color=Cyan,fontSize=11.sp);Text(boss.combat,color=Paper,fontSize=14.sp,lineHeight=21.sp)
-     Text("Контрсилы: "+boss.villain.weaknessPowerTags.joinToString{it.label()},color=Cyan,fontSize=13.sp)
+     Text(if(won)boss.epithet else "Досье Лиги Пустоты",color=Purple,fontSize=14.sp)
+     if(!known)Text("Портрет и вызов открываются по репутации. Отметка босса всегда есть на карте его района.",color=PaperDark,fontSize=12.sp)
+     Text("РАЗВЕДДАННЫЕ · ${BossIntel.count(c,zone)}/3",color=Cyan,fontSize=13.sp,fontWeight=FontWeight.Bold)
+     BossIntel.clues(zone).forEachIndexed{i,clue->
+      Surface(color=Panel,shape=RoundedCornerShape(10.dp)){
+       Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
+        Text("ФРАГМЕНТ ${i+1}",color=if(i<BossIntel.count(c,zone))Cyan else PaperDark,fontSize=10.sp)
+        Text(if(i<BossIntel.count(c,zone))clue else "Предстоит узнать.",color=if(i<BossIntel.count(c,zone))Paper else PaperDark,fontSize=13.sp,lineHeight=19.sp)
+       }
+      }
+     }
+     Text("ПРЕДЫСТОРИЯ",color=Cyan,fontSize=11.sp);Text(if(won)boss.origin else "Предстоит узнать. История раскроется после победы над противником.",color=Paper,fontSize=14.sp,lineHeight=21.sp)
+     Text("ХАРАКТЕР",color=Cyan,fontSize=11.sp);Text(if(won)boss.personality else "Предстоит узнать.",color=Paper,fontSize=14.sp,lineHeight=21.sp)
+     if(known){Text("БОЕВОЙ ПРОФИЛЬ",color=Cyan,fontSize=11.sp);Text(boss.combat,color=Paper,fontSize=14.sp,lineHeight=21.sp);Text("Контрсилы: "+boss.villain.weaknessPowerTags.joinToString{it.label()},color=Cyan,fontSize=13.sp)}
      if(gate!=null && !won)Text(gate,color=Amber,fontSize=13.sp)
     }
-    Button(onClick={selected=null;vm.challengeBoss(zone)},enabled=!won && gate==null,shape=RoundedCornerShape(12.dp),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text(if(won)"Район освобождён"else"ВЫЗВАТЬ НА БОЙ · 5 ГЕРОЕВ")}
+    Text("Поединок начинается с отметки босса на карте района. Здесь — сведения о противнике.",color=Cyan,fontSize=13.sp,modifier=Modifier.fillMaxWidth().padding(12.dp))
    }
   }
  }
@@ -62,11 +71,11 @@ import com.capeops.engine.model.*
   Text(p.villain.name,color=Paper,fontSize=28.sp,fontWeight=FontWeight.Black)
   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
    Text("ЭТАП ${m.stage}/2 • ${clock(m.remaining)}",color=Amber,fontSize=14.sp)
-   Row{TextButton(onClick={onSpeed(if(speed==0)1 else 0)}){Text(if(speed==0)"▶" else "Ⅱ")};TextButton(onClick={onSpeed(if(speed==2)1 else 2)}){Text(if(speed==2)"2×" else "1×")}}
+   Text("×2",color=Cyan,fontSize=16.sp)
   }
   Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
    val arena=eventArtResource(m)
-   if(arena!=0)Image(androidx.compose.ui.res.painterResource(arena),p.villain.name,Modifier.fillMaxWidth().height(200.dp),contentScale=androidx.compose.ui.layout.ContentScale.Crop)else BossPortrait(p.villain.id,p.villain.name,true,Modifier.fillMaxWidth().height(220.dp))
+   if(arena!=0)Image(gameArtPainter(arena),p.villain.name,Modifier.fillMaxWidth().height(200.dp),contentScale=androidx.compose.ui.layout.ContentScale.Crop)else BossPortrait(p.villain.id,p.villain.name,true,Modifier.fillMaxWidth().height(220.dp))
    Text(p.combat,color=Paper,fontSize=13.sp,lineHeight=19.sp)
    val squad=s.heroes.filter{it.id in m.squad}
    if(squad.isNotEmpty()){
@@ -83,12 +92,13 @@ import com.capeops.engine.model.*
 }
 @Composable fun BossResultScreen(u: GameUi,vm: GameViewModel){
  val s=u.shift?:return;val p=VoidLeague.get(s.missions.single().config.unlocksZone!!);val win=DistrictBossEngine.won(s)
- Column(Modifier.fillMaxSize().opsBackdrop(frame=false).padding(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp),horizontalAlignment=Alignment.CenterHorizontally){
+ Column(Modifier.fillMaxSize().opsBackdrop(frame=false).verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp),horizontalAlignment=Alignment.CenterHorizontally){
   Spacer(Modifier.height(22.dp));Text(if(win)"ПОБЕДА" else "ПРОВЕРКА НЕ ПРОЙДЕНА",color=if(win)Green else Red,fontSize=25.sp,fontWeight=FontWeight.Black)
   BossPortrait(p.villain.id,p.villain.name,true,Modifier.fillMaxWidth().height(160.dp))
   Text(p.villain.name,color=Paper,fontSize=23.sp)
   Text(if(win)"${p.zone.title}: босс побеждён. Район под контролем агентства." else "−15 REP. Повторный бой заблокирован до завершения одной полной штрафной смены. Досрочное закрытие не засчитывается.",color=PaperDark,fontSize=16.sp,lineHeight=23.sp)
   s.heroes.filter{HeroStatus.INJURED in it.statuses}.forEach{Text("Травма: ${it.name}",color=Amber,fontSize=13.sp)}
+  if(win)OutlinedButton(onClick={vm.readBossStory(p.zone)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("ДОСЬЕ РАСКРЫТО · ЧИТАТЬ ИСТОРИЮ")}
   OutlinedButton(onClick={vm.screen("boss_journal")}){Text("РАЗБОР БОЯ")}
   Button(onClick=vm::leaveBossResult,modifier=Modifier.fillMaxWidth()){Text("К КОМАНДЕ · ПОДГОТОВКА СМЕНЫ")}
  }

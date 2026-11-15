@@ -18,12 +18,12 @@ object AgencyEngine {
   else->if(next==1)4 else 5
  }
  fun hqLevel(c: CampaignState)=maxOf(c.headquartersLevel.coerceIn(1,5),when{c.capacity>=15->4;c.capacity>=12->3;c.capacity>=9->2;else->1},levels(c).maxOfOrNull{requiredHQ(it.key,it.value)}?:1)
- fun hqPrice(c: CampaignState)=listOf(40,80,140,220).getOrNull(hqLevel(c)-1)
+ fun hqPrice(c: CampaignState)=listOf(300,700,1400,2400).getOrNull(hqLevel(c)-1)
  fun capacityLimit(c: CampaignState)=listOf(6,9,12,15,15)[hqLevel(c)-1]
  fun upgradeHQ(c: CampaignState): CampaignState {
   val cost=hqPrice(c)?:return c
-  if(c.alp<cost)return c
-  return c.copy(alp=c.alp-cost,headquartersLevel=hqLevel(c)+1)
+  if(c.cash<cost)return c
+  return c.copy(cash=c.cash-cost,headquartersLevel=hqLevel(c)+1)
  }
  fun hqFeature(level: Int)=when(level){
   1->"Тренировочный зал и восстановление I • до 6 мест"
@@ -35,12 +35,12 @@ object AgencyEngine {
 
  fun level(levels: Map<String,Int>,key: String)=(levels[key]?:0).coerceIn(0,MAX_LEVEL)
  fun levels(c: CampaignState): Map<String,Int> = departments.associate{it.id to maxOf(level(c.agencyLevels,it.id),if(it.id in c.unlocks && it.id in BaseEngine.prices)1 else 0)}.filterValues{it>0}
- fun price(level: Int)=listOf(20,45,90).getOrNull(level)
+ fun price(level: Int)=listOf(100,250,500).getOrNull(level)
  fun buy(c: CampaignState,id: String): CampaignState {
   if(departments.none{it.id==id})return c
   val levels=levels(c);val current=level(levels,id);val cost=price(current)?:return c
-  if(c.alp<cost || hqLevel(c)<requiredHQ(id,current+1))return c
-  return c.copy(alp=c.alp-cost,agencyLevels=levels+(id to current+1))
+  if(c.cash<cost || hqLevel(c)<requiredHQ(id,current+1))return c
+  return c.copy(cash=c.cash-cost,agencyLevels=levels+(id to current+1))
  }
  fun stat(levels: Map<String,Int>,axis: StatAxis)=when(axis){
   StatAxis.MIGHT,StatAxis.ENDURANCE->.5*level(levels,"training")

@@ -69,20 +69,21 @@ class MainActivity: ComponentActivity(){
  "boss"->u.shift?.let{s->BossBattleScreen(s,u.speed,vm::speed,{vm.signature(s.missions.single().config.id,it)},vm::continueBoss,vm::retreatBoss);if(s.pendingDilemma!=null && s.pendingDice==null)DilemmaModal(s,vm::choice,{vm.signature(s.missions.single().config.id,it)})}
  "evening"->EveningReportScreen(u,vm)
  "journal"->u.shift?.let{s->ShiftJournalScreen(s,u.campaign.day){vm.screen(if(s.finished)"evening" else "shift")}}
- "shift"->u.shift?.let{s->ShiftScreen(s,u.campaign.day,u.speed,vm::speed,vm::rest,vm::open,onMenu={vm.screen("menu")},onHero={vm.pause();inspectedHero=it},onEnd=vm::finishDay,onJournal={vm.pause();vm.screen("journal")});u.open?.let{id->s.missions.find{it.config.id==id}?.let{m->DispatchModal(s,m,vm::close,vm::dispatch,{vm.signature(m.config.id,it)})}};if(s.pendingDilemma!=null && s.pendingDice==null)DilemmaModal(s,vm::choice,{hero->s.pendingDilemma?.let{vm.signature(it,hero)}})}
+ "shift"->u.shift?.let{s->ShiftScreen(s,u.campaign.day,u.speed,vm::speed,vm::rest,vm::open,onMenu={vm.screen("menu")},onHero={vm.pause();inspectedHero=it},onEnd=vm::finishDay,onJournal={vm.screen("journal")},campaign=u.campaign);u.open?.let{id->s.missions.find{it.config.id==id}?.let{m->DispatchModal(s,m,vm::close,vm::dispatch,{vm.signature(m.config.id,it)})}};if(u.open=="district_boss")MapBossDialog(u.campaign,s,vm::close,vm::challengeBoss,{vm.close();vm.screen("morning")});if(s.pendingDilemma!=null && s.pendingDice==null)DilemmaModal(s,vm::choice,{hero->s.pendingDilemma?.let{vm.signature(it,hero)}})}
  else->MainMenuScreen(u,vm)
  }
  }
  if(u.screen=="menu")PlayAction(u,vm)
- AgencyNavigation(u.screen,vm::screen)
+ if(u.screen !in setOf("shift","boss"))AgencyNavigation(u.screen,vm::screen)
  }
  if(debugMenu)AlertDialog(onDismissRequest={debugMenu=false},title={Text("МЕНЮ РАЗРАБОТЧИКА")},text={Column{
   TextButton(onClick={vm.campaign{it.copy(unlocks=it.unlocks+"endless")}}){Text("Открыть бесконечную смену")}
   TextButton(enabled=u.shift?.finished!=false,onClick={vm.campaign{it.copy(cash=it.cash+1000)}}){Text("Добавить $1000 на базу")}
   TextButton(enabled=u.shift?.finished!=false,onClick={vm.campaign{it.copy(reputation=it.reputation+50,cityReputation=maxOf(it.cityReputation,it.reputation+50))}}){Text("Добавить 50 REP на базу")}
  }},confirmButton={TextButton(onClick={debugMenu=false}){Text("ЗАКРЫТЬ")}})
- u.shift?.let{shift->if(u.screen in setOf("shift","boss") && shift.pendingDice!=null && shift.assistantNotice==null)DiceRollDialog(shift,vm::rerollDice,vm::acceptDice)}
- u.shift?.assistantNotice?.let{notice->AlertDialog(onDismissRequest={},title={Text("СООБЩЕНИЕ АССИСТЕНТА")},text={Text(notice)},confirmButton={TextButton(onClick=vm::acknowledgeAssistant){Text("ПРИНЯТО")}})}
+ u.shift?.let{shift->if(shift.pendingDice!=null && shift.assistantNotice==null)DiceRollDialog(shift,vm::rerollDice,vm::acceptDice)}
+ if(u.screen !in setOf("shift","boss"))u.shift?.let{s->if(s.pendingDilemma!=null && s.pendingDice==null)DilemmaModal(s,vm::choice,{hero->s.pendingDilemma?.let{vm.signature(it,hero)}})}
+ u.shift?.assistantNotice?.let{notice->AssistantNoticeDialog(notice,u.shift?.assistantArt,vm::acknowledgeAssistant)}
  if(inspectedHero!=null)HeroProfileDialog(u.campaign.copy(roster=u.shift?.heroes?:u.campaign.roster),inspectedHero!!){inspectedHero=null}
  }
  }

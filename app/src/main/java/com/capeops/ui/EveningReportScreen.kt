@@ -21,7 +21,7 @@ private fun signed(v: Int)=(if(v>0)"+" else if(v<0)"−" else "")+kotlin.math.ab
 }
 @Composable fun EveningReportScreen(u: GameUi,vm: GameViewModel){
     val s=u.shift?:return
-    val c=u.campaign.archive.find{it.day==u.campaign.day && it.mode==u.campaign.mode}?.let{ArchiveMath.view(it)}?:u.campaign
+    val c=u.campaign.archive.find{it.day==u.campaign.day && it.mode==u.campaign.mode}?.let{ArchiveMath.view(it).copy(outcome=u.campaign.outcome)}?:u.campaign
     EveningReportContent(c,s,{vm.screen("journal")},{vm.screen("menu")},if(c.outcome==Outcome.PLAYING)({vm.playGame()})else null,vm::openArchive,onDevelopment=vm::screen,development=u.campaign)
 }
 @Composable fun EveningReportContent(c: CampaignState,s: ShiftState,onJournal:()->Unit,onExit:()->Unit,
@@ -30,11 +30,12 @@ private fun signed(v: Int)=(if(v>0)"+" else if(v<0)"−" else "")+kotlin.math.ab
  val ignored=ReportMath.journal(s).count{it.type==ShiftEventType.MISSION_IGNORED}
  val failed=(s.failures-ignored).coerceAtLeast(0)
  val delta=c.cash-report.openingCash
- val debtLimit=if(s.economyVersion>=1)3 else 2
  Column(Modifier.fillMaxSize().opsBackdrop(frame=false)){
   Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal=20.dp,vertical=16.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
    Text(if(archived)"АРХИВ • ДЕНЬ ${c.day}" else "ДЕНЬ ${c.day} ЗАВЕРШЁН",color=Cyan,fontSize=12.sp,fontWeight=FontWeight.Bold)
    Text(when{c.outcome==Outcome.VICTORY->"Контракт выполнен";c.outcome==Outcome.DEFEAT->"Контракт провален";report.perfect->"Отличная работа!";else->"Итоги смены"},color=Paper,fontSize=28.sp,fontWeight=FontWeight.Bold)
+   if(!archived && development.milestoneDay==c.day){SystemArtImage("system_contract_completed","Цель выполнена");Text("Цель 250 REP выполнена. Игра продолжается.",color=Green,fontSize=14.sp)}
+   if(c.outcome!=Outcome.PLAYING)SystemArtImage(if(c.outcome==Outcome.VICTORY)"system_contract_completed"else"system_contract_failed","Итог контракта")
    Text(if(s.endedEarly)"Закрыли досрочно • ${shiftClock(s.elapsed)} из ${shiftClock(s.duration)}" else "Смена длилась ${shiftClock(s.elapsed)}",color=PaperDark,fontSize=13.sp)
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
     val counts=buildList{add(Triple("Выполнено",s.successes,Green));if(s.partials>0)add(Triple("Частично",s.partials,Amber));add(Triple("Провалено",failed,Red));add(Triple("Пропущено",ignored,Amber))}
@@ -69,8 +70,7 @@ private fun signed(v: Int)=(if(v>0)"+" else if(v<0)"−" else "")+kotlin.math.ab
      report.openingSafety?.let{before->val change=c.safety-before;Text("${if(change>0)"+" else ""}${"%.0f".format(java.util.Locale.US,change)} п.п. за смену",color=if(change<0)Amber else Green,fontSize=12.sp)}
     }
    }
-   if(AgencyEngine.funding(s)>0)Text("Развитие агентства: +${AgencyEngine.funding(s)} ALP",color=Cyan,fontSize=14.sp,fontWeight=FontWeight.Bold)
-   if(c.debtDays>0)Text("Долг: ${c.debtDays} из $debtLimit дней. Повторный долг может привести к потере контракта.",color=Amber,fontSize=13.sp,lineHeight=19.sp)
+   if(c.debtDays>0)Text("Смен с долгом: ${c.debtDays}. Можно продолжить и восстановить баланс.",color=Amber,fontSize=13.sp,lineHeight=19.sp)
    val injured=c.roster.count{HeroStatus.INJURED in it.statuses};val stressed=c.roster.count{HeroStatus.STRESSED in it.statuses}
    if(injured+stressed>0)Text("Команда: $injured с травмой · $stressed со стрессом. Подготовьте героев в разделе «Команда».",color=Amber,fontSize=13.sp,lineHeight=19.sp)
    if(!archived && c.outcome==Outcome.PLAYING && onDevelopment!=null)DevelopmentPreview(development,onDevelopment)

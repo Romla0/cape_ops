@@ -72,6 +72,15 @@ private fun ResolutionReason.label()=when(this){
                         Text(e.title,color=Color.White,fontSize=15.sp,lineHeight=19.sp)
                         if(e.missionId!=null)Text("Этап ${e.stage}",color=Color.Gray,fontSize=10.sp)
                         if(e.missionId!=null && e.heroIds.isNotEmpty())Text(e.heroIds.map{id->s.heroes.find{it.id==id}?.name?:id}.joinToString(" • "),color=Color.Gray,fontSize=11.sp,lineHeight=15.sp)
+                        val systemArt=when{
+                         e.injuredHeroId!=null->"system_hero_injury"
+                         e.type==ShiftEventType.HERO_INTERCEPTED->"system_villain_interception"
+                         e.type==ShiftEventType.HERO_REFUSED->"system_hero_refusal"
+                         e.type==ShiftEventType.REST_COMPLETED->"system_hero_recovery"
+                         e.type==ShiftEventType.MISSION_IGNORED->"system_mission_timeout"
+                         else->null
+                        }
+                        systemArt?.let{SystemArtImage(it,"Системное событие: "+e.type.label())}
                         e.reason?.let{Text(it.label(),color=Amber,fontSize=12.sp,lineHeight=16.sp)}
                         if(e.dice==null && e.successPercent!=null && e.roll!=null){
                             val displayRoll=floor(e.roll*100)/100

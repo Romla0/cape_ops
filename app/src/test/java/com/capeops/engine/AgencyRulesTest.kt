@@ -62,7 +62,7 @@ class AgencyRulesTest {
  }
  @Test fun interceptionPausesPersistsAndCannotReceiveReinforcements(){
   val crew=listOf(hero("volt_runner").copy(perks=emptySet()),hero("whisper"))
-  var s=ready(crew).copy(random=2000);s=ShiftSimulator.dispatch(s,s.missions[0].config.id,listOf(crew[0].id))
+  var s=ready(crew).copy(random=2000,day=3);s=ShiftSimulator.dispatch(s,s.missions[0].config.id,listOf(crew[0].id))
   repeat(100){s=ShiftSimulator.tick(s,.1)}
   assertTrue(s.interceptionUsed);assertNotNull(s.assistantNotice);assertEquals(1,s.events.count{it.type==ShiftEventType.HERO_INTERCEPTED})
   assertEquals(s,Json.decodeFromString<ShiftState>(Json.encodeToString(s)))

@@ -72,7 +72,7 @@ fun Hero.cardStatus(): String?=when{
 @Composable fun HeroPortraitPlate(hero: Hero,modifier: Modifier=Modifier){
  val resource=heroPortraitResource(hero.id)
  if(resource!=null){
-    Image(painter=painterResource(resource),contentDescription=hero.name,contentScale=ContentScale.Crop,alignment=Alignment.Center,modifier=modifier.clipToBounds())
+    Image(painter=gameArtPainter(resource),contentDescription=hero.name,contentScale=ContentScale.Crop,alignment=Alignment.Center,modifier=modifier.clipToBounds())
     return
  }
  Canvas(modifier){

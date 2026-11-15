@@ -7,6 +7,7 @@ object PacingDirector {
  fun duration(day: Int)=when(day){1->90.0;2->105.0;else->120.0}
  fun quota(day: Int)=when{day==1->4;day==2->5;day<7->6;else->7}
  fun plan(c: CampaignState,heroes: List<Hero>): ShiftPlan {
+  if(BossFlow.enraged(c))return ShiftPlan(120.0,100.0,emptyList())
   val duration=duration(c.day);val intake=duration-20.0;val count=quota(c.day)
   val tiers=when{c.day==1->setOf("D");CityProgress.unlocked(c).size<3->setOf("D","C");CityProgress.unlocked(c).size<6->setOf("C","B");else->setOf("B","A")}
   val pool=SeedDatabase.missions.filter{it.tier in tiers && (CityProgress.unlocked(c).size>1 || it.type!=MissionType.CHAIN) && (c.day>1 || it.type in setOf(MissionType.PATROL,MissionType.STANDARD))}.filter{cfg->
@@ -17,7 +18,7 @@ object PacingDirector {
    val cfg=original.copy(id="d${c.day}_call_$i",wait=if(c.day<=2)28.0 else original.wait,execution=original.execution.coerceAtMost(if(c.day==1)8.0 else 12.0))
    Mission(cfg,3.0+i*(intake-11.0)/(count-1))
   }
-  return ShiftPlan(duration,intake,CityProgress.assign(calls,CityProgress.peak(c),c.defeatedDistrictBosses).map{it.copy(config=DistrictBalance.tune(it.config))})
+  return ShiftPlan(duration,intake,BossIntel.schedule(c,CityProgress.assign(calls,CityProgress.peak(c),c.defeatedDistrictBosses).map{it.copy(config=DistrictBalance.tune(it.config))}))
  }
  fun migrate(s: ShiftState,c: CampaignState): ShiftState {
   if(s.finished || s.pacingVersion>=1 || s.isBossEncounter)return s

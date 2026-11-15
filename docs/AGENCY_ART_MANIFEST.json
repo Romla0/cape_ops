@@ -1,42 +1,42 @@
 [
   {
     "id": "training",
-    "file": "app/src/main/res/drawable-nodpi/agency_training.png",
+    "file": "art/source/agency_training.png",
     "sha256": "79cf7a64be9d06c299f8fcdc3ccd790c780c9055bcf1b3aa50c5055e1f87cec0"
   },
   {
     "id": "tech",
-    "file": "app/src/main/res/drawable-nodpi/agency_tech.png",
+    "file": "art/source/agency_tech.png",
     "sha256": "7f2ea8b971e085c969513f08901b72c5146b17561bfc71dbac7519b3f6206232"
   },
   {
     "id": "media",
-    "file": "app/src/main/res/drawable-nodpi/agency_media.png",
+    "file": "art/source/agency_media.png",
     "sha256": "166deb26c3742abe875a5c65ed51c1a7207d66d2905c6788603d9d0371a5e1bc"
   },
   {
     "id": "helicopters",
-    "file": "app/src/main/res/drawable-nodpi/agency_helicopters.png",
+    "file": "art/source/agency_helicopters.png",
     "sha256": "6db7d1601a6a606cb765f831274dec3cf64c3c82fa9effbad6c4c94f1a14ecda"
   },
   {
     "id": "negotiator",
-    "file": "app/src/main/res/drawable-nodpi/agency_negotiator.png",
+    "file": "art/source/agency_negotiator.png",
     "sha256": "af8328dd7f2463fe20e7253a81f56f2206161bc3c546532112a845e67e46f496"
   },
   {
     "id": "recovery",
-    "file": "app/src/main/res/drawable-nodpi/agency_recovery.png",
+    "file": "art/source/agency_recovery.png",
     "sha256": "9d44360efcbdae9e007f33abe0005d65848c24162673d2e949bed2bf0cd1c44c"
   },
   {
     "id": "medkits",
-    "file": "app/src/main/res/drawable-nodpi/agency_medkits.png",
+    "file": "art/source/agency_medkits.png",
     "sha256": "20202cadbd22d2131024874c07bee537e2b71dfda42321bd472b0d56c68c1d87"
   },
   {
     "id": "expansion",
-    "file": "app/src/main/res/drawable-nodpi/agency_expansion.png",
+    "file": "art/source/agency_expansion.png",
     "sha256": "73d4d71d3a28e28a4475be26cf2b48ecdd74de0442bdfadb6c8b36dea9bf0de3"
   }
 ]

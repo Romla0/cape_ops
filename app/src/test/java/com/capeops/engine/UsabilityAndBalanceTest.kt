@@ -8,7 +8,7 @@ class UsabilityAndBalanceTest {
  @Test fun buyingHeroSelectsThemAndTheyPersistIntoNextDay(){
   val id=SeedDatabase.heroes[3].id
   val c=BaseEngine.recruit(CampaignEngine.initial().copy(cash=1000),id)
-  assertTrue(id in c.active);assertEquals(id,BaseEngine.slots(c)[3]);assertEquals(625,c.cash)
+  assertTrue(id in c.active);assertEquals(id,BaseEngine.slots(c)[3]);assertEquals(700,c.cash)
   val shift=ShiftSimulator.start(CampaignEngine.next(c))
   assertTrue(shift.heroes.any{it.id==id});assertEquals(4,shift.heroes.size)
  }
@@ -25,10 +25,10 @@ class UsabilityAndBalanceTest {
   assertEquals(c.active,s.heroes.map{it.id})
  }
  @Test fun headquartersUnlocksCapabilitiesWithoutChargingForBlockedPurchases(){
-  val c=CampaignEngine.initial().copy(alp=100)
+  val c=CampaignEngine.initial().copy(cash=500)
   assertEquals(c,AgencyEngine.buy(c,"tech"))
-  val hq=AgencyEngine.upgradeHQ(c);assertEquals(2,AgencyEngine.hqLevel(hq));assertEquals(60,hq.alp)
-  val upgraded=AgencyEngine.buy(hq,"tech");assertEquals(40,upgraded.alp);assertEquals(1,upgraded.agencyLevels["tech"])
+  val hq=AgencyEngine.upgradeHQ(c);assertEquals(2,AgencyEngine.hqLevel(hq));assertEquals(200,hq.cash)
+  val upgraded=AgencyEngine.buy(hq,"tech");assertEquals(100,upgraded.cash);assertEquals(1,upgraded.agencyLevels["tech"])
   assertEquals(c,BaseEngine.expand(c.copy(cash=1000)).copy(cash=c.cash))
  }
  @Test fun medicineIsAtomicAndTreatsOnlyTheRequestedHero(){
@@ -46,7 +46,7 @@ class UsabilityAndBalanceTest {
   CityZone.entries.forEach{zone->val cfg=DistrictBalance.tune(base.copy(cityZone=zone));val risk=DistrictBalance.injury(cfg,h,true)
    if(zone==CityZone.FINANCIAL)assertEquals(0.0,risk,0.0)
    assertTrue(risk>=previous);previous=risk
-   assertEquals(1.75+zone.ordinal*.8,cfg.requirements[cfg.critical],1e-8)
+   assertEquals((if(cfg.critical==StatAxis.CHARISMA)2.0 else 3.0)+zone.ordinal*.75,cfg.requirements[cfg.critical],1e-8)
   }
   val c=CampaignEngine.initial().copy(day=6)
   assertTrue(ShiftSimulator.start(c).missions.none{it.config.chain!=null})
@@ -62,13 +62,13 @@ class UsabilityAndBalanceTest {
  @Test fun bossPortraitStaysRevealedAfterTeamCompositionChanges(){
   val start=CampaignEngine.initial();assertFalse(DistrictBossEngine.portraitRevealed(start,CityZone.FINANCIAL))
   val five=start.copy(roster=SeedDatabase.heroes.take(5),active=SeedDatabase.heroes.take(5).map{it.id})
-  val known=DistrictBossEngine.discover(five)
+  val known=DistrictBossEngine.discover(five.copy(reputation=50,bossIntel=mapOf(CityZone.FINANCIAL to 3)))
   assertTrue(DistrictBossEngine.portraitRevealed(known.copy(active=start.active),CityZone.FINANCIAL))
  }
  @Test fun interceptedHeroGetsAFightAndOriginalCallAcceptsReplacement(){
   val a=plain("a",Stats.all(3.0));val b=plain("b",Stats.all(3.0));val cfg=SeedDatabase.missions[0].copy(maxSlots=2)
   val m=Mission(cfg,0.0,MissionState.EN_ROUTE,remaining=5.4,flightDuration=10.0,squad=listOf(a.id),incomingSquad=listOf(a.id))
-  val s=ShiftState(listOf(a,b),listOf(m),rulesVersion=3,random=2000)
+  val s=ShiftState(listOf(a,b),listOf(m),rulesVersion=3,day=3,random=2000)
   val intercepted=ShiftSimulator.tick(s,.1)
   java.io.File("build/qa").mkdirs();java.io.File("build/qa/interception.json").writeText(kotlinx.serialization.json.Json.encodeToString(ShiftState.serializer(),intercepted))
   assertEquals(2,intercepted.missions.size);assertEquals(MissionState.WAITING,intercepted.missions[0].state)

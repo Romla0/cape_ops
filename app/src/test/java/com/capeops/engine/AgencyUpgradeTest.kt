@@ -10,11 +10,11 @@ class AgencyUpgradeTest {
  private fun hero()=Hero("neutral","Neutral","D",Temperament.TEAM_PLAYER,Stats.all(1.0),emptySet(),0,0)
  private fun mission()=SeedDatabase.missions.first().copy(requirements=Stats.of(1,1,2,1,1),conditions=emptySet(),maxSlots=1,chain=null,cash=300)
  @Test fun purchasesAreAtomicCappedAndNeverSpendWithoutFunds(){
-  val poor=CampaignEngine.initial().copy(alp=19)
+  val poor=CampaignEngine.initial().copy(cash=99)
   assertEquals(poor,AgencyEngine.buy(poor,"tech"));assertEquals(poor,AgencyEngine.buy(poor,"unknown"))
-  var c=poor.copy(alp=155,headquartersLevel=5)
+  var c=poor.copy(cash=850,headquartersLevel=5)
   repeat(3){c=AgencyEngine.buy(c,"tech")}
-  assertEquals(0,c.alp);assertEquals(3,AgencyEngine.level(c.agencyLevels,"tech"));assertEquals(c,AgencyEngine.buy(c.copy(alp=500),"tech").copy(alp=0))
+  assertEquals(0,c.cash);assertEquals(3,AgencyEngine.level(c.agencyLevels,"tech"));assertEquals(c,AgencyEngine.buy(c.copy(cash=500),"tech").copy(cash=0))
  }
  @Test fun purchasedStatsCanTurnARiskyMissionIntoAGuaranteedSuccess(){
   val h=hero();val m=mission();val before=DiceMath.forecast(listOf(h),m)
@@ -42,7 +42,7 @@ class AgencyUpgradeTest {
   assertEquals(31.5,rest.heroes.single().timer,1e-8)
  }
  @Test fun agencyIsSnapshottedAndLegacyBenefitsAreNotCountedTwice(){
-  val c=CampaignEngine.initial().copy(alp=60,unlocks=setOf("tech","media","helicopters","negotiator"),hq="tech",dispatcher=setOf("helicopters","negotiator"))
+  val c=CampaignEngine.initial().copy(cash=250,unlocks=setOf("tech","media","helicopters","negotiator"),hq="tech",dispatcher=setOf("helicopters","negotiator"))
   val s=ShiftSimulator.start(c)
   assertEquals("standard",s.hq);assertFalse("helicopters" in s.dispatcher);assertEquals(1,s.agencyLevels["media"])
   val upgraded=AgencyEngine.buy(c,"tech")
@@ -59,8 +59,8 @@ class AgencyUpgradeTest {
  }
  @Test fun fundingIsEarnedOnceAndNeverRetroactivelyForOldReportsOrBosses(){
   val c=CampaignEngine.initial();val s=ShiftSimulator.start(c).copy(finished=true,successes=2,failures=0,cash=1500)
-  assertEquals(7,AgencyEngine.funding(s));assertEquals(0,AgencyEngine.funding(s.copy(agencyFunding=false)))
+  assertEquals(0,AgencyEngine.funding(s));assertEquals(0,AgencyEngine.funding(s.copy(agencyFunding=false)))
   assertEquals(0,AgencyEngine.funding(s.copy(isBossEncounter=true)))
-  val closed=CampaignEngine.evening(c,s);assertEquals(7,closed.alp);assertEquals(closed,CampaignEngine.evening(closed,s))
+  val closed=CampaignEngine.evening(c,s);assertEquals(0,closed.alp);assertEquals(closed,CampaignEngine.evening(closed,s))
  }
 }

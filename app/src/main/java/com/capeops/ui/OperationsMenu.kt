@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.*
    OperationMenuButton("Лига Пустоты","Боссы и контроль районов","league",Purple){onDismiss();onOpen("districts")}
    OperationMenuButton("Квесты","Скоро новые истории","quest",Cyan){onDismiss();onOpen("quests")}
    OperationMenuButton("Архив кампании","Завершённых смен: $archiveCount","archive",Amber){onDismiss();onOpen("archive")}
+   OperationMenuButton("Сбросить прогресс","Начать новый контракт","reset",Red){onDismiss();onOpen("reset")}
   }
  }
 }
@@ -50,6 +51,10 @@ import androidx.compose.ui.unit.*
       drawRoundRect(accent,Offset(w*.22f,h*.16f),Size(w*.6f,h*.72f),CornerRadius(2.dp.toPx()),style=stroke)
       drawRoundRect(accent,Offset(w*.37f,h*.06f),Size(w*.3f,h*.18f),CornerRadius(1.dp.toPx()))
       listOf(.42f,.58f,.74f).forEach{y->drawLine(accent,Offset(w*.37f,h*y),Offset(w*.68f,h*y),1.5.dp.toPx())}
+     }
+     "reset"->{
+      drawArc(accent,40f,285f,false,Offset(w*.14f,h*.14f),Size(w*.72f,h*.72f),style=stroke)
+      val arrow=Path().apply{moveTo(w*.16f,h*.06f);lineTo(w*.16f,h*.39f);lineTo(w*.44f,h*.2f);close()};drawPath(arrow,accent)
      }
      else->{
       drawRoundRect(accent,Offset(w*.16f,h*.31f),Size(w*.68f,h*.55f),CornerRadius(2.dp.toPx()),style=stroke)

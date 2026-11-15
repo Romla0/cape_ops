@@ -43,7 +43,7 @@ import com.capeops.engine.model.*
    ImmersiveDialogChrome()
    Column(Modifier.fillMaxWidth().padding(20.dp).background(Panel,androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
     Text("ПЕРЕХВАТ · СХВАТКА",color=Red,fontSize=19.sp,fontWeight=FontWeight.Bold)
-    m.config.boss?.let{BossPortrait(it.id,it.name,true,Modifier.fillMaxWidth().height(180.dp))}
+    m.config.boss?.let{if(it.id=="local_bandits")SystemArtImage("system_villain_interception","Бандиты района")else BossPortrait(it.id,it.name,true,Modifier.fillMaxWidth().height(180.dp))}
     Text(m.config.title,color=Paper,fontSize=20.sp)
     Text("${s.heroes.filter{it.id in m.squad}.joinToString{it.name}} занят боем ещё ${kotlin.math.ceil(m.remaining).toInt()} с. На исходный вызов можно отправить другой отряд.",color=PaperDark,fontSize=14.sp,lineHeight=20.sp)
     Button(onClick=onDismiss,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("К КАРТЕ")}
@@ -89,6 +89,7 @@ import com.capeops.engine.model.*
     Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
      val scene: @Composable (Modifier)->Unit={mod->MissionPanel("01 / СВОДКА С МЕСТА",mod){
       MissionSceneBanner(m,squad=squad)
+      config.intelTarget?.let{Text("РАЗВЕДКА ЛИГИ · фрагмент досье: ${com.capeops.data.VoidLeague.get(it).villain.name}",color=Purple,fontSize=12.sp)}
       Text(config.briefing.ifEmpty{config.title},color=Paper,fontSize=12.sp,lineHeight=17.sp)
       Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text("Оплата $${config.cash} • ${config.reputation} REP",color=Green,fontSize=11.sp);Text("Провал: −${config.safetyFail.toInt()} п.п.",color=Red,fontSize=10.sp)}
       if(config.chain!=null)Text("Два этапа • состав сохраняется",color=PaperDark,fontSize=10.sp)
@@ -116,7 +117,7 @@ import com.capeops.engine.model.*
        val ready=HeroRules.deployable(h);val picked=h.id in selected
        Box(Modifier.size(58.dp).semantics{contentDescription="${h.name}${if(picked)", выбран" else ""}"}.clickable{toggle(h)},contentAlignment=Alignment.Center){
         val portrait=heroPortraitResource(h.id)
-        if(portrait!=null)Image(androidx.compose.ui.res.painterResource(portrait),null,Modifier.size(50.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Panel).border(if(picked)2.dp else 1.dp,if(picked)Cyan else Frame,androidx.compose.foundation.shape.CircleShape).graphicsLayer{alpha=if(ready || picked)1f else .5f},contentScale=androidx.compose.ui.layout.ContentScale.Crop)
+        if(portrait!=null)Image(gameArtPainter(portrait),null,Modifier.size(50.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Panel).border(if(picked)2.dp else 1.dp,if(picked)Cyan else Frame,androidx.compose.foundation.shape.CircleShape).graphicsLayer{alpha=if(ready || picked)1f else .5f},contentScale=androidx.compose.ui.layout.ContentScale.Crop)
         else Box(Modifier.size(50.dp).clip(androidx.compose.foundation.shape.CircleShape)){HeroAvatar(h,50.dp)}
         MissionConditionBadge(h,config,Modifier.align(Alignment.TopStart))
         val status=when{HeroStatus.INJURED in h.statuses->"+";picked->"✓";ready->"•";h.deployment==DeploymentState.RESTING->"z";else->"↩"}

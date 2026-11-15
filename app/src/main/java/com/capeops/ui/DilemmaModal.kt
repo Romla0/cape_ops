@@ -24,7 +24,7 @@ import kotlin.math.roundToInt
         Surface(modifier=Modifier.dossierEntrance(),color=Paper,shape=RoundedCornerShape(3.dp),border=BorderStroke(1.dp,Frame)){
             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
                 val art=eventArtResource(m,dilemma=d.id)
-                if(art!=0)Image(androidx.compose.ui.res.painterResource(art),d.title,Modifier.fillMaxWidth().height(150.dp),contentScale=androidx.compose.ui.layout.ContentScale.Crop)else MissionSceneBanner(m,squad=squad)
+                if(art!=0)Image(gameArtPainter(art),d.title,Modifier.fillMaxWidth().aspectRatio(1024f/572f),contentScale=androidx.compose.ui.layout.ContentScale.Crop)else MissionSceneBanner(m,squad=squad)
                 Text("ДИЛЕММА • АВТОПАУЗА",color=Amber,fontSize=11.sp,lineHeight=14.sp)
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){squad.forEach{HeroAvatar(it,40.dp)}}
                 Text(config.title,color=Ink,fontSize=12.sp,lineHeight=15.sp)

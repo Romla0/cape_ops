@@ -16,17 +16,7 @@ import com.capeops.engine.*
 import com.capeops.engine.model.*
 import kotlin.math.ceil
 fun shiftClock(seconds: Double): String {val value=seconds.coerceAtLeast(0.0).toInt();return "%d:%02d".format(java.util.Locale.US,value/60,value%60)}
-@Composable private fun SpeedControls(speed: Int,onSpeed:(Int)->Unit){
- Row(Modifier.background(Bg,RoundedCornerShape(12.dp)).padding(3.dp),horizontalArrangement=Arrangement.spacedBy(3.dp)){
-  listOf(0,1,2).forEach{value->
-   val label=if(value==0)"Ⅱ" else "${value}×"
-   TextButton(onClick={onSpeed(value)},modifier=Modifier.size(43.dp).background(if(speed==value)Cyan.copy(alpha=.2f)else Color.Transparent,RoundedCornerShape(9.dp)).semantics{contentDescription=when(value){0->"Пауза";1->"Обычная скорость";else->"Двойная скорость"};selected=speed==value},contentPadding=PaddingValues(0.dp)){
-    Text(label,color=if(speed==value)Cyan else PaperDark,fontSize=16.sp,fontWeight=FontWeight.Bold)
-   }
-  }
- }
-}
-@Composable fun ShiftScreen(s: ShiftState,day: Int,speed: Int,onSpeed:(Int)->Unit,onRest:(String)->Unit,onOpen:(String)->Unit,onMenu:()->Unit,onHero:(String)->Unit={},onEnd:()->Unit={},onJournal:()->Unit={}){
+@Composable fun ShiftScreen(s: ShiftState,day: Int,speed: Int,onSpeed:(Int)->Unit,onRest:(String)->Unit,onOpen:(String)->Unit,onMenu:()->Unit,onHero:(String)->Unit={},onEnd:()->Unit={},onJournal:()->Unit={},campaign: CampaignState=CampaignState()){
  var calls by remember{mutableStateOf(false)}
  var ending by remember{mutableStateOf(false)}
  var safetyHint by remember{mutableStateOf(false)}
@@ -43,26 +33,30 @@ fun shiftClock(seconds: Double): String {val value=seconds.coerceAtLeast(0.0).to
    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
     TextButton(onClick=onMenu,modifier=Modifier.size(40.dp).semantics{contentDescription="Меню смены"},contentPadding=PaddingValues(0.dp)){Text("☰",color=Paper,fontSize=22.sp)}
     Column(Modifier.weight(1f)){
-     Text("День $day${if(s.mode==Mode.CONTRACT)" из 14" else ""}",color=Paper,fontSize=18.sp,fontWeight=FontWeight.Bold)
-     Text("Безопасность города ${s.safety.toInt()}%",color=if(s.safety<30)Red else Cyan,fontSize=12.sp,modifier=Modifier.clickable{onSpeed(0);safetyHint=true})
+     Text("День $day",color=Paper,fontSize=18.sp,fontWeight=FontWeight.Bold)
+     Text("Безопасность города ${s.safety.toInt()}%",color=if(s.safety<30)Red else Cyan,fontSize=12.sp,modifier=Modifier.clickable{safetyHint=true})
     }
     TextButton(onClick=onJournal,modifier=Modifier.heightIn(min=44.dp).semantics{contentDescription="Статистика смены"}){Text("Журнал",color=Cyan,fontSize=13.sp)}
    }
    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
     Column{
-     Text(if(s.elapsed>=s.duration)"ЗАВЕРШАЕМ ВЫЕЗДЫ" else "ДО КОНЦА СМЕНЫ",color=PaperDark,fontSize=10.sp,fontWeight=FontWeight.Bold)
-     Text(if(s.elapsed>=s.duration)"Доп. время" else shiftClock(s.duration-s.elapsed),color=if(s.duration-s.elapsed<=20)Amber else Paper,fontSize=if(compact)25.sp else 30.sp,fontWeight=FontWeight.Bold)
+     Text(if(s.awaitingBoss)"ВЫЗОВ БОССА"else if(s.elapsed>=s.duration)"ЗАВЕРШАЕМ ВЫЕЗДЫ" else "ДО КОНЦА СМЕНЫ",color=PaperDark,fontSize=10.sp,fontWeight=FontWeight.Bold)
+     Text(if(s.awaitingBoss)"Ярость"else if(s.elapsed>=s.duration)"Доп. время" else shiftClock(s.duration-s.elapsed),color=if(s.duration-s.elapsed<=20)Amber else Paper,fontSize=if(compact)25.sp else 30.sp,fontWeight=FontWeight.Bold)
     }
-    SpeedControls(speed,onSpeed)
+    Text("×2",color=Cyan,fontSize=18.sp,fontWeight=FontWeight.Bold)
    }
    LinearProgressIndicator(progress={(s.elapsed/s.duration).toFloat().coerceIn(0f,1f)},color=if(s.elapsed>=s.intakeEndsAt)Amber else Cyan,trackColor=Bg,modifier=Modifier.fillMaxWidth().height(5.dp))
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
-    Text(if(speed==0)"На паузе" else PacingDirector.phase(s),color=if(speed==0)Amber else PaperDark,fontSize=11.sp,modifier=Modifier.weight(1f))
+    Text(if(s.awaitingBoss)"Остался только поединок"else PacingDirector.phase(s),color=if(speed==0)Amber else PaperDark,fontSize=11.sp,modifier=Modifier.weight(1f))
     Text("$resolved/${s.missions.count{!it.interception}} вызовов",color=PaperDark,fontSize=11.sp)
    }
   }
+  val zone=BossFlow.current(campaign)
+  if(zone !in campaign.defeatedDistrictBosses)Surface(onClick={onOpen("district_boss")},color=if(s.awaitingBoss)Red.copy(alpha=.13f)else Panel,shape=RoundedCornerShape(12.dp),modifier=Modifier.fillMaxWidth()){
+   Text(when{ s.awaitingBoss->"ЯРОСТЬ · ${com.capeops.data.VoidLeague.get(zone).villain.name} ждёт поединка →";s.reputation>=BossFlow.requiredRep(zone)->"БОСС ВЫЗЫВАЕТ · соберите 5 героев →";else->"Босс района · ${s.reputation}/${BossFlow.requiredRep(zone)} REP →"},color=if(s.awaitingBoss)Red else Cyan,fontSize=12.sp,modifier=Modifier.padding(12.dp))
+  }
   Box(Modifier.fillMaxWidth().weight(1f).background(Bg,RoundedCornerShape(14.dp))){
-   CityMapCanvas(s,onOpen,Modifier.fillMaxSize(),onPreview={onSpeed(0)})
+   CityMapCanvas(bossMapState(s,campaign),{id->if(id.startsWith("district_boss:"))onOpen("district_boss")else onOpen(id)},Modifier.fillMaxSize())
 
   }
   if(featured.isNotEmpty())Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){
@@ -71,17 +65,17 @@ fun shiftClock(seconds: Double): String {val value=seconds.coerceAtLeast(0.0).to
     val urgent=pending && m.remaining<=10
     Surface(onClick={onOpen(m.config.id)},color=Panel,shape=RoundedCornerShape(12.dp),modifier=Modifier.weight(1f),border=BorderStroke(1.dp,if(urgent)Red.copy(alpha=.7f)else Cyan.copy(alpha=.3f))){
      Column(Modifier.padding(horizontal=12.dp,vertical=9.dp),verticalArrangement=Arrangement.spacedBy(3.dp)){
-      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(if(!pending)m.state.label().uppercase()else if(m.stage==2)"ПРОДОЛЖИТЬ" else "НУЖЕН ОТРЯД",color=if(urgent)Red else Cyan,fontSize=10.sp,fontWeight=FontWeight.Bold);Text("${ceil(m.remaining).toInt()} с",color=if(urgent)Red else Amber,fontSize=12.sp,fontWeight=FontWeight.Bold)}
+      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(if(!pending)m.state.label().uppercase()else if(m.stage==2)"ПРОДОЛЖИТЬ" else if(m.config.intelTarget!=null)"РАЗВЕДКА ЛИГИ"else "НУЖЕН ОТРЯД",color=if(urgent)Red else Cyan,fontSize=10.sp,fontWeight=FontWeight.Bold);Text("${ceil(m.remaining).toInt()} с",color=if(urgent)Red else Amber,fontSize=12.sp,fontWeight=FontWeight.Bold)}
       Text(ShiftSimulator.config(m).title,color=Paper,fontSize=14.sp,lineHeight=18.sp,maxLines=2,fontWeight=FontWeight.Bold)
      }
     }
    }
   }
   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
-   TextButton(onClick={onSpeed(0);calls=true},modifier=Modifier.heightIn(min=44.dp),contentPadding=PaddingValues(horizontal=8.dp)){
+   TextButton(onClick={calls=true},modifier=Modifier.heightIn(min=44.dp),contentPadding=PaddingValues(horizontal=8.dp)){
     Text("Вызовы ${waiting.size}  •  В работе $active",color=if(waiting.isNotEmpty())Cyan else PaperDark,fontSize=12.sp)
    }
-   TextButton(onClick={onSpeed(0);ending=true},modifier=Modifier.heightIn(min=44.dp),contentPadding=PaddingValues(horizontal=8.dp)){Text("Завершить день",color=PaperDark,fontSize=12.sp)}
+   if(!s.awaitingBoss)TextButton(onClick={ending=true},modifier=Modifier.heightIn(min=44.dp),contentPadding=PaddingValues(horizontal=8.dp)){Text("Завершить день",color=PaperDark,fontSize=12.sp)}
   }
   if(!wide)HeroDock5Slots(s.heroes,onRest,Modifier.fillMaxWidth().height(if(compact)132.dp else 160.dp),onInspect=onHero,agency=s.agencyLevels,compact=compact)
  }
@@ -90,7 +84,7 @@ fun shiftClock(seconds: Double): String {val value=seconds.coerceAtLeast(0.0).to
   s.heroes.forEach{h->Row(Modifier.fillMaxWidth().clickable{onHero(h.id)}.padding(vertical=3.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)){
    Box(Modifier.size(44.dp)){
     val portrait=heroPortraitResource(h.id)
-    if(portrait!=null)Image(androidx.compose.ui.res.painterResource(portrait),null,Modifier.fillMaxSize().clip(CircleShape).border(1.dp,if(HeroRules.deployable(h))Green else Cyan,CircleShape),contentScale=androidx.compose.ui.layout.ContentScale.Crop)
+    if(portrait!=null)Image(gameArtPainter(portrait),null,Modifier.fillMaxSize().clip(CircleShape).border(1.dp,if(HeroRules.deployable(h))Green else Cyan,CircleShape),contentScale=androidx.compose.ui.layout.ContentScale.Crop)
     else Box(Modifier.fillMaxSize().clip(CircleShape)){HeroAvatar(h,44.dp)}
     if(HeroRules.deployable(h))Box(Modifier.align(Alignment.BottomEnd).size(12.dp).background(Green,CircleShape))
    }

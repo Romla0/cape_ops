@@ -16,7 +16,7 @@ object HeroRules {
     fun upgrade(h: Hero): Hero {
         if(h.signature!=null){
             val canonical=SeedDatabase.heroes.find{it.id==h.id}?:return h
-            if(h.catalogVersion>=1)return h.copy(signature=canonical.signature,powerTag=canonical.powerTag,rarity=canonical.rarity,rank=canonical.rank,hire=canonical.hire)
+            if(h.catalogVersion>=1)return h.copy(signature=canonical.signature,powerTag=canonical.powerTag,rarity=canonical.rarity,rank=canonical.rank,hire=canonical.hire,salary=canonical.salary)
             return h.copy(rank=canonical.rank,rarity=canonical.rarity,signature=canonical.signature,powerTag=canonical.powerTag,perks=if(h.id=="hero_granite")h.perks+"perk_invulnerable" else if(h.id=="hero_whisper")h.perks-"perk_telepathy" else h.perks,
                 level=maxOf(h.level,canonical.level),xp=maxOf(h.xp,canonical.xp),catalogVersion=1)
         }

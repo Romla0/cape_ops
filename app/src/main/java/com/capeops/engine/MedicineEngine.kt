@@ -14,10 +14,10 @@ object DistrictBalance {
  fun tune(m: MissionConfig): MissionConfig {
   if(m.boss!=null)return m
   val region=(m.cityZone?:CityZone.FINANCIAL).ordinal
-  val required=Stats(StatAxis.entries.map{if(it==m.critical)1.75+region*.8 else .75+region*.55})
+  val required=Stats(StatAxis.entries.map{if(it==m.critical)(if(it==StatAxis.CHARISMA)2.0 else 3.0)+region*.75 else 2.0+region*.5})
   val tier=when(region){0->"D";1,2->"C";3,4->"B";5,6->"A";else->"S"}
-  return m.copy(requirements=required,tier=tier,cash=300+region*80,reputation=8+region*3,wait=if(region==0)32.0 else (30-region).toDouble(),execution=(8+region).toDouble(),maxSlots=if(region==0)maxOf(2,m.maxSlots)else m.maxSlots,
-   safetyFail=2.0+region*.6,safetyIgnore=1.0+region*.4,chain=m.chain?.let{it.copy(requirements=Stats(StatAxis.entries.map{axis->if(axis==it.critical)1.75+region*.8 else .75+region*.55}))})
+  return m.copy(requirements=required,tier=tier,cash=80+region*25,reputation=6+region*2,wait=if(region==0)32.0 else (30-region).toDouble(),execution=(8+region).toDouble(),maxSlots=if(region==0)maxOf(2,m.maxSlots)else m.maxSlots,
+   safetyFail=2.0+region*.6,safetyIgnore=1.0+region*.4,chain=m.chain?.let{it.copy(requirements=Stats(StatAxis.entries.map{axis->if(axis==it.critical)3.0+region*.75 else 2.0+region*.5}))})
  }
  fun injury(m: MissionConfig,hero: Hero,critical: Boolean=false): Double {
   val region=(m.cityZone?:CityZone.FINANCIAL).ordinal

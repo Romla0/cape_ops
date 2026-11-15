@@ -13,20 +13,23 @@ Use JDK 17 or newer, Android SDK platform 36 and Build Tools installed by Gradle
 
 Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Play
+## Play — current 2.7.0 rules
 
-Version 2.6.0 starts with $0 and three weak common level-1 heroes. Fixed bottom navigation contains Agency, Game and Team; the green Play action is exclusive to Game. Team has five reorderable round slots, a compact found collection and an always-visible grayscale unhired collection grouped by rarity. Rare / epic / legendary / mythic recruits start at levels 3 / 6 / 9 / 9 and cost $375 / $800 / $1600 / $3200. Aegis and Chronos are green mythic S; legendary A remains gold. All 13 portraits and biographies are included. Only origin details are redacted; dossier tabs read ДОСЬЕ / ХАРАКТЕРИСТИКИ.
+The latest implementation supersedes historical notes below. See [2.7.0 release notes](docs/V2_7_0_RELEASE_NOTES.md) for the complete current behavior.
 
-Agency has six upgrade departments with three levels each and a five-level persistent headquarters. Purchased bonuses affect actual checks, travel, fatigue, cash and safety. New ordinary shifts award ALP at settlement. Medkits heal one injury for $75 ($50 at HQ5). Purchases using cash and team changes are between shifts. Details and migration rules: [2.5.0 release notes](docs/V2_5_0_RELEASE_NOTES.md).
-The starter district fits entirely on screen. District buttons fit each region; edge indicators open events outside the current view. Tap a mission once to see its complete dispatch screen. New districts require 50 / 100 / 150 / 200 / 250 / 300 / 350 / 400 reputation and their own defeated Void League boss. Control remains unlocked after later reputation losses. Reinforcements are prohibited; phase two uses the original surviving squad. A mission reopened by interception may receive a replacement squad.
+Only cash and reputation are active currencies. Agency upgrades cost cash. Hire costs by rarity are $150 / $300 / $700 / $1400 / $2800; salaries are $25 / $60 / $120 / $220 / $350. ALP remains serialized only for compatibility. Starter calls pay $80 and 6 REP, increasing by $25 and 2 REP per district. Department tiers cost $100/$250/$500; HQ tiers $300/$700/$1400/$2400. Team bonuses affect actual mission checks.
 
-When every effective axis meets its requirement and each hero has fatigue below 60%, checks succeed without rolling and without critical rewards. Otherwise shifts use hidden team d20 checks, advantage/disadvantage, critical and partial outcomes, and individual dilemma checks. Team axes use the best effective value, not an average; key-stat deficits matter. Only a specific, illustrated event outcome is shown, and it remains until explicitly acknowledged. Calculations are available in shift statistics; the timed dice/reroll presentation has been removed. Parameters load from `app/src/main/assets/dice_config.json`. The journal records faces, modifier, DC, margin and outcome.
+Exactly one district receives ordinary calls. Defeat its boss to move to the next. A boss pin is always present on the city map, locked until 50/100/150/200/250/300/350/400/450 REP. All five selected heroes must be ready. Boss dossiers cannot start fights. Once eligible with five healthy hired heroes, postponing the challenge by one day makes the boss enraged and suppresses ordinary calls. Loss cooldown permits a recovery shift. Intel missions occasionally reveal three optional clues; full history requires victory.
 
-Fatigue is 0–100, worsens rolls and can cause refusal. Rest restores 60 fatigue; Arachnid tires faster. Environmental tags enforce hero restrictions. Each new eligible journey makes one independent hidden interception check with a 20% chance; the assistant explains and pauses. A separate 45-second fight locks the intercepted hero; the destination stays available for another squad. Aegis is limited to three missions; Blaze has two charges; Titan has a 20% friendly-fire risk with a vulnerable teammate outside ordinary starter-district calls. Ordinary starter calls cannot injure heroes; later districts grow more demanding. Early closure resolves outstanding calls and salaries once.
+Journeys can be intercepted only after dispatch, from day three, at a 10% hidden check and at most once per three days. The whole dispatched squad is blocked for 45 seconds; the destination remains open. The interceptor is the current district boss or local bandits. Starter ordinary calls do not injure heroes.
 
-Developer controls are hidden behind a three-finger downward swipe beginning in the top 120 dp. Two fingers do not open the menu. Agency license upgrades remain regular gameplay in the Agency tab. Quests is explicitly marked In Development. Quests, archive and boss gallery are available from the top menu.
+Speed is fixed at 2x. Dispatch selection and mandatory decisions pause time; browsing the foreground game menu does not. Backgrounding the Android app pauses it. Campaign days are unlimited; debt and poor safety do not end the run. Manual reset requires confirmation. Full-team injury recovery avoids a forced reset.
 
-Progress saves locally every second and after player actions. Leaving the application pauses time. Restoring a save starts paused. Starting a new run replaces the current campaign while retaining license points and purchased unlocks.
+Navigation is Agency / Game / Team, with launch exclusive to Game. Five equal round slots support removal and swapping. Found and grayscale unhired collections are always visible. Currency headers explain acquisition on tap. Agency artwork is enlarged. Event results show specific narratives and artwork; detailed dice calculations stay in statistics. Successful missions retain the existing XP progression. Future hero evolution artwork prompts are in [HERO_EVOLUTION_PROMPTS.md](docs/HERO_EVOLUTION_PROMPTS.md).
+
+All 82 original rasters live in `art/source/`. Gradle builds an updateable lossless asset catalog with stable keys, selecting atlases only when smaller. Current individual WebP packing saves 32% without changing pixels or alpha. See [ART_PIPELINE.md](docs/ART_PIPELINE.md). Install Python Pillow to rebuild artwork.
+
+Progress saves locally each second and after actions. The existing save migrates without deleting heroes, XP, money, agency upgrades or historical reports. Quests remain marked In Development. This release remains the native Android prototype; Unity migration is a subsequent project stage.
 
 ## Source authority and balancing
 
@@ -44,7 +47,7 @@ Android emulator smoke testing covers application launch, morning roster, fixed 
 
 ## Historical implementation notes
 
-The following version notes describe earlier behavior. Version 2.6.0 rules above take precedence.
+The following version notes describe earlier behavior. Version 2.7.0 rules above take precedence.
 
 ## Version 1.0.1
 
@@ -141,3 +144,5 @@ Version 2.5.3 restores fixed bottom tabs Agency | Game | Team. The Play action i
 Version 2.5.4 imports all five supplied HQ images unchanged as drawable-nodpi/hq_level_1.png through hq_level_5.png. The Game and Agency headquarters illustrations use the current earned HQ level automatically. docs/HQ_ART_MANIFEST.json records the level mapping and original SHA-256 hashes.
 
 Version 2.6.0: [UI and art release notes](docs/V2_6_0_RELEASE_NOTES.md). Supplied agency illustrations replace all six department badges, plus medkits and expansion. Resources have centered icons; League banner is on Game. Agency section buttons are illustrated and the main logo heading is removed. Android launcher now has adaptive and themed icon resources.
+
+Version 2.7.0 uses a generated lossless art catalog for every raster, 20 incident scenes, eight dilemmas, four outcome illustrations, two phases each for Sentinel Zero and Rust Admiral, and eight system scenes. Agency images are large panels; all Team circles share a five-column size. Money, REP and ALP explain themselves on tap. Debt and zero safety no longer end a run before day 14; manual reset is in the operations menu. [Art update workflow](docs/ART_PIPELINE.md), [65 future hero evolution prompts](docs/HERO_EVOLUTION_PROMPTS.md). Current automatic XP/stat-point behavior and character appearances remain unchanged.

@@ -4,20 +4,21 @@ import com.capeops.engine.model.*
 
 object DistrictBossEngine {
  const val LOSS_REPUTATION=15
- fun portraitRevealed(c: CampaignState,zone: CityZone)=zone in c.revealedBosses || zone in c.defeatedDistrictBosses || c.bossHistory.any{it.missions.firstOrNull()?.config?.unlocksZone==zone} || gate(c,zone)==null
+ fun portraitRevealed(c: CampaignState,zone: CityZone)=zone in c.defeatedDistrictBosses || c.reputation>=BossFlow.requiredRep(zone)
  fun discover(c: CampaignState): CampaignState {
+  val updated=BossFlow.discover(c)
   val known=CityZone.entries.filter{portraitRevealed(c,it)}.toSet()+c.revealedBosses
-  return if(known==c.revealedBosses)c else c.copy(revealedBosses=known)
+  return updated.copy(revealedBosses=known)
  }
 
  fun previous(zone: CityZone)=CityZone.entries.getOrNull(zone.ordinal-1)
  fun gate(c: CampaignState,zone: CityZone): String?=when{
   zone in c.defeatedDistrictBosses->"Босс уже побеждён"
   (c.bossCooldowns[zone]?:0)>0->"Пройдите одну полную штрафную смену. Досрочное завершение не снимает блокировку."
-  previous(zone)?.let{it!=CityZone.FINANCIAL && it !in c.defeatedDistrictBosses}==true->"Сначала освободите район «${previous(zone)!!.title}»"
-  c.reputation<zone.requiredRep->"Нужно ${zone.requiredRep} REP. Сейчас ${c.reputation} REP."
+  previous(zone)?.let{it !in c.defeatedDistrictBosses}==true->"Сначала освободите район «${previous(zone)!!.title}»"
+  c.reputation<BossFlow.requiredRep(zone)->"Нужно ${BossFlow.requiredRep(zone)} REP. Сейчас ${c.reputation} REP."
   c.outcome!=Outcome.PLAYING->"Текущий контракт завершён"
-  c.active.distinct().size!=5->"Выберите всех 5 героев в команде"
+  (c.active.size!=5 || c.active.distinct().size!=5)->"Выберите всех 5 героев в команде"
   c.roster.count{it.id in c.active}!=5->"Нужно нанять и выбрать пятерых героев"
   c.roster.any{it.id in c.active && HeroStatus.INJURED in it.statuses}->"Вылечите травмированных героев выбранной пятёрки"
   c.roster.any{it.id in c.active && HeroMissionRules.blocked(it.copy(deploymentsToday=0),VoidLeague.mission(zone,c.day))!=null}->"Слабость одного из выбранных героев несовместима с условиями этого босса. Откройте описание и замените героя."
@@ -25,13 +26,14 @@ object DistrictBossEngine {
  }
  fun start(c: CampaignState,zone: CityZone): ShiftState? {
   if(gate(c,zone)!=null)return null
-  val config=VoidLeague.mission(zone,c.day)
+  val original=VoidLeague.mission(zone,c.day)
+  val config=original.copy(cash=200+zone.ordinal*50)
   val heroes=c.active.map{id->c.roster.first{it.id==id}.copy(deployment=DeploymentState.EXECUTING,timer=config.execution,statuses=c.roster.first{it.id==id}.statuses-HeroStatus.FATIGUED,fatigue=0,signatureUsed=false,signatureUses=0,consecutive=0,deploymentsToday=1)}
   return ShiftState(heroes,listOf(Mission(config,0.0,MissionState.EXECUTING,remaining=config.execution,squad=heroes.map{it.id},dilemmaChecked=true)),
    isBossEncounter=true,rulesVersion=3,day=c.day,mode=c.mode,pacingVersion=1,duration=90.0,intakeEndsAt=0.0,
    cash=c.cash,reputation=c.reputation,safety=c.safety,opening=ShiftOpening(c.cash,c.reputation,c.safety),pairs=c.pairs,
    random=c.day*1999L+zone.ordinal*101L,interceptionUsed=true,defeatedDistrictBosses=c.defeatedDistrictBosses,
-   inspiration=DiceMath.configuration.inspirationCharges+c.inspirationBonus,hq=if(AgencyEngine.levels(c).isNotEmpty())"standard" else c.hq,dispatcher=if(AgencyEngine.levels(c).isNotEmpty())c.dispatcher-setOf("helicopters","negotiator")else c.dispatcher,agencyLevels=AgencyEngine.levels(c))
+   inspiration=DiceMath.configuration.inspirationCharges+c.inspirationBonus,hq=if(AgencyEngine.levels(c).isNotEmpty())"standard" else c.hq,dispatcher=if(AgencyEngine.levels(c).isNotEmpty())c.dispatcher-setOf("helicopters","negotiator")else c.dispatcher,agencyLevels=AgencyEngine.levels(c),bossIntel=c.bossIntel)
  }
  fun won(s: ShiftState)=s.isBossEncounter && s.finished && s.successes==1 && s.partials==0
  fun settle(c: CampaignState,s: ShiftState): CampaignState {
