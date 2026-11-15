@@ -70,5 +70,11 @@
     "file": "hero_wraith_zero.png",
     "sourceName": "Фантом Зеро.png",
     "sha256": "c242e2558ed09358835a3d71295b062f972e436b45f29522264648553f6d6f8e"
+  },
+  {
+    "heroId": "hero_arachnid_stealth",
+    "file": "hero_arachnid_stealth.png",
+    "sourceName": "Арахнид-Стелс.png",
+    "sha256": "c4844829339ea7f650a01b79999cb7469e3e235353f7d689e5e74464ddf76e62"
   }
 ]

@@ -15,14 +15,14 @@ class SignaturePowerTest {
     private fun use(s: ShiftState,h: Hero)=SignatureEngine.activate(s,s.missions[0].config.id,h.id)
 
     @Test fun catalogRarityPricesAndLegendaryGateAreExact() {
-        assertEquals(12,SeedDatabase.heroes.size)
-        assertEquals(12,SeedDatabase.heroes.map{it.id}.toSet().size)
+        assertEquals(13,SeedDatabase.heroes.size)
+        assertEquals(13,SeedDatabase.heroes.map{it.id}.toSet().size)
         SeedDatabase.heroes.forEach{assertEquals(it.rarity.hire,it.hire);assertEquals(it.rarity.salary,it.salary);assertNotNull(it.signature);assertNotNull(it.powerTag)}
         assertEquals(750,Rarity.RARE.hire);assertEquals(500,Rarity.EPIC.salary);assertEquals(3200,Rarity.LEGENDARY.hire)
         val c=CampaignEngine.initial().copy(cash=5000)
         assertFalse(MarketEngine.available(c).any{it.rarity==Rarity.LEGENDARY})
-        assertEquals(2,MarketEngine.available(c.copy(reputation=120)).count{it.rarity==Rarity.LEGENDARY})
-        val elite=MarketEngine.elite(c,0);assertEquals(4500,elite.campaign.cash);assertEquals(2,elite.offers.size)
+        assertEquals(6,MarketEngine.available(c.copy(reputation=120)).count{it.rarity==Rarity.LEGENDARY})
+        val elite=MarketEngine.elite(c,0);assertEquals(4500,elite.campaign.cash);assertEquals(6,elite.offers.size)
         assertEquals(elite.campaign,MarketEngine.elite(elite.campaign,elite.seed).campaign)
     }
     @Test fun voltTeleportsTheSquadAndCannotRepeat() {
@@ -91,7 +91,7 @@ class SignaturePowerTest {
     }
     @Test fun migrationPreservesLearnedStatsAndLegacyOracleOwnership() {
         val old=hero("volt_runner").copy(stats=Stats.of(4,8,4,4,3),signature=null,rarity=Rarity.COMMON)
-        val migrated=HeroRules.upgrade(old);assertEquals(4.0,migrated.stats[StatAxis.MIGHT],0.0);assertEquals(9.0,migrated.stats[StatAxis.AGILITY],0.0)
+        val migrated=HeroRules.upgrade(old);assertEquals(4.0,migrated.stats[StatAxis.MIGHT],0.0);assertEquals(8.0,migrated.stats[StatAxis.AGILITY],0.0)
         val oracle=old.copy(id="hero_oracle_x",name="Оракул Икс")
         assertEquals("hero_oracle_x",HeroRules.upgrade(oracle).id);assertNotNull(HeroRules.upgrade(oracle).signature)
     }

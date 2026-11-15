@@ -13,7 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import com.capeops.engine.model.*
 import kotlin.math.*
-@Composable fun DualRadarChart(requirement: Stats,team: Stats,percent: Int?,critical: StatAxis?,modifier: Modifier=Modifier,paper: Boolean=false){
+@Composable fun DualRadarChart(requirement: Stats,team: Stats,percent: Int?,critical: StatAxis?,modifier: Modifier=Modifier,paper: Boolean=false,centerLabel: String?=null){
  val anim=team.values.map{animateFloatAsState(it.toFloat(),tween(280),label="axis").value}
  val measure=rememberTextMeasurer()
  Box(modifier,contentAlignment=Alignment.Center){
@@ -35,6 +35,7 @@ import kotlin.math.*
     val squad=polygon(anim);drawPath(squad,Cyan.copy(alpha=.32f));drawPath(squad,if(paper)Color(0xFF72D4C8)else Cyan,style=Stroke(1.5.dp.toPx()))
     critical?.let{drawCircle(Amber,3.dp.toPx(),point(it.ordinal,10f))}
  }
- if(percent!=null)Text("$percent%",color=if(paper)Paper else Cyan,style=Numbers.copy(fontSize=20.sp,fontWeight=FontWeight.Bold))
+ if(centerLabel!=null)Text(centerLabel,color=if(paper)Paper else Cyan,style=Numbers.copy(fontSize=16.sp,fontWeight=FontWeight.Bold))
+ else if(percent!=null)Text("$percent%",color=if(paper)Paper else Cyan,style=Numbers.copy(fontSize=20.sp,fontWeight=FontWeight.Bold))
  }
 }

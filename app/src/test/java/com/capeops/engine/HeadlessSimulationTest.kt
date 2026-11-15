@@ -5,7 +5,8 @@ import org.junit.Test
 import org.junit.Assert.*
 class HeadlessSimulationTest {
  @Test fun fourteenDaysGreedyDispatcher(){
- var c=CampaignEngine.initial()
+ val crew=SeedDatabase.heroes.take(5).map{it.copy(stats=Stats.all(8.0))}
+ var c=CampaignEngine.initial().copy(roster=crew,active=crew.map{it.id},cash=2500)
  repeat(14){day->
  // Morning bot pays for treatment and spends earned stat points before dispatching.
  var money=c.cash
@@ -13,7 +14,7 @@ class HeadlessSimulationTest {
  for(status in listOf(HeroStatus.INJURED,HeroStatus.STRESSED))if(status in nh.statuses && money>=250){money-=250;nh=nh.copy(statuses=nh.statuses-status)}
  while(nh.statPoints>0){val values=nh.stats.values.toMutableList();val axis=values.indices.minByOrNull{values[it]}!!;values[axis]=(values[axis]+1).coerceAtMost(10.0);nh=nh.copy(stats=Stats(values),statPoints=nh.statPoints-1)}
  nh}).copy(cash=money)
- var s=ShiftSimulator.start(c);var ticks=0
+ var s=ShiftSimulator.start(c).copy(rulesVersion=2);var ticks=0
  while(!s.finished && ticks++<1200){
  if(s.pendingDilemma!=null){val m=s.missions.first{it.config.id==s.pendingDilemma};val squad=s.heroes.filter{it.id in m.squad};val d=ShiftSimulator.dilemma(s)!!;val i=DilemmaMath.recommend(squad,ShiftSimulator.config(m),d.choices,s.pairs,s.hq,m.dilemmaMod)!!;s=ShiftSimulator.choice(s,i)}
  for(m in s.missions.filter{it.spawnAt<=s.elapsed && it.state in listOf(MissionState.WAITING,MissionState.STAGE2_WAIT)}){

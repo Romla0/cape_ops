@@ -5,10 +5,11 @@ object BaseEngine {
  val prices=mapOf("tech" to 150,"media" to 150,"helicopters" to 100,"negotiator" to 200)
  fun treat(c: CampaignState,id: String,status: HeroStatus): CampaignState {
  if(status==HeroStatus.FATIGUED || c.cash<250 || c.roster.none{it.id==id && status in it.statuses})return c
- return c.copy(cash=c.cash-250,roster=c.roster.map{if(it.id==id)it.copy(statuses=it.statuses-status)else it})
+ return c.copy(cash=c.cash-250,roster=c.roster.map{if(it.id==id)it.copy(stress=if(status==HeroStatus.STRESSED)0 else it.stress,statuses=it.statuses-status)else it})
  }
  fun active(c: CampaignState,id: String): CampaignState {
- if(c.roster.none{it.id==id})return c
+ val hero=c.roster.firstOrNull{it.id==id}?:return c
+ if(id !in c.active && HeroStatus.INJURED in hero.statuses)return c
  return c.copy(active=if(id in c.active)c.active-id else if(c.active.size<5)c.active+id else c.active)
  }
  fun stat(c: CampaignState,id: String,axis: StatAxis)=c.copy(roster=c.roster.map{h->if(h.id==id && h.statPoints>0 && h.stats[axis]<10)h.copy(statPoints=h.statPoints-1,stats=Stats(h.stats.values.mapIndexed{i,v->if(i==axis.ordinal)(v+1).coerceAtMost(10.0)else v}))else h})
@@ -20,8 +21,8 @@ object BaseEngine {
  }
  fun expand(c: CampaignState): CampaignState {
  val price=if(c.capacity==6)1000 else 2000
- if(c.capacity>=12 || c.cash<price)return c
- return c.copy(cash=c.cash-price,capacity=if(c.capacity==6)9 else 12)
+ if(c.capacity>=15 || c.cash<price)return c
+ return c.copy(cash=c.cash-price,capacity=if(c.capacity==6)9 else if(c.capacity==9)12 else 15)
  }
  fun unlock(c: CampaignState,key: String): CampaignState {
  val price=prices[key]?:return c;if(key in c.unlocks||c.alp<price)return c

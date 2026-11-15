@@ -16,5 +16,6 @@ fun heroPortraitResource(id: String): Int?=when(id){
  "hero_volt_runner"->R.drawable.hero_volt_runner
  "hero_whisper"->R.drawable.hero_whisper
  "hero_wraith_zero"->R.drawable.hero_wraith_zero
+ "hero_arachnid_stealth"->R.drawable.hero_arachnid_stealth
  else->null
 }

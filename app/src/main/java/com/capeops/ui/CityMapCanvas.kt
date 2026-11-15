@@ -3,6 +3,9 @@ package com.capeops.ui
 import androidx.compose.runtime.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.ui.*
@@ -22,21 +25,34 @@ private data class CityPin(val missions: List<Mission>,val point: Offset)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun CityMapCanvas(s: ShiftState,onMission:(String)->Unit,modifier: Modifier=Modifier,onPreview:()->Unit={}){
  val peak=CityProgress.peak(s)
+ val openZones=CityProgress.unlocked(s).toSet()
  val visible=s.missions.filter{MissionMath.visible(it,s.elapsed)}
  val assignments=remember(s.missions.map{it.config.id}){mutableMapOf<String,Int>()}
  val animation=rememberInfiniteTransition(label="city radar")
  val sweep by animation.animateFloat(0f,1f,infiniteRepeatable(tween(4500,easing=LinearEasing)),label="sweep")
- val zoneShade=cityAreas.associate{it.zone to animateFloatAsState(if(it.zone.requiredRep>peak).68f else 0f,tween(900),label="district unlock").value}
+ val zoneShade=cityAreas.associate{it.zone to animateFloatAsState(if(it.zone !in openZones).68f else 0f,tween(900),label="district unlock").value}
  var previewIds by remember{mutableStateOf<List<String>>(emptyList())}
  var locked by remember{mutableStateOf<CityZone?>(null)}
  val layer=rememberGraphicsLayer();val recorded=remember{intArrayOf(0,0)}
  BoxWithConstraints(modifier.clipToBounds().background(Bg)){
     val width=maxWidth;val height=maxHeight
+    val density=LocalDensity.current
+    val ww=with(density){width.toPx()};val hh=with(density){height.toPx()}
+    var camera by remember{mutableStateOf(MapCamera())}
+    fun screen(q: Offset): Offset {val p=MapCameraMath.project(q.x*ww,q.y*hh,ww,hh,camera);return Offset(p.x/ww.coerceAtLeast(1f),p.y/hh.coerceAtLeast(1f))}
+    fun focusAreas(areas: List<CityArea>){
+       val points=areas.flatMap{area->listOf(cityPoint(area.x,area.y),cityPoint(area.x+area.w,area.y),cityPoint(area.x,area.y+area.d),cityPoint(area.x+area.w,area.y+area.d))}.map{MapPoint(it.x*ww,it.y*hh)}
+       camera=MapCameraMath.fit(points,ww,hh,with(density){26.dp.toPx()},with(density){64.dp.toPx()})
+    }
+    fun focusOpen(){focusAreas(cityAreas.filter{it.zone in openZones})}
+    fun focusZone(zone: CityZone){focusAreas(cityAreas.filter{it.zone==zone})}
+    LaunchedEffect(ww,hh){if(ww>0 && hh>0)focusZone(CityZone.FINANCIAL)}
     val positions=visible.groupBy{it.config.cityZone?:CityZone.FINANCIAL}.flatMap{(zone,missions)->
        val used=missions.mapNotNull{assignments[it.config.id]}.toMutableSet()
        missions.forEach{m->if(m.config.id !in assignments){val slot=(0..8).firstOrNull{it !in used}?:8;assignments[m.config.id]=slot;used+=slot}}
-       missions.map{it.config.id to zonePoint(zone,assignments.getValue(it.config.id))}
+       missions.map{it.config.id to screen(zonePoint(zone,assignments.getValue(it.config.id)))}
     }.toMap()
+    Box(Modifier.fillMaxSize()){
     // Nearby pins collapse into one clickable group, never overlapping labels at a small map scale.
     val groups=mutableListOf<CityPin>()
     visible.forEach{m->val q=positions.getValue(m.config.id)
@@ -55,12 +71,14 @@ private data class CityPin(val missions: List<Mission>,val point: Offset)
     Canvas(Modifier.fillMaxSize()){
        val w=size.width.toInt();val h=size.height.toInt()
        if(recorded[0]!=w || recorded[1]!=h){layer.record{drawCity(0f)};recorded[0]=w;recorded[1]=h}
+       withTransform({translate(camera.panX,camera.panY);rotate(camera.angle,center);scale(camera.zoom,camera.zoom,center)}){
        drawLayer(layer)
        cityAreas.forEach{area->val path=cityZonePath(area);val shade=zoneShade.getValue(area.zone)
           drawPath(path,Color(0xFF020D18).copy(alpha=shade))
-          drawPath(path,if(area.zone.requiredRep<=peak)Color(0xFF38BDF8).copy(alpha=.8f)else Color(0xFF35616A).copy(alpha=.3f),style=Stroke(if(area.zone.requiredRep<=peak)1.4.dp.toPx()else .7.dp.toPx()))
+          drawPath(path,if(area.zone in openZones)Color(0xFF38BDF8).copy(alpha=.8f)else Color(0xFF35616A).copy(alpha=.3f),style=Stroke(if(area.zone in openZones)1.4.dp.toPx()else .7.dp.toPx()))
        }
-       val hq=cityPoint(cityHq.x,cityHq.y);val home=Offset(hq.x*size.width,hq.y*size.height)
+       }
+       val hq=screen(cityPoint(cityHq.x,cityHq.y));val home=Offset(hq.x*size.width,hq.y*size.height)
        drawCircle(Cyan.copy(alpha=(1-sweep)*.16f),sweep*size.minDimension*.4f,home,style=Stroke(1.dp.toPx()))
        visible.filter{it.state in setOf(MissionState.EN_ROUTE,MissionState.RETURNING)}.forEach{m->
           val q=positions.getValue(m.config.id);val end=Offset(q.x*size.width,q.y*size.height)
@@ -79,14 +97,15 @@ private data class CityPin(val missions: List<Mission>,val point: Offset)
           if(g.missions.size==1)drawIncidentIcon(incidentIcon(m.config),q,9.dp.toPx(),color)
        }
     }
-    cityAreas.forEach{area->if(area.zone.requiredRep>peak){val q=cityPoint(area.center.x,area.center.y)
+    cityAreas.forEach{area->if(area.zone !in openZones){val q=screen(cityPoint(area.center.x,area.center.y))
        Column(Modifier.offset(x=width*q.x-42.dp,y=height*q.y-18.dp).width(84.dp).background(Bg.copy(alpha=.83f)).clickable{onPreview();locked=area.zone}.padding(3.dp),horizontalAlignment=Alignment.CenterHorizontally){
-          Text(when(area.zone){CityZone.HELLS_KITCHEN->"КУХНЯ";CityZone.WEST_SIDE->"ВЕСТ-САЙД";CityZone.EAST_SIDE->"ИСТ-САЙД";CityZone.FINANCIAL->"СИТИ";else->area.zone.title.uppercase()},color=Paper,fontSize=12.sp,lineHeight=14.sp,maxLines=1)
-          Text("🔒 ${area.zone.requiredRep} REP",color=PaperDark,fontSize=12.sp,lineHeight=14.sp,maxLines=1)
+          Text(area.zone.title.uppercase(),color=Paper,fontSize=12.sp,lineHeight=14.sp,maxLines=1)
+          Text("🔒 ${area.zone.requiredRep} REP",color=PaperDark,fontSize=11.sp,lineHeight=13.sp,maxLines=1)
+          Text("Победите босса",color=PaperDark,fontSize=9.sp,lineHeight=11.sp,maxLines=1)
        }
     }}
     groups.forEach{g->val m=g.missions.first();val q=g.point
-       Column(Modifier.offset(x=width*q.x-24.dp,y=height*q.y-24.dp).width(48.dp).semantics{contentDescription=g.missions.joinToString{it.config.title}}.clickable{onPreview();previewIds=g.missions.map{it.config.id}},horizontalAlignment=Alignment.CenterHorizontally){
+       Column(Modifier.offset(x=width*q.x-24.dp,y=height*q.y-24.dp).width(48.dp).semantics{contentDescription=g.missions.joinToString{it.config.title}}.clickable{if(g.missions.size==1)onMission(m.config.id)else{onPreview();previewIds=g.missions.map{it.config.id}}},horizontalAlignment=Alignment.CenterHorizontally){
           Box(Modifier.size(48.dp),contentAlignment=Alignment.Center){
              if(g.missions.size>1)Text("${g.missions.size}",color=Paper,fontSize=16.sp)
              else Text(m.config.tier,Modifier.align(Alignment.TopEnd).background(Panel).padding(horizontal=3.dp),color=Amber,fontSize=12.sp)
@@ -94,8 +113,23 @@ private data class CityPin(val missions: List<Mission>,val point: Offset)
           Text(clock(g.missions.minOf{it.remaining}),Modifier.background(Bg.copy(alpha=.9f)).padding(horizontal=3.dp),color=Paper,fontSize=12.sp,lineHeight=14.sp)
        }
     }
-    val home=cityPoint(cityHq.x,cityHq.y)
+    val home=screen(cityPoint(cityHq.x,cityHq.y))
     Text("HQ",Modifier.offset(x=width*home.x-12.dp,y=height*home.y+8.dp).background(Panel).padding(3.dp),color=Amber,fontSize=12.sp)
+    }
+    val outside=visible.filter{m->val q=positions.getValue(m.config.id);q.x<.06f || q.x>.94f || q.y<.06f || q.y>.86f}
+    val sides=outside.groupBy{m->val q=positions.getValue(m.config.id);when{q.x<.06f->"←";q.x>.94f->"→";q.y<.06f->"↑";else->"↓"}}
+    sides.forEach{(side,missions)->val first=missions.sortedWith(compareBy<Mission>{if(it.state==MissionState.WAITING)0 else 1}.thenBy{it.remaining}).first()
+       val alignment=when(side){"←"->Alignment.CenterStart;"→"->Alignment.CenterEnd;"↑"->Alignment.TopCenter;else->Alignment.BottomCenter}
+       TextButton(onClick={focusZone(first.config.cityZone?:CityZone.FINANCIAL);onMission(first.config.id)},modifier=Modifier.align(alignment).padding(bottom=if(side=="↓")54.dp else 0.dp).background(Panel,androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).border(1.dp,Amber,androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),contentPadding=PaddingValues(8.dp)){
+          Text("$side ${missions.size} • ${first.config.cityZone?.title?:"Вызов"}",color=Amber,fontSize=11.sp)
+       }
+    }
+    Row(Modifier.align(Alignment.BottomCenter).horizontalScroll(rememberScrollState()).padding(6.dp).background(Panel.copy(alpha=.96f)),verticalAlignment=Alignment.CenterVertically){
+       TextButton(onClick={focusOpen()}){Text("Все районы",fontSize=11.sp)}
+       cityAreas.filter{it.zone in openZones}.sortedBy{it.zone.requiredRep}.forEach{area->TextButton(onClick={focusZone(area.zone)}){Text(area.zone.title,fontSize=11.sp)}}
+    }
+
+
  }
  val previews=visible.filter{it.config.id in previewIds}
  if(previews.isNotEmpty())ModalBottomSheet(onDismissRequest={previewIds=emptyList()},containerColor=Panel){
@@ -110,5 +144,5 @@ private data class CityPin(val missions: List<Mission>,val point: Offset)
        Spacer(Modifier.height(16.dp))
     }
  }
- if(locked!=null){val zone=locked!!;AlertDialog(onDismissRequest={locked=null},containerColor=Panel,title={Text(zone.title)},text={Text("Вне юрисдикции. Нужно ${zone.requiredRep} REP.\n\n"+when(zone.requiredRep){50->"Откроются соседние кварталы, вызовы C/B и награды от $400.";150->"Центральные кварталы и очередь до четырёх вызовов.";else->"Полное покрытие города и сложные вызовы B/A/S."}+"\n\nУже открытые районы сохраняются при снижении репутации.")},confirmButton={TextButton(onClick={locked=null}){Text("ПОНЯТНО")}})}
+ if(locked!=null){val zone=locked!!;val boss=com.capeops.data.VoidLeague.get(zone);AlertDialog(onDismissRequest={locked=null},containerColor=Panel,title={Text(zone.title)},text={Text("${zone.requiredRep} REP и победа над боссом\n\n${boss.villain.name} — ${boss.epithet}.\n\nБой доступен в разделе «Лига Пустоты» перед сменой. Нужны все пять героев. После поражения — одна полная штрафная смена перед повторной попыткой.")},confirmButton={TextButton(onClick={locked=null}){Text("ПОНЯТНО")}})}
 }

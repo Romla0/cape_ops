@@ -10,7 +10,7 @@ data class ShiftSettlement(val openingCash: Int,val missionIncome: Int,val payro
 object ReportMath {
     val resolutionTypes=setOf(ShiftEventType.MISSION_SUCCEEDED,ShiftEventType.MISSION_FAILED,ShiftEventType.MISSION_IGNORED)
     fun settlement(c: CampaignState,s: ShiftState): ShiftSettlement {
-        val perfect=s.failures==0 && s.successes>0
+        val perfect=s.failures==0 && s.partials==0 && s.successes>0
         val payroll=c.roster.sumOf{it.salary}
         val income=s.opening?.let{s.cash-it.cash}?:s.missions.filter{it.state==MissionState.SUCCESS || (it.state==MissionState.RETURNING && it.successful)}
             .sumOf{RewardMath.cash(it.config,s.heroes.filter{h->h.id in it.squad},s.hq)}

@@ -16,6 +16,8 @@ import kotlin.math.floor
 import kotlin.math.roundToInt
 
 private fun ShiftEventType.label()=when(this){
+    ShiftEventType.HERO_REFUSED->"ОТКАЗ ОТ ВЫЕЗДА"
+    ShiftEventType.HERO_INTERCEPTED->"ПЕРЕХВАТ ГЕРОЯ"
     ShiftEventType.SIGNATURE_USED->"СИГНАТУРНАЯ СИЛА"
     ShiftEventType.DISPATCHED->"ОТРЯД НАЗНАЧЕН";ShiftEventType.ARRIVED->"ПРИБЫТИЕ НА МЕСТО"
     ShiftEventType.DILEMMA_RESOLVED->"РЕШЕНИЕ ДИЛЕММЫ";ShiftEventType.STAGE_COMPLETED->"ЭТАП ЗАВЕРШЁН"
@@ -52,6 +54,10 @@ private fun ResolutionReason.label()=when(this){
         if(visible.isEmpty())Text(if(filter==2 && all.any{it.at==null})"В старом сохранении решения дилемм не записаны." else if(filter==2)"Решений дилемм пока нет." else "Событий в этом разделе пока нет.",color=Color.Gray,fontSize=14.sp)
         LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(10.dp)){
             items(visible){e->
+                e.dice?.let{check->
+                  Text("d20: ${check.faces.joinToString(" / ")} → ${check.face} • M ${check.modifier} • DC ${check.dc} • запас ${check.face+check.modifier-check.dc}",color=Cyan,fontSize=12.sp,lineHeight=17.sp)
+                  e.diceOutcome?.let{Text(it.label(),color=Amber,fontSize=12.sp)}
+                }
                 val color=when(e.type){ShiftEventType.MISSION_SUCCEEDED,ShiftEventType.REST_COMPLETED->Green
                     ShiftEventType.MISSION_FAILED,ShiftEventType.MISSION_IGNORED->Red
                     ShiftEventType.DILEMMA_RESOLVED->if(e.checkPassed==true)Green else Amber
@@ -66,13 +72,13 @@ private fun ResolutionReason.label()=when(this){
                         if(e.missionId!=null)Text("Этап ${e.stage}",color=Color.Gray,fontSize=10.sp)
                         if(e.missionId!=null && e.heroIds.isNotEmpty())Text(e.heroIds.map{id->s.heroes.find{it.id==id}?.name?:id}.joinToString(" • "),color=Color.Gray,fontSize=11.sp,lineHeight=15.sp)
                         e.reason?.let{Text(it.label(),color=Amber,fontSize=12.sp,lineHeight=16.sp)}
-                        if(e.successPercent!=null && e.roll!=null){
+                        if(e.dice==null && e.successPercent!=null && e.roll!=null){
                             val displayRoll=floor(e.roll*100)/100
                             Text(java.lang.String.format(java.util.Locale.US,"Шанс %d%% • Бросок %.2f",e.successPercent,displayRoll),color=color,style=Numbers)
                             Text("Успех при броске ниже шанса.",color=Color.Gray,fontSize=10.sp)
                         }
                         e.choiceTitle?.let{Text(it,color=Color.White,fontSize=13.sp,lineHeight=17.sp)
-                            Text((if(e.checkPassed==true)"Проверка пройдена" else "Проверка не пройдена")+" • ${if(e.probabilityMod>=0)"+" else ""}${(e.probabilityMod*100).roundToInt()} п.п.",color=color,style=Numbers.copy(lineHeight=16.sp))}
+                            Text((if(e.checkPassed==true)"Проверка пройдена" else "Проверка не пройдена")+if(e.dice!=null)"" else " • ${if(e.probabilityMod>=0)"+" else ""}${(e.probabilityMod*100).roundToInt()} п.п.",color=color,style=Numbers.copy(lineHeight=16.sp))}
                         val deltas=buildList{
                             if(e.cashDelta!=0)add("${if(e.cashDelta>0)"+" else "−"}$${kotlin.math.abs(e.cashDelta)}")
                             if(e.reputationDelta!=0)add("${if(e.reputationDelta>0)"+" else ""}${e.reputationDelta} REP")

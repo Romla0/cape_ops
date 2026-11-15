@@ -1,0 +1,44 @@
+package com.capeops.engine
+import com.capeops.data.VoidLeague
+import com.capeops.engine.model.*
+
+object DistrictBossEngine {
+ const val LOSS_REPUTATION=15
+ fun previous(zone: CityZone)=CityZone.entries.getOrNull(zone.ordinal-1)
+ fun gate(c: CampaignState,zone: CityZone): String?=when{
+  zone in c.defeatedDistrictBosses->"Босс уже побеждён"
+  (c.bossCooldowns[zone]?:0)>0->"Пройдите одну полную штрафную смену. Досрочное завершение не снимает блокировку."
+  previous(zone)?.let{it!=CityZone.FINANCIAL && it !in c.defeatedDistrictBosses}==true->"Сначала освободите район «${previous(zone)!!.title}»"
+  c.reputation<zone.requiredRep->"Нужно ${zone.requiredRep} REP. Сейчас ${c.reputation} REP."
+  c.outcome!=Outcome.PLAYING->"Текущий контракт завершён"
+  c.active.distinct().size!=5->"Выберите всех 5 героев в колоде"
+  c.roster.count{it.id in c.active}!=5->"Нужно нанять и выбрать пятерых героев"
+  c.roster.any{it.id in c.active && HeroStatus.INJURED in it.statuses}->"Вылечите травмированных героев выбранной пятёрки"
+  c.roster.any{it.id in c.active && HeroMissionRules.blocked(it.copy(deploymentsToday=0),VoidLeague.mission(zone,c.day))!=null}->"Слабость одного из выбранных героев несовместима с условиями этого босса. Откройте описание и замените героя."
+  else->null
+ }
+ fun start(c: CampaignState,zone: CityZone): ShiftState? {
+  if(gate(c,zone)!=null)return null
+  val config=VoidLeague.mission(zone,c.day)
+  val heroes=c.active.map{id->c.roster.first{it.id==id}.copy(deployment=DeploymentState.EXECUTING,timer=config.execution,statuses=c.roster.first{it.id==id}.statuses-HeroStatus.FATIGUED,fatigue=0,signatureUsed=false,signatureUses=0,consecutive=0,deploymentsToday=1)}
+  return ShiftState(heroes,listOf(Mission(config,0.0,MissionState.EXECUTING,remaining=config.execution,squad=heroes.map{it.id},dilemmaChecked=true)),
+   isBossEncounter=true,rulesVersion=3,day=c.day,mode=c.mode,pacingVersion=1,duration=90.0,intakeEndsAt=0.0,
+   cash=c.cash,reputation=c.reputation,safety=c.safety,opening=ShiftOpening(c.cash,c.reputation,c.safety),pairs=c.pairs,
+   random=c.day*1999L+zone.ordinal*101L,interceptionUsed=true,defeatedDistrictBosses=c.defeatedDistrictBosses,
+   inspiration=DiceMath.configuration.inspirationCharges+c.inspirationBonus,hq=c.hq,dispatcher=c.dispatcher)
+ }
+ fun won(s: ShiftState)=s.isBossEncounter && s.finished && s.successes==1 && s.partials==0
+ fun settle(c: CampaignState,s: ShiftState): CampaignState {
+  require(s.finished && s.isBossEncounter)
+  val zone=s.missions.single().config.unlocksZone?:return c
+  if(c.bossHistory.any{it.day==s.day && it.missions.firstOrNull()?.config?.id==s.missions[0].config.id})return c
+  val win=won(s)
+  val rep=c.reputation+if(win)s.reputation-(s.opening?.reputation?:c.reputation)else -LOSS_REPUTATION
+  val cash=c.cash+if(win)s.cash-(s.opening?.cash?:c.cash)else 0
+  return c.copy(cash=cash,reputation=rep,cityReputation=maxOf(CityProgress.peak(c),rep),
+   defeatedDistrictBosses=if(win)c.defeatedDistrictBosses+zone else c.defeatedDistrictBosses,
+   bossCooldowns=if(win)c.bossCooldowns-zone else c.bossCooldowns+(zone to 1),
+   bossHistory=(c.bossHistory+s).takeLast(20),pairs=s.pairs,
+   roster=c.roster.map{h->s.heroes.find{it.id==h.id}?.copy(deployment=if(HeroStatus.INJURED in s.heroes.first{it.id==h.id}.statuses)DeploymentState.BENCHED else DeploymentState.READY,timer=0.0)?:h})
+ }
+}

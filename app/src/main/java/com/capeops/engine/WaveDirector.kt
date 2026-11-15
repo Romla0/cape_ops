@@ -76,10 +76,11 @@ object WaveDirector {
             val times=(0 until slots).map{range.first+it*(range.second-range.first)/baseSlots/frequency}.filter{it<range.second}.toMutableList()
             if(phase==1 && boss!=null && times.none{kotlin.math.abs(it-60.0)<1e-8})times+=60.0
             for ((slot,spawn) in times.sorted().withIndex()) {
+                if(result.count{it.mission.spawnAt<=spawn && it.dispatchAt>=spawn-1e-8}>=if((cityReputation?:0)>=150)4 else 3)continue
                 val bossSlot=phase==1 && boss!=null && kotlin.math.abs(spawn-60.0)<1e-8
                 val pool=if(bossSlot)listOf(boss!!)else candidates
                 val options = pool.flatMap { mission ->
-                    squads(forecast.values.toList(), mission.maxSlots).mapNotNull { raw ->
+                    squads(forecast.values.toList(), mission.maxSlots).filter{crew->crew.none{HeroMissionRules.blocked(it,mission)!=null}}.mapNotNull { raw ->
                         val conflict = !HeroRules.hasLux(raw) && raw.any { it.temperament == Temperament.SKEPTIC } && raw.any { it.temperament == Temperament.BERSERKER }
                         val squad = raw.map { h ->
                             if (conflict && h.temperament in listOf(Temperament.SKEPTIC, Temperament.BERSERKER) && "perk_stress_proof" !in h.perks)

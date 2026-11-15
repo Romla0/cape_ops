@@ -51,7 +51,8 @@ class WaveDirectorTest {
     }
 
     @Test fun feasibilityWitnessReplaysThroughTheActualReducer() {
-        val heroes = SeedDatabase.heroes.take(5)
+        // This witness covers an equipped five-person roster through late-game bosses.
+        val heroes = SeedDatabase.heroes.take(5).map{it.copy(stats=Stats.all(8.0))}
         for(day in listOf(1,7,14)) {
             val plan=WaveDirector.plan(heroes,day,Mode.CONTRACT,"standard",emptySet())
             var state=ShiftState(heroes,plan.map{it.mission})

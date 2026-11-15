@@ -9,32 +9,72 @@ import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.input.pointer.*
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.ui.platform.LocalDensity
 import com.capeops.ui.*
 import com.capeops.engine.ArchiveMath
 class MainActivity: ComponentActivity(){
  private val vm: GameViewModel by viewModels()
- override fun onPause(){super.onPause();vm.pause()}
+ override fun onResume(){super.onResume();vm.foreground(true)}
+ override fun onPause(){vm.foreground(false);super.onPause();vm.pause()}
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState)
  androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window,false)
  androidx.core.view.WindowInsetsControllerCompat(window,window.decorView).apply{hide(androidx.core.view.WindowInsetsCompat.Type.systemBars());systemBarsBehavior=androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE}
  setContent{
  MaterialTheme(typography=operationsTypography(),colorScheme=darkColorScheme(primary=Amber,onPrimary=Ink,secondary=Cyan,background=Bg,surface=Panel,onSurface=Paper,outline=Frame),shapes=Shapes(extraSmall=androidx.compose.foundation.shape.RoundedCornerShape(1.dp),small=androidx.compose.foundation.shape.RoundedCornerShape(2.dp),medium=androidx.compose.foundation.shape.RoundedCornerShape(3.dp),large=androidx.compose.foundation.shape.RoundedCornerShape(4.dp),extraLarge=androidx.compose.foundation.shape.RoundedCornerShape(4.dp))){
  val u by vm.ui.collectAsState()
+ var debugMenu by remember{mutableStateOf(false)}
+ val density=LocalDensity.current
  var inspectedHero by remember{mutableStateOf<String?>(null)}
  BackHandler(enabled=u.screen in setOf("archive","archive_report","archive_journal")){vm.archiveBack()}
+ BackHandler(enabled=u.screen=="districts"){vm.screen("menu")}
+ BackHandler(enabled=u.screen=="boss_journal"){vm.screen("boss_result")}
  BackHandler(enabled=u.screen=="journal"){vm.screen(if(u.shift?.finished==true)"evening" else "shift")}
  BackHandler(enabled=u.screen=="shift" && u.shift?.pendingDilemma==null){if(u.open!=null)vm.close()else vm.screen("menu")}
- Surface(Modifier.fillMaxSize().safeDrawingPadding(),color=Bg){
+ Surface(Modifier.fillMaxSize().safeDrawingPadding().pointerInput(density){
+   val top=with(density){120.dp.toPx()};val distance=with(density){70.dp.toPx()}
+   awaitEachGesture {
+    var origin: Map<PointerId,androidx.compose.ui.geometry.Offset>?=null
+    var fired=false
+    do {
+     val event=awaitPointerEvent(PointerEventPass.Initial)
+     val pressed=event.changes.filter{it.pressed}
+     if(origin==null && pressed.size==3 && pressed.all{it.position.y<top})origin=pressed.associate{it.id to it.position}
+     val starts=origin
+     if(!fired && starts!=null && pressed.size==3 && pressed.all{p->starts[p.id]?.let{p.position.y-it.y>distance}==true}){
+      debugMenu=true;vm.pause();fired=true;event.changes.forEach{it.consume()}
+     }
+    }while(event.changes.any{it.pressed})
+   }
+ },color=Bg){
+ Column(Modifier.fillMaxSize()){
+ if(u.screen in setOf("menu","morning","quests"))AgencyNavigation(u.screen,vm::screen)
+ Box(Modifier.weight(1f)){
  when(u.screen){
  "archive"->ArchiveScreen(u.campaign,vm::openArchived,vm::archiveBack)
  "archive_report"->u.campaign.archive.find{it.day==u.archiveDay}?.let{entry->EveningReportContent(ArchiveMath.view(entry),entry.shift,{vm.screen("archive_journal")},vm::archiveBack,archived=true)}
  "archive_journal"->u.campaign.archive.find{it.day==u.archiveDay}?.let{entry->ShiftJournalScreen(entry.shift,entry.day,vm::archiveBack)}
- "morning"->MorningBaseScreen(u,vm)
+ "morning"->DeckScreen(u,vm)
+ "quests"->QuestsScreen()
+ "districts"->DistrictsScreen(u,vm)
+ "boss_result"->BossResultScreen(u,vm)
+ "boss_journal"->u.shift?.let{ShiftJournalScreen(it,u.campaign.day){vm.screen("boss_result")}}
+ "boss"->u.shift?.let{s->BossBattleScreen(s,u.speed,vm::speed,{vm.signature(s.missions.single().config.id,it)},vm::continueBoss,vm::retreatBoss);if(s.pendingDilemma!=null && s.pendingDice==null)DilemmaModal(s,vm::choice,{vm.signature(s.missions.single().config.id,it)})}
  "evening"->EveningReportScreen(u,vm)
  "journal"->u.shift?.let{s->ShiftJournalScreen(s,u.campaign.day){vm.screen(if(s.finished)"evening" else "shift")}}
- "shift"->u.shift?.let{s->ShiftScreen(s,u.campaign.day,u.speed,vm::speed,vm::rest,vm::open,onMenu={vm.screen("menu")},onHero={vm.pause();inspectedHero=it},onEnd=vm::finishDay);u.open?.let{id->s.missions.find{it.config.id==id}?.let{m->DispatchModal(s,m,vm::close,vm::dispatch,{vm.signature(m.config.id,it)})}};if(s.pendingDilemma!=null)DilemmaModal(s,vm::choice,{hero->s.pendingDilemma?.let{vm.signature(it,hero)}})}
+ "shift"->u.shift?.let{s->ShiftScreen(s,u.campaign.day,u.speed,vm::speed,vm::rest,vm::open,onMenu={vm.screen("menu")},onHero={vm.pause();inspectedHero=it},onEnd=vm::finishDay);u.open?.let{id->s.missions.find{it.config.id==id}?.let{m->DispatchModal(s,m,vm::close,vm::dispatch,{vm.signature(m.config.id,it)})}};if(s.pendingDilemma!=null && s.pendingDice==null)DilemmaModal(s,vm::choice,{hero->s.pendingDilemma?.let{vm.signature(it,hero)}})}
  else->MainMenuScreen(u,vm)
  }
+ }
+ }
+ if(debugMenu)AlertDialog(onDismissRequest={debugMenu=false},title={Text("МЕНЮ РАЗРАБОТЧИКА")},text={Column{
+  TextButton(onClick={vm.campaign{it.copy(unlocks=it.unlocks+"endless")}}){Text("Открыть бесконечную смену")}
+  TextButton(enabled=u.shift?.finished!=false,onClick={vm.campaign{it.copy(cash=it.cash+1000)}}){Text("Добавить $1000 на базу")}
+  TextButton(enabled=u.shift?.finished!=false,onClick={vm.campaign{it.copy(reputation=it.reputation+50,cityReputation=maxOf(it.cityReputation,it.reputation+50))}}){Text("Добавить 50 REP на базу")}
+ }},confirmButton={TextButton(onClick={debugMenu=false}){Text("ЗАКРЫТЬ")}})
+ u.shift?.let{shift->if(u.screen in setOf("shift","boss") && shift.pendingDice!=null && shift.assistantNotice==null)DiceRollDialog(shift,vm::rerollDice,vm::acceptDice)}
+ u.shift?.assistantNotice?.let{notice->AlertDialog(onDismissRequest={},title={Text("СООБЩЕНИЕ АССИСТЕНТА")},text={Text(notice)},confirmButton={TextButton(onClick=vm::acknowledgeAssistant){Text("ПРИНЯТО")}})}
  if(inspectedHero!=null)HeroProfileDialog(u.campaign.copy(roster=u.shift?.heroes?:u.campaign.roster),inspectedHero!!){inspectedHero=null}
  }
  }

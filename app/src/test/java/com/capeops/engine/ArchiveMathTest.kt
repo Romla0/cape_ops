@@ -23,7 +23,7 @@ class ArchiveMathTest {
         val snapshot=closed.archive.single()
         val later=CampaignEngine.next(closed).copy(cash=1,roster=closed.roster.map{it.copy(salary=999,stats=Stats.all(10.0))})
         assertEquals(snapshot,later.archive.single())
-        assertEquals(800,ReportMath.settlement(ArchiveMath.view(snapshot),snapshot.shift).payroll)
+        assertEquals(300,ReportMath.settlement(ArchiveMath.view(snapshot),snapshot.shift).payroll)
         assertNotEquals(later.cash,snapshot.cash)
     }
     @Test fun endlessRetentionKeepsTheLatestThirtyWithoutRecursiveCampaigns() {

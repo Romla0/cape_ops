@@ -6,7 +6,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MarketEngineTest {
-    private val initial=CampaignEngine.initial()
+    private val initial=CampaignEngine.initial().copy(cash=2500)
 
     @Test fun paidRerollChangesTheCandidateSetAndChargesOnce() {
         for(seed in 0..30){
@@ -25,7 +25,7 @@ class MarketEngineTest {
         val last=initial.copy(roster=SeedDatabase.heroes.take(8),capacity=12)
         val refresh=MarketEngine.refresh(last,emptyList(),2,axis=StatAxis.INTELLECT)
         assertEquals(last.cash,refresh.campaign.cash)
-        assertEquals(setOf("hero_titan_rex","hero_siren_nova"),refresh.offers.toSet())
+        assertEquals(setOf("hero_siren_nova"),refresh.offers.toSet())
     }
 
     @Test fun scoutFindsTheBestUnhiredHeroesAndDoesNotChargeForIdenticalResults() {
@@ -69,8 +69,8 @@ class MarketEngineTest {
     }
 
     @Test fun newRunWarningDetectsCampaignProgressButNotPersistentLicenseSettings() {
-        assertFalse(CampaignEngine.hasProgress(initial,false))
-        assertFalse(CampaignEngine.hasProgress(initial.copy(alp=500,unlocks=setOf("tech"),hq="tech"),false))
+        assertFalse(CampaignEngine.hasProgress(CampaignEngine.initial(),false))
+        assertFalse(CampaignEngine.hasProgress(CampaignEngine.initial().copy(alp=500,unlocks=setOf("tech"),hq="tech"),false))
         assertTrue(CampaignEngine.hasProgress(initial,true))
         assertTrue(CampaignEngine.hasProgress(initial.copy(cash=2400),false))
         assertFalse(CampaignEngine.hasProgress(initial.copy(outcome=Outcome.VICTORY),true))
@@ -86,6 +86,6 @@ class MarketEngineTest {
         val stale=listOf(SeedDatabase.heroes[5].id,SeedDatabase.heroes[6].id,SeedDatabase.heroes[7].id)
         val normalized=MarketEngine.refresh(legacy,stale,first.seed)
         assertEquals(legacy,normalized.campaign)
-        assertEquals(setOf("hero_wraith_zero","hero_titan_rex","hero_siren_nova"),normalized.offers.toSet())
+        assertEquals(setOf("hero_wraith_zero","hero_siren_nova"),normalized.offers.toSet())
     }
 }

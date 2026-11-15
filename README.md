@@ -15,9 +15,15 @@ Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Play
 
-Start a contract, select exactly five active heroes in the morning, then begin the shift. Tap red mission pins, choose heroes and dispatch. Both the dock and squad bar always contain five fixed slots. Cards and dilemmas pause time automatically. Choose pause, 1× or 2× in the HUD. Fatigued heroes can rest from the dock. CHAIN missions reopen at stage two; dispatch the on-site squad immediately or add ready reinforcements. Evening reports apply salaries, perfect-shift bonuses and win/loss checks. Use morning treatment, recruitment and earned stat/perk points before the next shift.
+Version 2.4 starts a new contract with $0 and three weak common heroes at level 1. The top tabs are Play, Deck and Quests. Deck lists owned heroes immediately and keeps unhired characters under an expandable section. Select 1–5 heroes for a shift; the dock retains five slots. Rare / epic / legendary recruits start at levels 3 / 6 / 9. All 13 portraits and biographies are included.
 
-The menu exposes agency license unlocks and HQ selection. Endless unlocks on victory; the explicit developer switch also enables it. Crimes, technology and media crises enter every three days in a repeating cycle and stack over time.
+The starter district fits entirely on screen. District buttons fit each region; edge indicators open events outside the current view. Tap a mission once to see its complete dispatch screen. New districts require 50 / 100 / 150 / 200 / 250 / 300 / 350 / 400 reputation and their own defeated Void League boss. Control remains unlocked after later reputation losses. Reinforcements are prohibited; phase two uses the original surviving squad.
+
+Live shifts use team d20 checks, advantage/disadvantage, critical and partial outcomes, individual dilemma checks, and three Inspiration charges (+1 after a perfect day). The result animates for one second, then allows a reroll for 1.5 seconds before applying consequences. Parameters load from `app/src/main/assets/dice_config.json`. The journal records faces, modifier, DC, margin and outcome.
+
+Fatigue is 0–100, worsens rolls and can cause refusal. Rest restores 60 fatigue; Arachnid tires faster. Environmental tags enforce hero restrictions. Once per shift, a villain may intercept the first eligible squad en route; the assistant explains and pauses. Aegis is limited to three missions; Blaze has two charges; Titan has a 20% friendly-fire risk when accompanied by a vulnerable teammate. Early closure resolves outstanding calls and salaries once.
+
+Developer controls are hidden behind a three-finger downward swipe beginning in the top 120 dp. Two fingers do not open the menu. Agency license upgrades remain regular gameplay and are collapsed in Play. Quests is explicitly marked In Development.
 
 Progress saves locally every second and after player actions. Leaving the application pauses time. Restoring a save starts paused. Starting a new run replaces the current campaign while retaining license points and purchased unlocks.
 
@@ -25,7 +31,7 @@ Progress saves locally every second and after player actions. Leaving the applic
 
 The user's native Android instructions override Part 3 of the attached Word document, which described React. `game_design_document_project_cape_ops.md` and `ui_ux_spec_project_cape_ops.md` contain the extracted Parts 1 and 2. No existing application was present.
 
-The document defines hero stats, perks and core formulas but does not provide mission or dilemma tables, XP thresholds, starting economy, expansion prices or a detailed scheduler algorithm. This prototype authors 20 missions, eight dilemmas, $2500 starting funds, five initial heroes, 30 XP per level, 10 XP per success, $1000/$2000 expansions and five-axis stat caps of 10. The director budgets hero-seconds per phase and builds a deterministic feasibility witness with non-overlapping hero reservations, flights, execution and manual fatigue recovery. Both CHAIN stages must have a forecast of at least 75%. The witness assumes successful outcomes without adverse dilemmas; player decisions and RNG can still make calls fail.
+The document defines hero stats, perks and core formulas but does not provide mission or dilemma tables, XP thresholds, starting economy, expansion prices or a detailed scheduler algorithm. This prototype authors 20 missions, eight dilemmas, $0 starting funds, three initial heroes, 30 XP per level, 10 XP per success, $1000/$2000 expansions and five-axis stat caps of 10. The live PacingDirector schedules four calls over a 90-second opening shift, five over 105 seconds on day two, and six/seven over 120 seconds later. Legacy WaveDirector feasibility witnesses remain for historical reducer tests. Boss raids are separate pre-shift operations.
 
 Hero status is a set; Ready means no negative status. Deployment readiness is separate. Perk choices at levels 3/6/9 use all nine specified perks, excluding already owned perks; the source provides no dependency tree. All authored balance lives in SeedDatabase and pure engine files.
 
@@ -34,6 +40,10 @@ Hero status is a set; Ready means no negative status. Deployment readiness is se
 JUnit covers seven-step radar, travel, temperaments, status/perk stacking, synergy thresholds, critical cap, deterministic persistence, economy, license purchases, capacity, crisis modifiers, overtime, waiting overflow, rest and chain transitions. A greedy bot plays a complete 14-day contract at 0.5-second steps, paying morning treatment and spending earned stat points.
 
 Android emulator smoke testing covers application launch, morning roster, fixed dock, dispatch dialog, mission execution and restoring a saved shift. Physical Samsung Galaxy S24 FE validation remains a device-specific check.
+
+## Historical implementation notes
+
+The following version notes describe earlier behavior. Version 2.3 rules above take precedence.
 
 ## Version 1.0.1
 
@@ -104,3 +114,13 @@ Rarity frames are grey, blue, purple and gold; cards now have larger portrait pl
 Validation: 90 passing JVM tests, successful debug APK assembly and emulator checks for the new map, tooltips, dispatch, injury blocking, expiry, live district unlock, early closure and stat upgrades. See V2_2_IMPLEMENTATION_PLAN.md for exact rules and limits.
 
 Artwork prompts and the remaining hero list are in [docs/HERO_ART_PROMPTS.md](docs/HERO_ART_PROMPTS.md). All 12 user-provided PNG portraits are imported unchanged under app/src/main/res/drawable-nodpi/ with English filenames. Cards, dossiers, avatar slots, the market and mission dialogs share the same ID-to-resource mapping; rarity frames and state overlays remain dynamic. The five supplied generation prompts are preserved verbatim.
+
+## Historical version 2.3 verification
+
+119 JVM tests cover d20 distributions, natural criticals, outcome settlement, reroll persistence, single-hero dilemmas, simultaneous completions, the first complete shift, fatigue/refusal, interception, rarity migration, roster limits and camera anchoring. The legacy 14-day bot exercises an equipped team; it is not a claim that the new starter trio wins a full d20 campaign without recruiting. Device instrumentation checks two-versus-three-finger gestures and consuming one Inspiration charge before consequences.
+
+## Version 2.4
+
+See `docs/V2_4_RELEASE_NOTES.md` for current gameplay, migration and verification, and `docs/VOID_LEAGUE_BOSSES.md` for all nine boss character/art briefs. Main menu follows the supplied dashboard reference. Deck uses five columns, shared rarity sorting and an animated green start action. Hero files flip front/back and support landscape. City avatars are round, status bubbles are brief and rate limited, the map needs no panning, and off-screen events have edge indicators.
+
+Boss entry requires five healthy compatible heroes. Losing costs 15 REP and locks retry until one naturally completed normal shift; early closure does not clear it. Boss settlement is idempotent and does not pay payroll or advance the calendar. Current verification: 132 passing JVM tests plus isolated Android UI checks.

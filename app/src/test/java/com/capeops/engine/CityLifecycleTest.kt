@@ -12,11 +12,11 @@ class CityLifecycleTest {
  private val config=SeedDatabase.missions.first().copy(maxSlots=5)
  @Test fun onlyStarterIsOpenAtZeroAndNegativeReputation(){
     for(rep in listOf(-100,-1,0,49))assertEquals(listOf(CityZone.FINANCIAL),CityProgress.unlocked(rep))
-    assertEquals(4,CityProgress.unlocked(50).size);assertEquals(6,CityProgress.unlocked(150).size);assertEquals(9,CityProgress.unlocked(300).size)
+    assertEquals(2,CityProgress.unlocked(50).size);assertEquals(4,CityProgress.unlocked(150).size);assertEquals(7,CityProgress.unlocked(300).size);assertEquals(9,CityProgress.unlocked(400).size)
  }
  @Test fun lossOfReputationDoesNotRevokeEarnedJurisdiction(){
     val c=CampaignEngine.initial().copy(cityReputation=150,reputation=-48)
-    assertEquals(6,CityProgress.unlocked(CityProgress.peak(c)).size)
+    assertEquals(4,CityProgress.unlocked(CityProgress.peak(c)).size)
     val s=ShiftSimulator.start(c);assertEquals(150,s.cityReputation)
     val restored=Json.decodeFromString<ShiftState>(Json.encodeToString(s));assertEquals(150,CityProgress.peak(restored))
  }
@@ -52,7 +52,7 @@ class CityLifecycleTest {
  }
  @Test fun treatmentMakesHeroEligibleAgain(){
     val injured=hero.copy(statuses=setOf(HeroStatus.INJURED))
-    val c=CampaignEngine.initial().copy(roster=listOf(injured),active=listOf(hero.id))
+    val c=CampaignEngine.initial().copy(cash=500,roster=listOf(injured),active=listOf(hero.id))
     val treated=BaseEngine.treat(c,hero.id,HeroStatus.INJURED)
     assertEquals(c.cash-250,treated.cash);assertTrue(HeroRules.deployable(ShiftSimulator.start(treated).heroes[0]))
  }
@@ -108,13 +108,13 @@ class CityLifecycleTest {
 
  @Test fun reachingAThresholdMovesOnlyFutureCallsIntoTheNewJurisdiction(){
     val winner=Mission(config.copy(id="winner",requirements=Stats.all(0.0),reputation=50),0.0,MissionState.EXECUTING,remaining=.1,squad=listOf(hero.id),dilemmaChecked=true)
-    val future=CityProgress.assign(listOf(Mission(config.copy(id="factory",district=District.INDUSTRIAL_ZONE),20.0)),0).first()
-    val visible=CityProgress.assign(listOf(Mission(config.copy(id="already_visible",district=District.INDUSTRIAL_ZONE),0.0)),0).first()
+    val future=CityProgress.assign(listOf(Mission(config.copy(id="factory",district=District.SUBURBS),20.0)),0).first()
+    val visible=CityProgress.assign(listOf(Mission(config.copy(id="already_visible",district=District.SUBURBS),0.0)),0).first()
     val s=ShiftState(listOf(hero),listOf(winner,future,visible),elapsed=10.0,random=1)
     val next=ShiftSimulator.tick(s,.1)
     assertEquals(50,next.cityReputation)
-    assertEquals(CityZone.HELLS_KITCHEN,next.missions[1].config.cityZone)
-    assertEquals(District.INDUSTRIAL_ZONE,next.missions[1].config.district)
+    assertEquals(CityZone.GREENWICH,next.missions[1].config.cityZone)
+    assertEquals(District.SUBURBS,next.missions[1].config.district)
     assertEquals(CityZone.FINANCIAL,next.missions[2].config.cityZone)
  }
 

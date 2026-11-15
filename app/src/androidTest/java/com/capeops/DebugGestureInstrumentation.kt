@@ -1,0 +1,73 @@
+package com.capeops
+import android.app.*
+import android.os.*
+import android.content.*
+import android.view.*
+import android.view.accessibility.AccessibilityNodeInfo
+
+/** Device smoke test: two fingers must not open debug; three downward fingers must. */
+class DebugGestureInstrumentation: Instrumentation(){
+ private var diceMode=false
+ override fun onCreate(arguments: Bundle?){super.onCreate(arguments);diceMode=arguments?.getString("mode")=="dice";start()}
+ private fun contains(node: AccessibilityNodeInfo?,text: String): Boolean {
+  if(node==null)return false
+  if(node.text?.contains(text)==true)return true
+  return (0 until node.childCount).any{contains(node.getChild(it),text)}
+ }
+ private fun find(node: AccessibilityNodeInfo?,prefix: String): AccessibilityNodeInfo? {
+  if(node==null)return null
+  if(node.text?.startsWith(prefix)==true)return node
+  for(i in 0 until node.childCount)find(node.getChild(i),prefix)?.let{return it}
+  return null
+ }
+ private fun swipe(count: Int){
+  val metrics=targetContext.resources.displayMetrics
+  val density=metrics.density
+  val down=SystemClock.uptimeMillis()
+  val props=Array(count){i->MotionEvent.PointerProperties().apply{id=i;toolType=MotionEvent.TOOL_TYPE_FINGER}}
+  val coords=Array(count){i->MotionEvent.PointerCoords().apply{x=metrics.widthPixels*(i+1f)/(count+1f);y=80*density;pressure=1f;size=1f}}
+  fun event(n: Int,action: Int){
+   val e=MotionEvent.obtain(down,SystemClock.uptimeMillis(),action,n,props,coords,0,0,1f,1f,0,0,InputDevice.SOURCE_TOUCHSCREEN,0)
+   sendPointerSync(e);e.recycle();SystemClock.sleep(25)
+  }
+  event(1,MotionEvent.ACTION_DOWN)
+  for(i in 1 until count)event(i+1,MotionEvent.ACTION_POINTER_DOWN or (i shl MotionEvent.ACTION_POINTER_INDEX_SHIFT))
+  repeat(12){step->coords.forEach{it.y=(80+step*9)*density};event(count,MotionEvent.ACTION_MOVE)}
+  for(i in count-1 downTo 1)event(i+1,MotionEvent.ACTION_POINTER_UP or (i shl MotionEvent.ACTION_POINTER_INDEX_SHIFT))
+  event(1,MotionEvent.ACTION_UP)
+ }
+ override fun onStart(){
+  val result=Bundle()
+  try{
+   startActivitySync(Intent(Intent.ACTION_MAIN).setClassName("com.capeops","com.capeops.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+   if(diceMode){
+    var button: AccessibilityNodeInfo?=null
+    val deadline=SystemClock.uptimeMillis()+2200
+    while(button==null && SystemClock.uptimeMillis()<deadline){button=find(uiAutomation.rootInActiveWindow,"Вдохновение •");if(button==null)SystemClock.sleep(20)}
+    check(button!=null){"Inspiration button never appeared"}
+    var clickable=button!!
+    while(!clickable.isClickable && clickable.parent!=null)clickable=clickable.parent
+    check(clickable.performAction(AccessibilityNodeInfo.ACTION_CLICK)){"Reroll click failed"}
+    SystemClock.sleep(150)
+    val saved=targetContext.getSharedPreferences("cape_ops_v1",0).getString("save",null)
+    val shift=org.json.JSONObject(saved!!).getJSONObject("shift")
+    check(shift.getInt("inspiration")==2){"Inspiration charge not consumed"}
+    check(shift.getJSONObject("pendingDice").getBoolean("rerolled")){"Reroll flag missing"}
+    val revealDeadline=SystemClock.uptimeMillis()+2500
+    while(find(uiAutomation.rootInActiveWindow,"Запас:")==null && SystemClock.uptimeMillis()<revealDeadline)SystemClock.sleep(20)
+    check(find(uiAutomation.rootInActiveWindow,"Запас:")!=null){"Rerolled result did not reveal"}
+    val bitmap=uiAutomation.takeScreenshot()
+    java.io.FileOutputStream(java.io.File(targetContext.cacheDir,"qa-dice.png")).use{bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)}
+    result.putString("verification","d20 dialog appeared; Inspiration consumed exactly one charge before consequences")
+    finish(Activity.RESULT_OK,result);return
+   }
+   SystemClock.sleep(800)
+   swipe(2);SystemClock.sleep(300)
+   check(!contains(uiAutomation.rootInActiveWindow,"МЕНЮ РАЗРАБОТЧИКА")){"Two fingers opened debug"}
+   swipe(3);SystemClock.sleep(500)
+   check(contains(uiAutomation.rootInActiveWindow,"МЕНЮ РАЗРАБОТЧИКА")){"Three fingers did not open debug"}
+   result.putString("verification","Two fingers ignored; three-finger downward swipe opens developer menu")
+   finish(Activity.RESULT_OK,result)
+  }catch(t: Throwable){result.putString("error",t.stackTraceToString());finish(Activity.RESULT_CANCELED,result)}
+ }
+}

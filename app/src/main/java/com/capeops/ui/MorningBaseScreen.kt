@@ -23,7 +23,7 @@ import com.capeops.data.SeedDatabase
  if(c.mode==Mode.ENDLESS)Text("Кризис ${((c.day-1)/3)}: ${if(c.day>=4)"преступность " else ""}${if(c.day>=7)"техносбой " else ""}${if(c.day>=10)"медиа-истерия" else ""}",color=Amber,fontSize=12.sp)
  val payroll=c.roster.sumOf{it.salary}
  Text("Зарплаты: $$payroll/день • После зарплат: $${c.cash-payroll}",style=Numbers,color=if(c.cash>=payroll)Color.Gray else Amber)
- Text("ЮРИСДИКЦИЯ: ${CityProgress.unlocked(CityProgress.peak(c)).size}/9 районов"+(CityZone.entries.firstOrNull{it.requiredRep>CityProgress.peak(c)}?.let{" • Следующий рубеж: ${it.requiredRep} REP"}?:" • Весь город открыт"),color=Cyan,fontSize=14.sp,lineHeight=18.sp)
+ Text("ЮРИСДИКЦИЯ: ${CityProgress.unlocked(c).size}/9 районов"+(CityZone.entries.firstOrNull{it.requiredRep>CityProgress.peak(c)}?.let{" • Следующий рубеж: ${it.requiredRep} REP"}?:" • Весь город открыт"),color=Cyan,fontSize=14.sp,lineHeight=18.sp)
  Text("НА СМЕНУ: ${c.active.size}/5 • РОСТЕР ${c.roster.size}/${c.capacity}",color=Amber)
  if(c.roster.any{it.id in c.active && HeroStatus.INJURED in it.statuses})Text("В медотсеке есть герои: травмированных нельзя отправить. Вылечите их или переведите в резерв.",color=Red,fontSize=14.sp,lineHeight=18.sp)
  HeroDossier(c,onCampaign={change->vm.campaign(change)})
@@ -38,9 +38,9 @@ import com.capeops.data.SeedDatabase
  }}
  TextButton(onClick=vm::elite,enabled=c.cash>=500){Text("Элитный поиск $500 • Легенды",color=Amber)}
  Text("Легенды: от 120 REP или после элитного поиска.",color=Color.Gray,fontSize=11.sp)
- if(c.capacity<12)OutlinedButton(onClick={vm.campaign{BaseEngine.expand(it)}},enabled=c.cash>=if(c.capacity==6)1000 else 2000){Text("Расширить штаб ${c.capacity} → ${if(c.capacity==6)9 else 12}: $${if(c.capacity==6)1000 else 2000}")}
+ if(c.capacity<15)OutlinedButton(onClick={vm.campaign{BaseEngine.expand(it)}},enabled=c.cash>=if(c.capacity==6)1000 else 2000){Text("Расширить штаб ${c.capacity} → ${if(c.capacity==6)9 else if(c.capacity==9)12 else 15}: $${if(c.capacity==6)1000 else 2000}")}
  Text("Герои в резерве восстанавливают травму и стресс за полный день.",color=Color.Gray,fontSize=12.sp)
- Button(onClick=vm::begin,enabled=c.active.size==5,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Amber)){Text("НАЧАТЬ СМЕНУ • 5 ГЕРОЕВ",color=Bg)}
+ Button(onClick=vm::begin,enabled=c.active.size in 1..5,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Amber)){Text("НАЧАТЬ СМЕНУ • ${c.active.size}/5 ГЕРОЕВ",color=Bg)}
  OutlinedButton(onClick=vm::openArchive,modifier=Modifier.fillMaxWidth()){Text("АРХИВ КАМПАНИИ")}
  TextButton(onClick={vm.screen("menu")}){Text("ГЛАВНОЕ МЕНЮ")}
  }

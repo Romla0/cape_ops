@@ -33,23 +33,17 @@ class ConcurrentMissionsTest {
         assertEquals(4.7, ShiftSimulator.tick(resumed, .2).missions[1].remaining, 1e-8)
     }
 
-    @Test fun reinforcementsDoNotSendTheOnSiteSquadBackIntoFlight() {
-        val onSite = heroes[0].copy(deployment = DeploymentState.EXECUTING)
-        val reinforcement = heroes[1].copy(perks = emptySet())
-        val config = SeedDatabase.missions[3].copy(maxSlots = 3)
-        val mission = Mission(config, 0.0, MissionState.STAGE2_WAIT, remaining = 20.0,
-            squad = listOf(onSite.id), stage = 2)
-        val dispatched = ShiftSimulator.dispatch(ShiftState(listOf(onSite, reinforcement), listOf(mission)),
-            config.id, listOf(onSite.id, reinforcement.id))
-        assertEquals(DeploymentState.EXECUTING, dispatched.heroes[0].deployment)
-        assertEquals(DeploymentState.EN_ROUTE, dispatched.heroes[1].deployment)
-        assertEquals(TravelMath.duration(listOf(reinforcement), config.district), dispatched.missions[0].remaining, 1e-8)
-        val flying = ShiftSimulator.tick(dispatched, .5)
-        assertEquals(DeploymentState.EXECUTING, flying.heroes[0].deployment)
-        var arrived = flying
-        repeat(40) { arrived = ShiftSimulator.tick(arrived, .5) }
-        assertEquals(DeploymentState.EXECUTING, arrived.heroes[0].deployment)
-        assertEquals(DeploymentState.EXECUTING, arrived.heroes[1].deployment)
+    @Test fun stageTwoRejectsReinforcementsAndContinuesWithOriginalSurvivors() {
+        val onSite=heroes[0].copy(deployment=DeploymentState.EXECUTING)
+        val spare=heroes[1]
+        val cfg=SeedDatabase.missions[3].copy(maxSlots=3)
+        val m=Mission(cfg,0.0,MissionState.STAGE2_WAIT,remaining=20.0,squad=listOf(onSite.id),stage=2)
+        val s=ShiftState(listOf(onSite,spare),listOf(m))
+        assertEquals(s,ShiftSimulator.dispatch(s,cfg.id,listOf(onSite.id,spare.id)))
+        val continued=ShiftSimulator.dispatch(s,cfg.id,emptyList())
+        assertEquals(MissionState.EXECUTING,continued.missions.single().state)
+        assertEquals(listOf(onSite.id),continued.missions.single().squad)
+        assertEquals(DeploymentState.READY,continued.heroes[1].deployment)
     }
 
     @Test fun fractionalTicksFinishManualRestAtTheSpecifiedTime() {

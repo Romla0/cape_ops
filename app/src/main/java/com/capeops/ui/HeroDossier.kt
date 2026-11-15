@@ -64,13 +64,25 @@ import com.capeops.data.SeedDatabase
              }
              1->{
                 HeroRules.signature(hero)?.let{power->Text(power.name,color=Ink,fontSize=19.sp,lineHeight=23.sp,fontWeight=FontWeight.Bold);Text(power.description,color=Ink,fontSize=13.sp,lineHeight=18.sp)}
-                Text("1 ПРИМЕНЕНИЕ ЗА СМЕНУ",color=MutedInk,fontSize=12.sp)
-                Text("Применяется в окне назначенной миссии. Хронос автоматически отменяет первый неудачный бросок.",color=MutedInk,fontSize=11.sp,lineHeight=16.sp)
+                Text("ПРИМЕНЕНИЙ: ${HeroMissionRules.remaining(hero)}/${HeroMissionRules.maxUses(hero)} ЗА СМЕНУ",color=MutedInk,fontSize=12.sp)
+                Text("Применяется в окне назначенной миссии. Усталость и ограничения указаны во вкладке «Инфо».",color=MutedInk,fontSize=11.sp,lineHeight=16.sp)
                 HorizontalDivider(color=Frame)
                 hero.perks.forEach{Text(perkLabel(it),color=Ink,fontSize=12.sp,lineHeight=16.sp)}
              }
              else->{
+                Text("СТРЕСС: ${HeroMissionRules.stress(hero)}/3 • УСТАЛОСТЬ: ${hero.fatigue}% • Риск отказа ${(HeroMissionRules.refusal(hero)*100).toInt()}%",color=Ink,fontSize=13.sp)
                 Text(hero.temperament.label(),color=Ink,fontSize=13.sp,lineHeight=18.sp)
+                com.capeops.data.HeroStories.entries[hero.id]?.let{story->
+                    Text("«${story.quote}»",color=Ink,fontSize=14.sp,lineHeight=20.sp,fontWeight=FontWeight.Bold)
+                    Text("ПРЕДЫСТОРИЯ",color=MutedInk,fontSize=11.sp)
+                    Text(story.origin,color=Ink,fontSize=14.sp,lineHeight=21.sp)
+                    Text("ХАРАКТЕР",color=MutedInk,fontSize=11.sp)
+                    Text(story.personality,color=Ink,fontSize=14.sp,lineHeight=21.sp)
+                    Text("СИЛЬНЫЕ СТОРОНЫ",color=MutedInk,fontSize=11.sp)
+                    Text(story.strength,color=Ink,fontSize=13.sp,lineHeight=19.sp)
+                    Text("УЯЗВИМОСТИ",color=MutedInk,fontSize=11.sp)
+                    Text(story.weakness,color=Ink,fontSize=13.sp,lineHeight=19.sp)
+                }
                 Text("Базовые статы показаны на радаре. Статусы, темперамент, перки, штаб и состав отряда меняют результат миссии.",color=MutedInk,fontSize=11.sp,lineHeight=16.sp)
                 if(HeroStatus.INJURED in hero.statuses)Text("ТРЕБУЕТСЯ ЛЕЧЕНИЕ • Назначение на задания заблокировано",color=Color(0xFFAA3328),fontSize=14.sp,lineHeight=18.sp)
                 if(hero.statuses.isEmpty())Text("Медотсек: допущен к работе",color=Color(0xFF28695E),fontSize=12.sp)
@@ -92,14 +104,5 @@ import com.capeops.data.SeedDatabase
 }
 
 @Composable fun HeroProfileDialog(c: CampaignState,heroId: String,onClose:()->Unit){
- androidx.compose.ui.window.Dialog(onDismissRequest=onClose,properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
-    ImmersiveDialogChrome()
-    Column(Modifier.fillMaxSize().dossierEntrance().opsBackdrop().safeDrawingPadding().padding(12.dp)){
-       Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
-          Text("ДОСЬЕ АГЕНТА / СМЕНА НА ПАУЗЕ",color=Paper,fontSize=11.sp)
-          TextButton(onClick=onClose,modifier=Modifier.height(32.dp)){Text("ЗАКРЫТЬ",color=Paper)}
-       }
-       Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){HeroDossier(c,onCampaign={},initialHeroId=heroId,readOnly=true)}
-    }
- }
+ HeroCardDialog(c,heroId,onClose)
 }

@@ -32,6 +32,7 @@ import kotlin.math.roundToInt
                 Column(Modifier.fillMaxWidth().background(Panel).padding(6.dp)){SignatureControls(s,m,onSignature,compact=true)}
                 d.choices.forEachIndexed{i,c->
                     val check=DilemmaMath.assess(squad,config,c,s.pairs,s.hq)
+                    val dice=if(s.rulesVersion>=3)DiceMath.dilemma(squad,config,c,s.hq)else null
                     val recommended=squad.any{"perk_telepathy" in it.perks} && i==best
                     Surface(color=if(recommended)Green.copy(alpha=.15f)else PaperDark.copy(alpha=.3f),shape=RoundedCornerShape(12.dp),
                         modifier=Modifier.fillMaxWidth().clickable(enabled=!check.locked){onChoice(i)}){
@@ -40,6 +41,10 @@ import kotlin.math.roundToInt
                             if(check.locked){
                                 Text("Стресс / Берсерк: мирный или тактический выбор заблокирован",color=Red,fontSize=11.sp,lineHeight=14.sp)
                             }else{
+                                if(dice!=null){
+                                 Text(if(dice.second)"Подходящий перк: автоуспех" else "Лучший герой: d20 ${if(dice.first.modifier>=0)"+" else ""}${dice.first.modifier} / DC ${dice.first.dc} • Нужно ${dice.first.needed}+ • ${dice.first.percentText}%",color=Ink,fontSize=13.sp,lineHeight=18.sp)
+                                 Text("Неудача: помеха до конца миссии. Большой провал: травма с эвакуацией.",color=Red,fontSize=11.sp,lineHeight=16.sp)
+                                }else{
                                 val value=check.statValue?.let{java.lang.String.format(java.util.Locale.US,"%.1f",it)}
                                 Text(if(c.axis!=null)"${c.axis.label()}: $value / ${c.threshold}" else "Без проверки стата",style=Numbers.copy(lineHeight=15.sp),color=MutedInk)
                                 c.perk?.let{Text("ИЛИ "+perkLabel(it).substringBefore(':')+if(check.perkPass)" ✓" else " —",color=if(check.perkPass)Green else Color.Gray,fontSize=11.sp,lineHeight=14.sp)}
@@ -53,6 +58,7 @@ import kotlin.math.roundToInt
                                         if(c.force && !config.powers.bastion && squad.any{"perk_invulnerable" !in it.perks})add("травма одного героя")
                                     }
                                     if(risks.isNotEmpty())Text("Последствия: "+risks.joinToString(", "),color=Red,fontSize=11.sp,lineHeight=14.sp)
+                                }
                                 }
                                 if(recommended)Text("Рекомендация телепата",color=Green,fontSize=11.sp,lineHeight=14.sp)
                             }

@@ -5,14 +5,14 @@ fun pairKey(a: String,b: String) = listOf(a,b).sorted().joinToString("|")
 data class RadarResult(val effective: List<Stats>, val base: Stats, val team: Stats, val coverage: Stats,
  val weighted: Double, val capped: Double, val probability: Double, val percent: Int, val criticalDeficit: Boolean,val bossSuppressed: Boolean=false,val bossBonus: Double=0.0)
 object RadarMath {
- fun effective(squad: List<Hero>, hq: String = "standard",mission: MissionConfig?=null): List<Stats> {
+ fun effective(squad: List<Hero>, hq: String = "standard",mission: MissionConfig?=null,diceRules: Boolean=false): List<Stats> {
  val n=squad.size
- val aura=if(n>=2 && squad.any{it.id=="hero_aegis_prime"})1.5 else if(n>=3 && squad.any{it.temperament==Temperament.TEAM_PLAYER})1.0 else 0.0
+ val aura=if(diceRules)0.0 else if(n>=2 && squad.any{it.id=="hero_aegis_prime"})1.5 else if(n>=3 && squad.any{it.temperament==Temperament.TEAM_PLAYER})1.0 else 0.0
  val conflict=!HeroRules.hasLux(squad) && squad.any{it.temperament==Temperament.SKEPTIC} && squad.any{it.temperament==Temperament.BERSERKER}
  return squad.map { h -> Stats(StatAxis.entries.map { a ->
- var v=h.stats[a]+aura
+ var v=h.stats[a]+aura+HeroMissionRules.statDelta(h,mission,a)
  if((hq=="tech" && a==StatAxis.INTELLECT)||(hq=="media" && a==StatAxis.CHARISMA))v+=1
- if("perk_telepathy" in h.perks && a==StatAxis.CHARISMA)v+=2
+ if(!diceRules && "perk_telepathy" in h.perks && a==StatAxis.CHARISMA)v+=2
  if("perk_static_shield" in h.perks)v+=when(a){StatAxis.ENDURANCE->1.5;StatAxis.MIGHT->1.0;else->0.0}
  if("perk_team_haste" in h.perks && a==StatAxis.AGILITY)v+=1.5
  if("perk_solo_surge" in h.perks && n==1)v+=1.5
@@ -25,7 +25,7 @@ object RadarMath {
  Temperament.BERSERKER->if(HeroStatus.INJURED in h.statuses && a in listOf(StatAxis.MIGHT,StatAxis.ENDURANCE))v+=2
  Temperament.SKEPTIC->if(a==StatAxis.INTELLECT && squad.count{it.temperament==Temperament.SKEPTIC}>=2)v+=1.5
  else->Unit }
- if(conflict && h.temperament in listOf(Temperament.SKEPTIC,Temperament.BERSERKER) && "perk_stress_proof" !in h.perks)v-=1.5
+ if(!diceRules && conflict && h.temperament in listOf(Temperament.SKEPTIC,Temperament.BERSERKER) && "perk_stress_proof" !in h.perks)v-=1.5
  if(mission?.boss!=null && !BossMath.suppressed(squad,mission.boss) && HeroRules.tag(h) !in mission.boss.aura.immuneTags)v+=mission.boss.aura.penalties[a]
  max(0.0,v)
  }) }
@@ -52,7 +52,7 @@ object RadarMath {
  val capped=if(deficit)min(weighted,.7)else weighted
  val bossSuppressed=BossMath.suppressed(squad,mission.boss)
  val bossBonus=if(bossSuppressed).15 else 0.0
- val p=max(power.successFloor,capped+dilemmaMod+power.shadowBonus+bossBonus).coerceIn(.05,1.0)
+ val p=max(power.successFloor,capped+dilemmaMod+power.shadowBonus+bossBonus-squad.map{it.fatigue}.average()*.003).coerceIn(.05,1.0)
  return RadarResult(eff,base,team,coverage,weighted,capped,p,(100*p).roundToInt(),deficit,bossSuppressed,bossBonus)
  }
 }
@@ -60,7 +60,7 @@ object TravelMath {
  fun duration(squad: List<Hero>, district: District, hq: String = "standard", dispatcher: Set<String> = emptySet(),mission: MissionConfig?=null): Double {
  require(squad.isNotEmpty())
  val agility=RadarMath.effective(squad,hq,mission).map{it[StatAxis.AGILITY]}.average()
- val speed=if(squad.any{"perk_speedster_travel" in it.perks || (squad.size>=2 && "perk_team_haste" in it.perks)}) .6 else 1.0
+ val speed=if(squad.any{("perk_speedster_travel" in it.perks && MissionCondition.WET_SURFACE !in (mission?.conditions?:emptySet())) || (squad.size>=2 && "perk_team_haste" in it.perks)}) .6 else 1.0
  return max(2.0,district.flight*(1-.04*agility)*speed*if("helicopters" in dispatcher).85 else 1.0)
  }
 }

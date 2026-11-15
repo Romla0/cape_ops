@@ -2,21 +2,22 @@ package com.capeops.data
 import com.capeops.engine.model.*
 object SeedDatabase {
  private fun hero(id: String,name: String,rarity: Rarity,t: Temperament,s: Stats,perk: String?,tag: PowerTag,kind: SignatureKind,power: String,description: String)=
-     Hero("hero_$id",name,when(rarity){Rarity.COMMON->"D";Rarity.RARE->"C";Rarity.EPIC->"B";Rarity.LEGENDARY->"S"},t,s,perk?.let{setOf("perk_$it")}?:emptySet(),rarity.hire,rarity.salary,rarity=rarity,powerTag=tag,signature=SignaturePower(kind,power,description))
+     Hero("hero_$id",name,when(rarity){Rarity.COMMON->"D";Rarity.RARE->"C";Rarity.EPIC->"B";Rarity.LEGENDARY->"S"},t,s,perk?.let{setOf("perk_$it")}?:emptySet(),rarity.hire,rarity.salary,rarity=rarity,powerTag=tag,signature=SignaturePower(kind,power,description),level=when(rarity){Rarity.COMMON->1;Rarity.RARE->3;Rarity.EPIC->6;Rarity.LEGENDARY->9},xp=when(rarity){Rarity.COMMON->0;Rarity.RARE->60;Rarity.EPIC->150;Rarity.LEGENDARY->240},catalogVersion=1)
  private fun stats(vararg v: Double)=Stats(v.toList())
  val heroes=listOf(
- hero("volt_runner","Вольт-Раннер",Rarity.COMMON,Temperament.TEAM_PLAYER,stats(3.0,7.0,4.0,4.0,3.0),"speedster_travel",PowerTag.ELECTRIC,SignatureKind.TELEPORT,"Импульсный Разряд","Мгновенно доставляет летящий отряд на точку."),
- hero("granite","Гранит",Rarity.COMMON,Temperament.LONER,stats(6.0,2.0,3.0,3.0,6.0),"static_shield",PowerTag.SEISMIC,SignatureKind.BASTION,"Каменный Бастион","Отряд не получает травм и не теряет безопасность при провале текущей миссии."),
- hero("whisper","Шепот",Rarity.COMMON,Temperament.SKEPTIC,stats(2.0,4.0,6.0,5.0,3.0),"telepathy",PowerTag.PSIONIC,SignatureKind.PSI_SCAN,"Пси-Сканер","Мгновенно выигрывает текущую дилемму независимо от проверки."),
- hero("blaze_fist","Пылающий Кулак",Rarity.RARE,Temperament.BERSERKER,stats(7.0,5.0,2.0,3.0,5.0),"quick_recovery",PowerTag.SOLAR_FIRE,SignatureKind.SUPERNOVA,"Сверхновая","Выполнение вдвое быстрее; +3 Сила отряду на текущей миссии."),
+ hero("volt_runner","Вольт-Раннер",Rarity.COMMON,Temperament.TEAM_PLAYER,stats(1.0,3.0,1.0,2.0,1.0),"speedster_travel",PowerTag.ELECTRIC,SignatureKind.TELEPORT,"Импульсный Разряд","Мгновенно доставляет летящий отряд на точку."),
+ hero("granite","Гранит",Rarity.COMMON,Temperament.LONER,stats(3.0,1.0,3.0,1.0,3.0),"invulnerable",PowerTag.SEISMIC,SignatureKind.BASTION,"Каменный Бастион","Отряд не получает травм и не теряет безопасность при провале текущей миссии."),
+ hero("whisper","Шепот",Rarity.COMMON,Temperament.SKEPTIC,stats(1.0,3.0,3.0,2.0,1.0),null,PowerTag.SHADOW_VOID,SignatureKind.PSI_SCAN,"План в тени","Мгновенно выигрывает текущую дилемму независимо от проверки."),
+ hero("blaze_fist","Пылающий Кулак",Rarity.RARE,Temperament.BERSERKER,stats(3.0,5.0,2.0,3.0,4.0),"quick_recovery",PowerTag.SOLAR_FIRE,SignatureKind.SUPERNOVA,"Сверхновая","Выполнение вдвое быстрее; +3 Сила отряду на текущей миссии."),
  hero("cyber_owl","Кибер-Сова",Rarity.RARE,Temperament.SKEPTIC,stats(3.0,5.0,7.5,4.0,4.0),"tactical_genius",PowerTag.CYBER_HACK,SignatureKind.PROTOCOL_FREEZE,"Перехват Протокола","Замораживает ожидание всех текущих вызовов на 15 секунд."),
- hero("paladin_lux","Паладин Люкс",Rarity.RARE,Temperament.TEAM_PLAYER,stats(5.0,4.0,4.0,7.5,5.5),"stress_proof",PowerTag.PHOTON_SHIELD,SignatureKind.LUX_CLEANSE,"Свет Эгиды","Снимает усталость и стресс со всего отряда."),
- hero("cryo_valkyrie","Крио-Валькирия",Rarity.RARE,Temperament.TEAM_PLAYER,stats(5.5,6.0,5.0,5.0,5.5),null,PowerTag.CRYO,SignatureKind.ABSOLUTE_ZERO,"Абсолютный Ноль","Обнуляет требование Стойкости на текущей миссии."),
+ hero("paladin_lux","Паладин Люкс",Rarity.LEGENDARY,Temperament.TEAM_PLAYER,stats(8.5,7.0,6.5,8.5,8.5),"stress_proof",PowerTag.PHOTON_SHIELD,SignatureKind.LUX_CLEANSE,"Свет Эгиды","Снимает усталость и стресс со всего отряда."),
+ hero("cryo_valkyrie","Крио-Валькирия",Rarity.LEGENDARY,Temperament.TEAM_PLAYER,stats(8.5,7.0,2.5,4.0,8.0),null,PowerTag.CRYO,SignatureKind.ABSOLUTE_ZERO,"Память мышц","Древняя боевая выучка обнуляет требование Стойкости на текущей миссии."),
  hero("wraith_zero","Фантом Зеро",Rarity.EPIC,Temperament.LONER,stats(6.5,8.5,7.0,3.0,5.0),"solo_surge",PowerTag.SHADOW_VOID,SignatureKind.SHADOW_DOUBLE,"Теневой Двойник","В одиночку занимает все слоты тенями и получает +15 п.п. успеха."),
- hero("titan_rex","Титан Рекс",Rarity.EPIC,Temperament.BERSERKER,stats(8.5,4.0,3.5,4.5,8.5),"invulnerable",PowerTag.GRAVITY,SignatureKind.GRAVITY_STRIKE,"Гравитационный Удар","Компенсирует недостающие статы своей эффективной Силой."),
- hero("siren_nova","Сирена Нова",Rarity.EPIC,Temperament.SKEPTIC,stats(4.0,6.5,7.5,8.5,5.5),null,PowerTag.PSIONIC,SignatureKind.CITY_VOICE,"Голос Мегаполиса","Успех текущего вызова дополнительно восстанавливает 8 п.п. безопасности."),
+ hero("titan_rex","Титан Рекс",Rarity.LEGENDARY,Temperament.BERSERKER,stats(8.5,4.0,3.5,4.5,8.5),"invulnerable",PowerTag.GRAVITY,SignatureKind.GRAVITY_STRIKE,"Гравитационный Удар","Компенсирует недостающие статы своей эффективной Силой."),
+ hero("siren_nova","Сирена Нова",Rarity.EPIC,Temperament.SKEPTIC,stats(4.0,6.5,7.5,8.5,5.5),null,PowerTag.PSIONIC,SignatureKind.CITY_VOICE,"Рентген-разведка","Видит скрытую угрозу: +3 Интеллекта отряду на текущей миссии. Свинец блокирует способность."),
  hero("aegis_prime","Эгида Прайм",Rarity.LEGENDARY,Temperament.TEAM_PLAYER,stats(8.5,7.5,7.0,9.0,8.5),"team_haste",PowerTag.PHOTON_SHIELD,SignatureKind.AVANGUARD,"Небесный Авангард","Шанс успеха текущей миссии не опускается ниже 95%."),
- hero("chronos_rex","Хронос-Прайм",Rarity.LEGENDARY,Temperament.SKEPTIC,stats(6.0,9.0,9.5,7.5,7.0),null,PowerTag.CHRONO,SignatureKind.TIME_LOOP,"Петля Времени","Один неудачный финальный бросок за смену автоматически становится успехом."))
+ hero("chronos_rex","Хронос-Прайм",Rarity.LEGENDARY,Temperament.SKEPTIC,stats(6.0,9.0,9.5,7.5,7.0),null,PowerTag.CHRONO,SignatureKind.TIME_LOOP,"Остановка времени","Раз в смену мгновенно завершает работу отряда на месте; результат определяется броском d20."),
+ hero("arachnid_stealth","Арахнид-Стелс",Rarity.LEGENDARY,Temperament.LONER,stats(7.0,8.5,7.0,6.0,3.0),"solo_surge",PowerTag.SHADOW_VOID,SignatureKind.WALL_CRAWL,"Вертикальный маршрут","Хождение по стенам обнуляет требование Ловкости на текущей операции."))
  val villains=listOf(
  Villain("villain_dr_overclock","Доктор Оверклок",3,District.DOWNTOWN,"B",stats(6.0,7.0,8.0,4.0,6.0),StatAxis.INTELLECT,
  BossAura("Рой глушилок: −1.5 Ловкость / Интеллект",stats(0.0,-1.5,-1.5,0.0,0.0)),setOf(PowerTag.ELECTRIC,PowerTag.CYBER_HACK),1100,30,6.0,15.0),
@@ -72,14 +73,20 @@ object SeedDatabase {
  private fun weights(axis: StatAxis)=Stats(List(5){if(it==axis.ordinal).4 else .15})
  val missions = List(20) { i ->
      val tier=i/4; val type=MissionType.entries[i%4]; val axis=StatAxis.entries[i%5]
-     val req=Stats(List(5){if(it==axis.ordinal)4.0+tier else 2.0+tier*.8})
+     val req=Stats(List(5){if(it==axis.ordinal)(if(tier==0)2.5 else 4.0+tier) else (if(tier==0)1.5 else 2.0+tier*.8)})
      val nextAxis=StatAxis.entries[(axis.ordinal+2)%5]
      val chain=if(type==MissionType.CHAIN)ChainConfig(
-         Stats(List(5){if(it==nextAxis.ordinal)4.0+tier else 2.0+tier*.8}),
+         Stats(List(5){if(it==nextAxis.ordinal)(if(tier==0)2.5 else 4.0+tier) else (if(tier==0)1.5 else 2.0+tier*.8)}),
          critical=nextAxis, weights=weights(nextAxis), title=titles[i]+" • Развязка") else null
      MissionConfig("mission_$i",titles[i],listOf("D","C","B","A","S")[tier],type,
          District.entries[(i%4+tier)%4],req,weights(axis),axis,1+i%5,12.0+tier*3,
-         if(type==MissionType.URGENT)18.0 else 32.0,300+tier*100,8+tier*3,5.0+tier,3.0,chain,briefings[i])
+         if(type==MissionType.URGENT)18.0 else 32.0,300+tier*100,8+tier*3,5.0+tier,3.0,chain,briefings[i],conditions=when(i){
+          1->setOf(MissionCondition.ELECTRIC_FIELD);2,10->setOf(MissionCondition.STEALTH)
+          4->setOf(MissionCondition.HEAVY_LIFTING);5->setOf(MissionCondition.STORM,MissionCondition.WET_SURFACE)
+          8->setOf(MissionCondition.LEAD,MissionCondition.STEALTH);9->setOf(MissionCondition.WET_SURFACE)
+          13->setOf(MissionCondition.WATER);15->setOf(MissionCondition.WATER,MissionCondition.HEAVY_LIFTING)
+          16,18->setOf(MissionCondition.SUPERHUMANS);17->setOf(MissionCondition.BLACKOUT)
+          19->setOf(MissionCondition.SAND);else->emptySet()})
  }
  val dilemmas = listOf(
      DilemmaConfig("dilemma_0","Гражданские на линии огня",listOf(

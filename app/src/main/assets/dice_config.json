@@ -1,0 +1,36 @@
+{
+  "dice_config": {
+    "schema_version": "2.0",
+    "die_type": "d20",
+    "calibration_profile": "dispatch",
+    "dc_by_tier": {
+      "D": 9,
+      "C": 11,
+      "B": 14,
+      "A": 17,
+      "S": 20
+    },
+    "dc_per_day_endless": 0.25,
+    "mod_scale": 2,
+    "mod_stats_cap": 8,
+    "mod_total_cap": [
+      -10,
+      12
+    ],
+    "size_bonus": {
+      "1": 0,
+      "2": 0,
+      "3": 1,
+      "4": 2,
+      "5": 3
+    },
+    "crit_success_margin": 5,
+    "partial_band": [
+      -4,
+      -1
+    ],
+    "inspiration_charges_per_day": 3,
+    "injury_chance_base": 0.3,
+    "injury_chance_per_endurance": 0.03
+  }
+}
