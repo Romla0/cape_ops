@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.*
    OperationMenuButton("Бесконечная смена",if(endless)"Новый забег без ограничения"else"Откроется при 250 REP","endless",if(endless)Cyan else PaperDark){onDismiss();onOpen(if(endless)"endless"else"endless_locked")}
    OperationMenuButton("Квесты","Скоро новые истории","quest",Cyan){onDismiss();onOpen("quests")}
    OperationMenuButton("Архив кампании","Завершённых смен: $archiveCount","archive",Amber){onDismiss();onOpen("archive")}
+   if(com.capeops.BuildConfig.ENABLE_CHEATS)OperationMenuButton("Читы","Деньги, REP и открытие контента","cheat",Green){onDismiss();onOpen("cheats")}
    OperationMenuButton("Сбросить прогресс","Начать новый контракт","reset",Red){onDismiss();onOpen("reset")}
   }
  }
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.*
       drawRoundRect(accent,Offset(w*.37f,h*.06f),Size(w*.3f,h*.18f),CornerRadius(1.dp.toPx()))
       listOf(.42f,.58f,.74f).forEach{y->drawLine(accent,Offset(w*.37f,h*y),Offset(w*.68f,h*y),1.5.dp.toPx())}
      }
+     "cheat"->{drawLine(accent,Offset(w*.5f,h*.16f),Offset(w*.5f,h*.84f),3.dp.toPx());drawLine(accent,Offset(w*.16f,h*.5f),Offset(w*.84f,h*.5f),3.dp.toPx())}
      "endless"->{
       drawArc(accent,0f,330f,false,Offset(w*.04f,h*.3f),Size(w*.48f,h*.4f),style=stroke);drawArc(accent,180f,330f,false,Offset(w*.48f,h*.3f),Size(w*.48f,h*.4f),style=stroke)
      }

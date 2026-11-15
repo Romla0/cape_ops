@@ -13,6 +13,7 @@ import com.capeops.engine.*
 import com.capeops.engine.model.*
 @Composable fun MainMenuScreen(u: GameUi,vm: GameViewModel){
  val c=u.campaign
+ var cheats by remember{mutableStateOf(false)}
  var endlessHint by remember{mutableStateOf(false)}
  var menu by remember{mutableStateOf(false)}
  var pendingMode by remember{mutableStateOf<Mode?>(null)}
@@ -27,7 +28,7 @@ import com.capeops.engine.model.*
      }
      Box{
       OperationsMenuToggle(menu){menu=!menu}
-      OperationsMenu(menu,c.archive.size,{menu=false},{destination->when(destination){"archive"->vm.openArchive();"reset"->pendingMode=Mode.CONTRACT;"endless"->if(progressed)pendingMode=Mode.ENDLESS else vm.newGame(Mode.ENDLESS);"endless_locked"->endlessHint=true;else->vm.screen(destination)}},endless="endless" in c.unlocks)
+      OperationsMenu(menu,c.archive.size,{menu=false},{destination->when(destination){"cheats"->if(BuildConfig.ENABLE_CHEATS)cheats=true;"archive"->vm.openArchive();"reset"->pendingMode=Mode.CONTRACT;"endless"->if(progressed)pendingMode=Mode.ENDLESS else vm.newGame(Mode.ENDLESS);"endless_locked"->endlessHint=true;else->vm.screen(destination)}},endless="endless" in c.unlocks)
      }
     }
     Text(when(c.outcome){Outcome.VICTORY->"Контракт выполнен";Outcome.DEFEAT->"КОНТРАКТ ПРОВАЛЕН";else->if(u.shift?.finished==false)"Смена в работе"else if(u.shift?.finished==true)"Готовы к следующему дню"else "Команда ждёт приказа"},color=PaperDark,fontSize=13.sp)
@@ -38,6 +39,7 @@ import com.capeops.engine.model.*
   LeagueBanner(c,{vm.screen("districts")})
 
  }
+ if(cheats && BuildConfig.ENABLE_CHEATS)CheatsDialog(u,vm){cheats=false}
  if(endlessHint)AlertDialog(onDismissRequest={endlessHint=false},containerColor=Panel,title={Text("Бесконечная смена")},text={Text("Достигните 250 REP, чтобы открыть этот режим. Текущая кампания уже продолжается без ограничения дней.")},confirmButton={TextButton(onClick={endlessHint=false}){Text("ПОНЯТНО")}})
  if(pendingMode!=null)AlertDialog(onDismissRequest={pendingMode=null},containerColor=Panel,title={Text(if(pendingMode==Mode.CONTRACT)"Сбросить текущий прогресс?"else"Начать бесконечную смену?")},text={Text("Все герои, опыт, деньги, репутация, улучшения агентства, уровень штаба и архив текущей игры будут сброшены. Начнёте с трёх героев первого уровня.")},confirmButton={TextButton(onClick={vm.newGame(pendingMode!!);pendingMode=null}){Text("НАЧАТЬ ЗАНОВО")}},dismissButton={TextButton(onClick={pendingMode=null}){Text("ОТМЕНА")}})
 }

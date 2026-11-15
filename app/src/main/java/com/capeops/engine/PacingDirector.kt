@@ -18,7 +18,7 @@ object PacingDirector {
    val cfg=original.copy(id="d${c.day}_call_$i",wait=if(c.day<=2)28.0 else original.wait,execution=original.execution.coerceAtMost(if(c.day==1)8.0 else 12.0))
    Mission(cfg,3.0+i*(intake-11.0)/(count-1))
   }
-  return ShiftPlan(duration,intake,BossIntel.schedule(c,CityProgress.assign(calls,CityProgress.peak(c),c.defeatedDistrictBosses).map{it.copy(config=DistrictBalance.tune(it.config))}))
+  return ShiftPlan(duration,intake,BossIntel.schedule(c,CityProgress.assign(calls,CityProgress.peak(c),c.defeatedDistrictBosses,c.cheatZone?.takeIf{"districts" in c.cheatUnlocks}).map{it.copy(config=DistrictBalance.tune(it.config))}))
  }
  fun migrate(s: ShiftState,c: CampaignState): ShiftState {
   if(s.finished || s.pacingVersion>=1 || s.isBossEncounter)return s

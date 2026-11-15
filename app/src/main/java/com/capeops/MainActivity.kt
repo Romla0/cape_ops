@@ -47,7 +47,7 @@ class MainActivity: ComponentActivity(){
      val pressed=event.changes.filter{it.pressed}
      if(origin==null && pressed.size==3 && pressed.all{it.position.y<top})origin=pressed.associate{it.id to it.position}
      val starts=origin
-     if(!fired && starts!=null && pressed.size==3 && pressed.all{p->starts[p.id]?.let{p.position.y-it.y>distance}==true}){
+     if(BuildConfig.ENABLE_CHEATS && !fired && starts!=null && pressed.size==3 && pressed.all{p->starts[p.id]?.let{p.position.y-it.y>distance}==true}){
       debugMenu=true;vm.pause();fired=true;event.changes.forEach{it.consume()}
      }
     }while(event.changes.any{it.pressed})
@@ -76,7 +76,7 @@ class MainActivity: ComponentActivity(){
  if(u.screen=="menu")PlayAction(u,vm)
  if(u.screen !in setOf("shift","boss"))AgencyNavigation(u.screen,vm::screen)
  }
- if(debugMenu)AlertDialog(onDismissRequest={debugMenu=false},title={Text("МЕНЮ РАЗРАБОТЧИКА")},text={Column{
+ if(debugMenu && BuildConfig.ENABLE_CHEATS)AlertDialog(onDismissRequest={debugMenu=false},title={Text("МЕНЮ РАЗРАБОТЧИКА")},text={Column{
   TextButton(onClick={vm.campaign{it.copy(unlocks=it.unlocks+"endless")}}){Text("Открыть бесконечную смену")}
   TextButton(enabled=u.shift?.finished!=false,onClick={vm.campaign{it.copy(cash=it.cash+1000)}}){Text("Добавить $1000 на базу")}
   TextButton(enabled=u.shift?.finished!=false,onClick={vm.campaign{it.copy(reputation=it.reputation+50,cityReputation=maxOf(it.cityReputation,it.reputation+50))}}){Text("Добавить 50 REP на базу")}

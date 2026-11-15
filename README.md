@@ -13,7 +13,9 @@ Use JDK 17 or newer, Android SDK platform 36 and Build Tools installed by Gradle
 
 Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Play — current 2.7.2 rules
+## Play — current 2.7.3 rules
+
+2.7.3 adds a prototype burger-menu cheat panel for cash, reputation, all heroes, boss dossiers/battles and any district. Existing hero XP and actual boss victories remain intact. Choose a district between shifts. Build with `-PenableCheats=false` to disable this panel, its handlers and the legacy developer gesture menu; saved lock-bypass flags are ignored in that build. Default is enabled for this prototype. Full commands and behavior: [Cheat build flag](docs/V2_7_3_CHEATS.md).
 
 2.7.2 supersedes earlier rules where they differ: first boss at 100 REP; each victory saves the next target at actual post-victory REP +100 (at least its sequential floor). Boss fights show a live narrative and reactive arena. Successful stages continue automatically with informational phase notices. Hero growth uses five fixed rows with green plus buttons; empty slots filter the existing collection to healthy unassigned hires. Full reset clears agency and hero upgrades. Three manual early closures end the run; ordinary debt/safety failures still do not. Medkits are available on the injured hero's front card and synchronize live shift and saved roster. See [2.7.2 notes](docs/V2_7_2_RELEASE_NOTES.md).
 

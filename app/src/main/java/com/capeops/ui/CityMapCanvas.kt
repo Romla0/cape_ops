@@ -19,7 +19,7 @@ import kotlin.math.*
 
 /** One district fills the viewport; ground, buildings, routes and pins share the same projection. */
 @Composable fun CityMapCanvas(s: ShiftState,onMission:(String)->Unit,modifier: Modifier=Modifier,onPreview:()->Unit={}){
- val zone=BossFlow.current(s.defeatedDistrictBosses)
+ val zone=BossFlow.current(s)
  val visible=s.missions.filter{MissionMath.visible(it,s.elapsed) && (it.config.cityZone?:zone)==zone}
  val slots=remember(zone){mutableMapOf<String,Int>()}
  val layer=rememberGraphicsLayer()
@@ -70,7 +70,7 @@ import kotlin.math.*
   visible.forEach{m->val point=positions.getValue(m.config.id);val boss=m.config.id.startsWith("district_boss:")
    Column(Modifier.offset(x=width*point.x-36.dp,y=height*point.y-24.dp).width(72.dp).semantics{contentDescription=m.config.title}.clickable{onMission(m.config.id)},horizontalAlignment=Alignment.CenterHorizontally){
     Box(Modifier.size(48.dp),contentAlignment=Alignment.TopEnd){
-     if(boss)Text(if(s.reputation>=BossFlow.requiredRep(s,zone))"!"else"🔒",Modifier.background(Panel,RoundedCornerShape(5.dp)).padding(2.dp),color=Amber,fontSize=12.sp)
+     if(boss)Text(if("bosses" in s.cheatUnlocks || s.reputation>=BossFlow.requiredRep(s,zone))"!"else"🔒",Modifier.background(Panel,RoundedCornerShape(5.dp)).padding(2.dp),color=Amber,fontSize=12.sp)
      else if(m.config.intelTarget!=null)Text("◆",color=Amber,fontSize=14.sp)
     }
     Text(if(boss)if(s.awaitingBoss)"ЯРОСТЬ"else"Босс"else "${ceil(m.remaining).toInt()} с",Modifier.background(Bg.copy(alpha=.94f),RoundedCornerShape(5.dp)).padding(horizontal=5.dp,vertical=2.dp),color=if(boss)Amber else Paper,fontSize=12.sp,lineHeight=14.sp)

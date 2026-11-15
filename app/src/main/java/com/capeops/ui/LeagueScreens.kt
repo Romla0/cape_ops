@@ -52,8 +52,8 @@ import com.capeops.engine.model.*
        }
       }
      }
-     Text("ПРЕДЫСТОРИЯ",color=Cyan,fontSize=11.sp);Text(if(won)boss.origin else "Предстоит узнать. История раскроется после победы над противником.",color=Paper,fontSize=14.sp,lineHeight=21.sp)
-     Text("ХАРАКТЕР",color=Cyan,fontSize=11.sp);Text(if(won)boss.personality else "Предстоит узнать.",color=Paper,fontSize=14.sp,lineHeight=21.sp)
+     Text("ПРЕДЫСТОРИЯ",color=Cyan,fontSize=11.sp);Text(if(won || "bosses" in c.cheatUnlocks)boss.origin else "Предстоит узнать. История раскроется после победы над противником.",color=Paper,fontSize=14.sp,lineHeight=21.sp)
+     Text("ХАРАКТЕР",color=Cyan,fontSize=11.sp);Text(if(won || "bosses" in c.cheatUnlocks)boss.personality else "Предстоит узнать.",color=Paper,fontSize=14.sp,lineHeight=21.sp)
      if(known){Text("БОЕВОЙ ПРОФИЛЬ",color=Cyan,fontSize=11.sp);Text(boss.combat,color=Paper,fontSize=14.sp,lineHeight=21.sp);Text("Контрсилы: "+boss.villain.weaknessPowerTags.joinToString{it.label()},color=Cyan,fontSize=13.sp)}
      if(gate!=null && !won)Text(gate,color=Amber,fontSize=13.sp)
     }

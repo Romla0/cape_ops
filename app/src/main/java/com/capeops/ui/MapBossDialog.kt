@@ -21,8 +21,8 @@ fun bossMapState(s: ShiftState,c: CampaignState): ShiftState {
  val ready=s.heroes.count{it.id in c.active && HeroRules.deployable(it)}
  val reason=BossFlow.mapGate(c,s)
  AlertDialog(onDismissRequest=onClose,containerColor=Panel,title={Text(boss.villain.name,color=Paper)},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
-  BossPortrait(boss.villain.id,boss.villain.name,c.reputation>=BossFlow.requiredRep(c,zone),Modifier.fillMaxWidth().height(160.dp))
-  Text("Бой за ${zone.title} · ${BossFlow.requiredRep(c,zone)} REP",color=Cyan)
+  BossPortrait(boss.villain.id,boss.villain.name,DistrictBossEngine.portraitRevealed(c,zone),Modifier.fillMaxWidth().height(160.dp))
+  Text(if("bosses" in c.cheatUnlocks)"Бой за ${zone.title} · открыт читом"else"Бой за ${zone.title} · ${BossFlow.requiredRep(c,zone)} REP",color=Cyan)
   Text(if(BossFlow.enraged(c))"Босс в ярости. Обычных вызовов не будет до поединка."else"Когда репутации достаточно, босс вызывает команду. Если отложить бой на день после подготовки пятёрки, он придёт в ярость.",color=PaperDark)
   Text(reason?:"Все пятеро готовы. Можно принять вызов.",color=if(reason==null)Green else Amber)
  }},confirmButton={Button(onClick={onFight(zone)},enabled=reason==null,shape=RoundedCornerShape(12.dp)){Text("ПРИНЯТЬ ВЫЗОВ · 5/5")}},dismissButton={TextButton(onClick=if(c.active.size!=5)onTeam else onClose){Text(if(c.active.size!=5)"СОБРАТЬ КОМАНДУ"else"ЗАКРЫТЬ")}})
