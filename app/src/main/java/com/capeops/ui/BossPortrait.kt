@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.capeops.R
 fun bossPortraitResource(id: String): Int?=when(id){
+ "league_chancellor_vex"->R.drawable.boss_chancellor_vex
  "league_emperor_nox"->R.drawable.boss_emperor_nox
  "league_rust_admiral"->R.drawable.boss_rust_admiral
  "league_archon_silencer"->R.drawable.boss_archon_silencer

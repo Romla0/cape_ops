@@ -47,9 +47,13 @@
       "name": "Смотритель Ноль",
       "file": "app/src/main/res/drawable-nodpi/boss_sentinel_zero.png",
       "sha256": "8ad0e324a893f825da7024ab6236124420ae0f565f076dcf27035c1fb3b5e616"
+    },
+    {
+      "id": "league_chancellor_vex",
+      "name": "Канцлер Векс",
+      "file": "app/src/main/res/drawable-nodpi/boss_chancellor_vex.png",
+      "sha256": "a60bfdeea0dc96a6f2c9412d7a7bc4eb421f82a769e5b78b925ae9d7ed3a56a8"
     }
   ],
-  "missing": [
-    "league_chancellor_vex"
-  ]
+  "missing": []
 }
