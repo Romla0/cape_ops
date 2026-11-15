@@ -54,7 +54,7 @@ class MainActivity: ComponentActivity(){
    }
  },color=Bg){
  Column(Modifier.fillMaxSize().opsBackdrop(frame=false).safeDrawingPadding()){
- ResourceHeader(u)
+ if(u.screen !in setOf("shift","boss"))ResourceHeader(u)
  Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()){
  when(u.screen){
  "archive"->ArchiveScreen(u.campaign,vm::openArchived,vm::archiveBack)

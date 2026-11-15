@@ -15,14 +15,14 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 
-@Composable fun OperationsMenu(expanded: Boolean,archiveCount: Int,onDismiss:()->Unit,onOpen:(String)->Unit){
+@Composable fun OperationsMenu(expanded: Boolean,archiveCount: Int,onDismiss:()->Unit,onOpen:(String)->Unit,endless: Boolean=false){
  DropdownMenu(expanded=expanded,onDismissRequest=onDismiss,modifier=Modifier.width(304.dp),shape=RoundedCornerShape(18.dp),containerColor=Color(0xFF09262F),tonalElevation=0.dp,shadowElevation=14.dp){
   Column(Modifier.padding(horizontal=12.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
    Row(Modifier.fillMaxWidth().padding(horizontal=4.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
     Box(Modifier.size(5.dp).background(Cyan,CircleShape))
     Text("ОПЕРАЦИИ",color=PaperDark,fontSize=10.sp,letterSpacing=2.sp,fontWeight=FontWeight.Bold)
    }
-   OperationMenuButton("Лига Пустоты","Боссы и контроль районов","league",Purple){onDismiss();onOpen("districts")}
+   OperationMenuButton("Бесконечная смена",if(endless)"Новый забег без ограничения"else"Откроется при 250 REP","endless",if(endless)Cyan else PaperDark){onDismiss();onOpen(if(endless)"endless"else"endless_locked")}
    OperationMenuButton("Квесты","Скоро новые истории","quest",Cyan){onDismiss();onOpen("quests")}
    OperationMenuButton("Архив кампании","Завершённых смен: $archiveCount","archive",Amber){onDismiss();onOpen("archive")}
    OperationMenuButton("Сбросить прогресс","Начать новый контракт","reset",Red){onDismiss();onOpen("reset")}
@@ -51,6 +51,9 @@ import androidx.compose.ui.unit.*
       drawRoundRect(accent,Offset(w*.22f,h*.16f),Size(w*.6f,h*.72f),CornerRadius(2.dp.toPx()),style=stroke)
       drawRoundRect(accent,Offset(w*.37f,h*.06f),Size(w*.3f,h*.18f),CornerRadius(1.dp.toPx()))
       listOf(.42f,.58f,.74f).forEach{y->drawLine(accent,Offset(w*.37f,h*y),Offset(w*.68f,h*y),1.5.dp.toPx())}
+     }
+     "endless"->{
+      drawArc(accent,0f,330f,false,Offset(w*.04f,h*.3f),Size(w*.48f,h*.4f),style=stroke);drawArc(accent,180f,330f,false,Offset(w*.48f,h*.3f),Size(w*.48f,h*.4f),style=stroke)
      }
      "reset"->{
       drawArc(accent,40f,285f,false,Offset(w*.14f,h*.14f),Size(w*.72f,h*.72f),style=stroke)

@@ -66,7 +66,7 @@ import com.capeops.engine.model.*
   if(headquarters){
    if(running)Text("Аптечки и расширение доступны после смены",color=Amber,fontSize=12.sp)
    val hqLevel=AgencyEngine.hqLevel(c)
-   HeadquartersScene(hqLevel,Modifier.fillMaxWidth().height(220.dp))
+   HeadquartersScene(hqLevel,Modifier.fillMaxWidth().height(170.dp))
    Text("ШТАБ-КВАРТИРА · $hqLevel/5",color=Paper,fontFamily=condensedFont(),fontSize=22.sp)
    Text(AgencyEngine.hqFeature(hqLevel),color=Cyan,fontSize=14.sp,lineHeight=20.sp)
    AgencyEngine.hqPrice(c)?.let{cost->
@@ -110,13 +110,13 @@ import com.capeops.engine.model.*
     Surface(color=Panel,shape=RoundedCornerShape(16.dp)){
      Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
       Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+       AgencyArtPanel(department.id,department.name,Modifier.size(92.dp))
        Column(Modifier.weight(1f)){
         Text(department.name,color=Paper,fontSize=18.sp,lineHeight=22.sp,fontWeight=FontWeight.Bold)
         Text(department.purpose,color=PaperDark,fontSize=12.sp,lineHeight=17.sp)
        }
        Text("$level/3",color=if(level>0)Cyan else PaperDark,fontSize=14.sp,fontWeight=FontWeight.Bold)
       }
-      AgencyArtPanel(department.id,department.name)
       Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){repeat(3){i->Box(Modifier.weight(1f).height(4.dp).background(if(i<level)Cyan else Bg,RoundedCornerShape(3.dp)))}}
       if(level>0)Text("Сейчас: "+AgencyEngine.effect(department.id,level),color=Cyan,fontSize=13.sp,lineHeight=19.sp)
       if(price!=null){
@@ -134,9 +134,9 @@ import com.capeops.engine.model.*
  }
 }
 
-@Composable private fun AgencyArtPanel(id: String,label: String){
+@Composable private fun AgencyArtPanel(id: String,label: String,modifier: Modifier=Modifier.fillMaxWidth().height(120.dp)){
  val art=when(id){"training"->R.drawable.agency_training;"tech"->R.drawable.agency_tech;"media"->R.drawable.agency_media;"helicopters"->R.drawable.agency_helicopters;"negotiator"->R.drawable.agency_negotiator;"recovery"->R.drawable.agency_recovery;"medkits"->R.drawable.agency_medkits;else->R.drawable.agency_expansion}
- Image(gameArtPainter(art),"Иллюстрация: $label",Modifier.fillMaxWidth().aspectRatio(1.3f).background(Bg,RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).border(1.dp,Cyan.copy(alpha=.25f),RoundedCornerShape(12.dp)),contentScale=ContentScale.Fit)
+ Image(gameArtPainter(art),"Иллюстрация: $label",modifier.background(Bg,RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).border(1.dp,Cyan.copy(alpha=.25f),RoundedCornerShape(12.dp)),contentScale=ContentScale.Fit)
 }
 
 @Composable private fun AgencySectionTabs(headquarters: Boolean,onSelect:(Boolean)->Unit){

@@ -46,10 +46,7 @@ fun DiceOutcome.label()=when(this){
     Text(actorLine,color=color,fontSize=17.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.Bold)
     Text(if(dilemma!=null)when{success->"Выбранный план сработал. Команда продолжает операцию.";partial->"План помог лишь частично. Дальше потребуется больше осторожности.";else->"Выбранный план не сработал. Положение команды осложнилось."}else com.capeops.data.EventStories.description(mission,outcome),color=PaperDark,fontSize=15.sp,lineHeight=22.sp)
     mission.config.intelTarget?.let{target->val before=s.bossIntel[target]?:0;val after=preview.bossIntel[target]?:0;Text(if(after>before)"Получен фрагмент досье: ${com.capeops.data.VoidLeague.get(target).villain.name} · $after/3"else"Разведданные не добыты. Новый шанс появится на следующих вызовах.",color=if(after>before)Cyan else PaperDark,fontSize=13.sp)}
-    val context=androidx.compose.ui.platform.LocalContext.current
-    val outcomeArt=remember(presentation){context.resources.getIdentifier(presentation.art,"drawable",context.packageName)}
-    if(outcomeArt!=0)Image(gameArtPainter(outcomeArt),"Исход: ${presentation.name}",Modifier.fillMaxWidth().aspectRatio(2.4f),contentScale=androidx.compose.ui.layout.ContentScale.Fit)
-    event?.injuredHeroId?.let{id->SystemArtImage("system_hero_injury","Помощь раненому герою");Text("${s.heroes.firstOrNull{it.id==id}?.name?:"Герой"}: травма, требуется лечение.",color=Red,fontSize=13.sp)}
+    event?.injuredHeroId?.let{id->Text("Итог: ${s.heroes.firstOrNull{it.id==id}?.name?:"Герой"} получил травму; потребуется лечение.",color=PaperDark,fontSize=13.sp)}
     if(event!=null && (event.cashDelta!=0 || event.reputationDelta!=0))Text("${if(event.cashDelta>=0)"+"else""}$${event.cashDelta}  ·  ${if(event.reputationDelta>=0)"+"else""}${event.reputationDelta} REP",color=color,fontSize=14.sp)
     }
     Button(onClick=onAccept,modifier=Modifier.fillMaxWidth().heightIn(min=50.dp),shape=androidx.compose.foundation.shape.RoundedCornerShape(12.dp),colors=ButtonDefaults.buttonColors(containerColor=color,contentColor=Bg)){Text("ПОНЯТНО")}

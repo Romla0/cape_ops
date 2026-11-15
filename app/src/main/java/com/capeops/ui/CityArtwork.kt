@@ -31,11 +31,11 @@ fun DrawScope.cityZonePath(area: CityArea): Path {
 fun DrawScope.drawCity(sweep: Float){CityRenderer(this).draw()}
 
 /** A miniature architectural model, rather than a repeated set of tower icons. */
-private class CityRenderer(val scope: DrawScope){
+private class CityRenderer(val scope: DrawScope,val district: CityZone?=null){
  val size get()=scope.size
- val scale get()=min(size.width/230f,size.height/135f)
+ val scale get()=if(district!=null)min(size.width/58f,size.height/84f)else min(size.width/230f,size.height/135f)
  val edge=Color(0xFF71B7B0);val dim=Color(0xFF245258)
- fun p(u: Float,v: Float,z: Float=0f): Offset{val q=cityPoint(u,v);return Offset(q.x*size.width-z*scale*.35f,q.y*size.height-z*scale)}
+ fun p(u: Float,v: Float,z: Float=0f): Offset{val q=if(district!=null)districtPointInViewport(size.width,size.height,u,v)else cityPoint(u,v).let{Offset(it.x*size.width,it.y*size.height)};return Offset(q.x-z*scale*.35f,q.y-z*scale)}
  fun points(u: Float,v: Float,w: Float,d: Float)=listOf(Offset(u,v),Offset(u+w,v),Offset(u+w,v+d),Offset(u,v+d))
  fun polygon(pts: List<Offset>,fill: Color,line: Color?=null,width: Float=.16f)=with(scope){
    val path=Path().apply{pts.forEachIndexed{i,q->if(i==0)moveTo(q.x,q.y)else lineTo(q.x,q.y)};close()}
@@ -98,6 +98,36 @@ private class CityRenderer(val scope: DrawScope){
    polygon(listOf(p(u+3.4f,v+4),p(u+5.4f,v+4),p(u+4.5f,v+4,7f)),Color(0xFF4D8D83),edge)
    for(i in 0..3){tree(u+1+i*2.3f,v+.7f);tree(u+1+i*2.3f,v+7.3f)}
  }
+ fun drawDistrict()=with(scope){
+   drawRect(Brush.verticalGradient(listOf(Color(0xFF082B33),Color(0xFF031D25))))
+   val border=listOf(Offset(-2f,-2f),Offset(52f,-2f),Offset(52f,77f),Offset(-2f,77f))
+   ground(border.map{it+Offset(0f,1f)},Color(0xFF08232C),Color(0xFF28717A))
+   ground(border,Color(0xFF164047),Color(0xFF47928E))
+   // Broad, legible roads; every district has a different deterministic architectural rhythm.
+   for(u in listOf(7.5f,25f,42.5f))line(p(u,0f),p(u,75f),Color(0xFF082D36),2.1f)
+   for(v in listOf(17f,35f,53f,66f))line(p(0f,v),p(50f,v),Color(0xFF082D36),2.2f)
+   for(v in 3..73 step 5)for(u in listOf(7.5f,42.5f))line(p(u,v.toFloat()),p(u,v+1.4f),Color(0xFF80AD9D).copy(alpha=.35f),.13f)
+   val seed=district!!.ordinal
+   for(row in 0..7)for(col in 0..5){
+    val u=1f+col*8.3f;val v=1f+row*8.5f
+    if(row>=7 && col in 2..3)continue
+    if(row==0 && col in 2..3)continue
+    if(col==2 || col==3){if(row in listOf(2,4,6))continue}
+    val height=1.6f+((row*13+col*7+seed*3)%7)*.42f
+    block(u,v,5.5f,5.8f,height,(row+col+seed)%4)
+    // Rooftop plant and warm windows add depth without depending on tiny labels.
+    if((row+col+seed)%3==0)block(u+1.3f,v+1.3f,1.8f,2f,height+.5f,2,false)
+    for(window in 0..2)line(p(u+.7f+window*1.6f,v+5.82f,height*.6f),p(u+1.45f+window*1.6f,v+5.82f,height*.6f),Color(0xFF8ED9CC).copy(alpha=.55f),.3f)
+   }
+   // Dispatch plaza and headquarters remain stable landmarks as calls move around them.
+   rect(18.5f,3f,13f,10f,Color(0xFF1A4B51),Color(0xFF397E7D))
+   for(i in 0..3){tree(19.5f+i*3.6f,3.8f);tree(19.5f+i*3.6f,12f)}
+   rect(18f,65f,14f,9f,Color(0xFF20525A),Color(0xFF4D9994))
+   block(20f,66f,10f,6f,2.5f,1)
+   rect(21f,67f,8f,1f,Color(0xFF68D8CB),z=2.6f)
+   for(i in 0..4)tree(2f+i*11.5f,74.5f)
+ }
+
  fun draw()=with(scope){
    drawRect(Brush.verticalGradient(listOf(Color(0xFF042832),Color(0xFF021821))))
    for(i in 0..110 step 4){line(p(i.toFloat(),-10f),p(i.toFloat(),110f),dim.copy(alpha=.12f),.08f);line(p(-10f,i.toFloat()),p(110f,i.toFloat()),dim.copy(alpha=.12f),.08f)}
@@ -175,3 +205,11 @@ fun DrawScope.drawIncidentIcon(icon: IncidentIcon,c: Offset,r: Float,color: Colo
         }
     }
 }
+
+
+/** Portrait district model with uniform world units: resize never flattens streets or buildings. */
+fun districtPointInViewport(width: Float,height: Float,u: Float,v: Float): Offset {
+ val unit=min(width/58f,height/84f)
+ return Offset(width/2+(u-25f+(v-37.5f)*.06f)*unit,height/2+(v-37.5f-(u-25f)*.1f)*unit)
+}
+fun DrawScope.drawDistrict(zone: CityZone){CityRenderer(this,zone).drawDistrict()}

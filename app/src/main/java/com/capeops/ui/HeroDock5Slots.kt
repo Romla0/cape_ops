@@ -19,9 +19,9 @@ import com.capeops.engine.AgencyEngine
 import com.capeops.engine.model.*
 import kotlinx.coroutines.delay
 
-private fun actionSpeech(h: Hero)=if(h.intercepted)"Меня перехватили!"else when(h.deployment){
- DeploymentState.RETURNING->"Возвращаюсь!"
- DeploymentState.EN_ROUTE->"Уже в пути!"
+private fun actionSpeech(h: Hero,variant: Int=0)=if(h.intercepted)"Меня перехватили!"else when(h.deployment){
+ DeploymentState.RETURNING->listOf("Возвращаюсь!","Еду на базу.","Держу курс на штаб.","Скоро буду дома.","Обратный маршрут принят.")[variant.mod(5)]
+ DeploymentState.EN_ROUTE->listOf("Уже в пути!","Вызов принят. Выдвигаюсь.","Направляюсь к цели.","Маршрут вижу. Поехали!","На связи. Иду на вызов.")[variant.mod(5)]
  DeploymentState.EXECUTING->"На месте."
  DeploymentState.RESTING->"Передышка…"
  DeploymentState.READY->"Снова готов!"
@@ -36,7 +36,7 @@ private fun actionSpeech(h: Hero)=if(h.intercepted)"Меня перехвати�
   val changed=heroes.firstOrNull{previous.containsKey(it.id) && previous[it.id]!=it.deployment}
   heroes.forEach{previous[it.id]=it.deployment}
   val now=android.os.SystemClock.elapsedRealtime()
-  if(changed!=null && now-spokenAt>=5000){speechHero=changed.id;speech=actionSpeech(changed);spokenAt=now}
+  if(changed!=null && now-spokenAt>=5000){speechHero=changed.id;speech=actionSpeech(changed,(spokenAt/100L+changed.id.hashCode()).toInt());spokenAt=now}
  }
  LaunchedEffect(spokenAt){if(speechHero!=null){delay(1700);speechHero=null}}
  val transition=rememberInfiniteTransition(label="hero activity")

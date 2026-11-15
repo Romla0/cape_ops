@@ -13,7 +13,9 @@ Use JDK 17 or newer, Android SDK platform 36 and Build Tools installed by Gradle
 
 Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Play — current 2.7.0 rules
+## Play — current 2.7.1 rules
+
+The 2.7.1 interface update uses a single close-up portrait district map, removes resource/journal/call counters from the shift, puts End Day at the top, uses compact agency illustrations and explicit hero info/assignment dialogs. Endless is in the burger; League is only the Game banner. Each result shows one event illustration. Details: [2.7.1 notes](docs/V2_7_1_RELEASE_NOTES.md).
 
 The latest implementation supersedes historical notes below. See [2.7.0 release notes](docs/V2_7_0_RELEASE_NOTES.md) for the complete current behavior.
 
