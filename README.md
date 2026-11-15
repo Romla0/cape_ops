@@ -131,3 +131,5 @@ Current Android handoff: [2.4.1 release notes](docs/V2_4_1_RELEASE_NOTES.md).
 Shift and report readability: [2.4.3 notes](docs/V2_4_3_RELEASE_NOTES.md).
 
 Current build: [2.5.0 notes](docs/V2_5_0_RELEASE_NOTES.md). Art handoff: [all event prompts](docs/EVENT_ART_CATALOG.md), [five headquarters levels](docs/HEADQUARTERS_ART_PROMPTS.md). Eight boss portraits are imported; Chancellor Vex remains awaiting artwork. Validation: 154 passing JVM tests and isolated native UI scenarios.
+
+Version 2.5.1: operations menu uses illustrated, accent-framed buttons for Void League, quests and archive. Native QA verified all three routes and compact-screen layout. Gameplay and saves are unchanged.

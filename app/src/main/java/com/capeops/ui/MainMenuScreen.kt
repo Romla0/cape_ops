@@ -23,12 +23,8 @@ import com.capeops.engine.model.*
     Text("ДИСПЕТЧЕРСКАЯ СЛУЖБА",color=PaperDark,fontSize=10.sp,letterSpacing=1.sp)
    }
    Box{
-    IconButton(onClick={menu=true},modifier=Modifier.size(48.dp).background(Panel,RoundedCornerShape(12.dp))){Text("☰",color=Paper,fontSize=23.sp)}
-    DropdownMenu(expanded=menu,onDismissRequest={menu=false}){
-     DropdownMenuItem(text={Text("Лига Пустоты · Боссы")},onClick={menu=false;vm.screen("districts")})
-     DropdownMenuItem(text={Text("Квесты")},onClick={menu=false;vm.screen("quests")})
-     DropdownMenuItem(text={Text("Архив кампании (${c.archive.size})")},onClick={menu=false;vm.openArchive()})
-    }
+    OperationsMenuToggle(menu){menu=!menu}
+    OperationsMenu(menu,c.archive.size,{menu=false}){destination->if(destination=="archive")vm.openArchive()else vm.screen(destination)}
    }
   }
   Surface(color=Panel,shape=RoundedCornerShape(14.dp)){
