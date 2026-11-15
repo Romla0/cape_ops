@@ -42,7 +42,7 @@ private data class CityPin(val missions: List<Mission>,val point: Offset)
     fun screen(q: Offset): Offset {val p=MapCameraMath.project(q.x*ww,q.y*hh,ww,hh,camera);return Offset(p.x/ww.coerceAtLeast(1f),p.y/hh.coerceAtLeast(1f))}
     fun focusAreas(areas: List<CityArea>){
        val points=areas.flatMap{area->listOf(cityPoint(area.x,area.y),cityPoint(area.x+area.w,area.y),cityPoint(area.x,area.y+area.d),cityPoint(area.x+area.w,area.y+area.d))}.map{MapPoint(it.x*ww,it.y*hh)}
-       camera=MapCameraMath.fit(points,ww,hh,with(density){26.dp.toPx()},with(density){64.dp.toPx()})
+       camera=MapCameraMath.fit(points,ww,hh,with(density){26.dp.toPx()},with(density){if(openZones.size>1)64.dp.toPx()else 16.dp.toPx()})
     }
     fun focusOpen(){focusAreas(cityAreas.filter{it.zone in openZones})}
     fun focusZone(zone: CityZone){focusAreas(cityAreas.filter{it.zone==zone})}
@@ -97,11 +97,10 @@ private data class CityPin(val missions: List<Mission>,val point: Offset)
           if(g.missions.size==1)drawIncidentIcon(incidentIcon(m.config),q,9.dp.toPx(),color)
        }
     }
-    cityAreas.forEach{area->if(area.zone !in openZones){val q=screen(cityPoint(area.center.x,area.center.y))
+    cityAreas.forEach{area->if(area.zone !in openZones && height>=280.dp){val q=screen(cityPoint(area.center.x,area.center.y))
        Column(Modifier.offset(x=width*q.x-42.dp,y=height*q.y-18.dp).width(84.dp).background(Bg.copy(alpha=.83f)).clickable{onPreview();locked=area.zone}.padding(3.dp),horizontalAlignment=Alignment.CenterHorizontally){
           Text(area.zone.title.uppercase(),color=Paper,fontSize=12.sp,lineHeight=14.sp,maxLines=1)
-          Text("🔒 ${area.zone.requiredRep} REP",color=PaperDark,fontSize=11.sp,lineHeight=13.sp,maxLines=1)
-          Text("Победите босса",color=PaperDark,fontSize=9.sp,lineHeight=11.sp,maxLines=1)
+          Text("🔒 ${area.zone.requiredRep} REP · босс",color=PaperDark,fontSize=10.sp,lineHeight=13.sp,maxLines=1)
        }
     }}
     groups.forEach{g->val m=g.missions.first();val q=g.point
@@ -110,7 +109,7 @@ private data class CityPin(val missions: List<Mission>,val point: Offset)
              if(g.missions.size>1)Text("${g.missions.size}",color=Paper,fontSize=16.sp)
              else Text(m.config.tier,Modifier.align(Alignment.TopEnd).background(Panel).padding(horizontal=3.dp),color=Amber,fontSize=12.sp)
           }
-          Text(clock(g.missions.minOf{it.remaining}),Modifier.background(Bg.copy(alpha=.9f)).padding(horizontal=3.dp),color=Paper,fontSize=12.sp,lineHeight=14.sp)
+          Text("${ceil(g.missions.minOf{it.remaining}).toInt()} с",Modifier.background(Bg.copy(alpha=.9f)).padding(horizontal=3.dp),color=Paper,fontSize=12.sp,lineHeight=14.sp)
        }
     }
     val home=screen(cityPoint(cityHq.x,cityHq.y))
@@ -124,9 +123,14 @@ private data class CityPin(val missions: List<Mission>,val point: Offset)
           Text("$side ${missions.size} • ${first.config.cityZone?.title?:"Вызов"}",color=Amber,fontSize=11.sp)
        }
     }
-    Row(Modifier.align(Alignment.BottomCenter).horizontalScroll(rememberScrollState()).padding(6.dp).background(Panel.copy(alpha=.96f)),verticalAlignment=Alignment.CenterVertically){
-       TextButton(onClick={focusOpen()}){Text("Все районы",fontSize=11.sp)}
-       cityAreas.filter{it.zone in openZones}.sortedBy{it.zone.requiredRep}.forEach{area->TextButton(onClick={focusZone(area.zone)}){Text(area.zone.title,fontSize=11.sp)}}
+    if(openZones.size==1){
+     val zone=openZones.first()
+     TextButton(onClick={focusZone(zone)},modifier=Modifier.align(Alignment.TopEnd).padding(6.dp).background(Panel.copy(alpha=.94f),androidx.compose.foundation.shape.RoundedCornerShape(10.dp)),contentPadding=PaddingValues(horizontal=10.dp,vertical=5.dp)){
+      Text(zone.title,color=Cyan,fontSize=12.sp)
+     }
+    }else Row(Modifier.align(Alignment.BottomCenter).horizontalScroll(rememberScrollState()).padding(6.dp).background(Panel.copy(alpha=.96f)),verticalAlignment=Alignment.CenterVertically){
+     TextButton(onClick={focusOpen()}){Text("Все районы",fontSize=12.sp)}
+     cityAreas.filter{it.zone in openZones}.sortedBy{it.zone.requiredRep}.forEach{area->TextButton(onClick={focusZone(area.zone)}){Text(area.zone.title,fontSize=12.sp)}}
     }
 
 

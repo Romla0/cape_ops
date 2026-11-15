@@ -15,7 +15,7 @@ Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Play
 
-Version 2.4.2 starts a new contract with $0 and three weak common heroes at level 1. Bottom tabs are Agency, Play and Deck; Quests is a small icon on Play. The animated green Play action exists only on Play. Agency contains upgrades and headquarters expansion. Deck lists owned heroes immediately and keeps unhired characters under an expandable section. Select 1–5 heroes for a shift; the dock retains five slots. Rare / epic / legendary recruits start at levels 3 / 6 / 9. All 13 portraits and biographies are included. Aegis and Chronos are green mythic S recruits ($6400, level 9); legendary A recruits remain gold ($3200, level 9). Only incidental origin details are redacted in hero dossiers.
+Version 2.4.3 starts a new contract with $0 and three weak common heroes at level 1. Bottom tabs are Agency, Play and Deck; Quests is a small icon on Play. The animated green Play action exists only on Play. Agency contains upgrades and headquarters expansion. Deck lists owned heroes immediately and keeps unhired characters under an expandable section. Select 1–5 heroes for a shift; the dock retains five slots. Rare / epic / legendary recruits start at levels 3 / 6 / 9. All 13 portraits and biographies are included. Aegis and Chronos are green mythic S recruits ($6400, level 9); legendary A recruits remain gold ($3200, level 9). Only incidental origin details are redacted in hero dossiers.
 
 The starter district fits entirely on screen. District buttons fit each region; edge indicators open events outside the current view. Tap a mission once to see its complete dispatch screen. New districts require 50 / 100 / 150 / 200 / 250 / 300 / 350 / 400 reputation and their own defeated Void League boss. Control remains unlocked after later reputation losses. Reinforcements are prohibited; phase two uses the original surviving squad.
 
@@ -126,3 +126,5 @@ See `docs/V2_4_RELEASE_NOTES.md` for current gameplay, migration and verificatio
 Boss entry requires five healthy compatible heroes. Losing costs 15 REP and locks retry until one naturally completed normal shift; early closure does not clear it. Boss settlement is idempotent and does not pay payroll or advance the calendar. Current verification: 132 passing JVM tests plus isolated Android UI checks.
 
 Current Android handoff: [2.4.1 release notes](docs/V2_4_1_RELEASE_NOTES.md).
+
+Shift and report readability: [2.4.3 notes](docs/V2_4_3_RELEASE_NOTES.md).

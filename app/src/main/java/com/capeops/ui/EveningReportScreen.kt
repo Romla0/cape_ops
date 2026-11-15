@@ -1,74 +1,86 @@
 package com.capeops.ui
-
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import com.capeops.*
-import com.capeops.engine.ReportMath
-import com.capeops.engine.ArchiveMath
+import com.capeops.engine.*
 import com.capeops.engine.model.*
-
-@Composable private fun ReportLine(label: String,value: String,color: Color=Color.White){
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-        Text(label,color=Color.Gray,fontSize=12.sp,lineHeight=17.sp,modifier=Modifier.weight(1f))
-        Text(value,color=color,style=Numbers.copy(fontSize=14.sp,lineHeight=18.sp))
-    }
+private fun money(v: Int)=(if(v<0)"−" else "")+"$"+kotlin.math.abs(v.toLong())
+private fun signed(v: Int)=(if(v>0)"+" else if(v<0)"−" else "")+kotlin.math.abs(v.toLong())
+@Composable private fun ReportLine(label: String,value: String,color: Color=Paper){
+ Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically){
+  Text(label,color=PaperDark,fontSize=14.sp,lineHeight=19.sp,modifier=Modifier.weight(1f))
+  Text(value,color=color,fontSize=16.sp,fontWeight=FontWeight.Medium)
+ }
 }
-private fun signed(value: Int)=if(value>0)"+$value" else "$value"
-
 @Composable fun EveningReportScreen(u: GameUi,vm: GameViewModel){
     val s=u.shift?:return
     val c=u.campaign.archive.find{it.day==u.campaign.day && it.mode==u.campaign.mode}?.let{ArchiveMath.view(it)}?:u.campaign
     EveningReportContent(c,s,{vm.screen("journal")},{vm.screen("menu")},if(c.outcome==Outcome.PLAYING)({vm.screen("menu")})else null,vm::openArchive)
 }
 @Composable fun EveningReportContent(c: CampaignState,s: ShiftState,onJournal:()->Unit,onExit:()->Unit,
-    onNext:(()->Unit)?=null,onArchive:(()->Unit)?=null,archived: Boolean=false){
-    val report=ReportMath.settlement(c,s)
-    val ignored=ReportMath.journal(s).count{it.type==ShiftEventType.MISSION_IGNORED}
-    val failed=(s.failures-ignored).coerceAtLeast(0)
-    Column(Modifier.fillMaxSize().opsBackdrop().verticalScroll(rememberScrollState()).padding(22.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
-        Text(if(archived)"ОТЧЁТ В АРХИВЕ" else "ВЕЧЕРНИЙ ОТЧЁТ",color=Cyan,style=MaterialTheme.typography.headlineSmall)
-        Text("ДЕНЬ ${c.day} • ${if(report.perfect)"ИДЕАЛЬНАЯ СМЕНА" else "СМЕНА ЗАВЕРШЕНА"}",color=Amber,fontSize=12.sp)
-        if(s.endedEarly)Text("День завершён досрочно на ${clock(s.elapsed)}. Незакрытые вызовы учтены как пропуски или провалы, зарплаты списаны полностью.",color=Amber,fontSize=14.sp,lineHeight=18.sp)
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-            listOf("УСПЕХ" to s.successes,"ПРОВАЛ" to failed,"ПРОПУЩЕНО" to ignored).forEachIndexed{i,(label,value)->
-                Column(horizontalAlignment=Alignment.CenterHorizontally){Text("$value",color=listOf(Green,Red,Amber)[i],style=Numbers.copy(fontSize=24.sp));Text(label,color=Color.Gray,fontSize=10.sp)}
-            }
-        }
-        Surface(color=Panel,shape=RoundedCornerShape(12.dp)){
-            Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-                ReportLine("На начало смены","$${report.openingCash}")
-                ReportLine("Доход с вызовов","+$${report.missionIncome}",Green)
-                ReportLine("Премия за идеальную смену","+$${report.bonusCash}",if(report.perfect)Green else Color.Gray)
-                ReportLine("Зарплаты всего ростера","−$${report.payroll}",Amber)
-                HorizontalDivider(color=Color.DarkGray)
-                ReportLine("Остаток после расчёта","$${c.cash}",if(c.cash>=0)Cyan else Red)
-            }
-        }
-        Surface(color=Panel,shape=RoundedCornerShape(12.dp)){
-            Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                ReportLine("Репутация","${c.reputation} REP",Cyan)
-                Text("Старт ${report.openingReputation} • Вызовы ${signed(report.missionReputation)} • Премия ${signed(report.bonusReputation)}",style=Numbers.copy(fontSize=11.sp,lineHeight=15.sp),color=Color.Gray)
-                ReportLine("Безопасность города","${c.safety.toInt()}%",if(c.safety>25)Green else Amber)
-                report.openingSafety?.let{before->Text(java.lang.String.format(java.util.Locale.US,"Со старта смены: %+.2f п.п.",c.safety-before),style=Numbers,color=Color.Gray)}
-                ReportLine("Дней в долгу","${c.debtDays} / 2",if(c.debtDays>0)Amber else Color.Gray)
-            }
-        }
-        val injured=c.roster.count{HeroStatus.INJURED in it.statuses};val stressed=c.roster.count{HeroStatus.STRESSED in it.statuses}
-        if(injured+stressed>0)Text("К утру: травмы $injured • стресс $stressed • лечение всего $${(injured+stressed)*250}",style=Numbers.copy(lineHeight=17.sp),color=Amber)
-        if(report.perfect)Text("Усталость снята со всего ростера.",color=Green,fontSize=12.sp)
-        if(c.outcome!=Outcome.PLAYING){
-            Text(if(c.outcome==Outcome.VICTORY)"КОНТРАКТ ВЫПОЛНЕН" else "АГЕНТСТВО ЗАКРЫТО",color=if(c.outcome==Outcome.VICTORY)Green else Red,style=MaterialTheme.typography.headlineSmall)
-            Text("Лицензия: ${c.alp} ALP • Ранг ${if(c.reputation>=500)"S" else if(c.reputation>=350)"B" else if(c.reputation>=250)"C" else "D"}",color=Amber)
-        }
-        OutlinedButton(onClick=onJournal,modifier=Modifier.fillMaxWidth()){Text("ЖУРНАЛ ВЫЗОВОВ")}
-        if(onNext!=null)Button(onClick=onNext,modifier=Modifier.fillMaxWidth()){Text("К ЭКРАНУ «ИГРАТЬ»")}
-        if(onArchive!=null)OutlinedButton(onClick=onArchive,modifier=Modifier.fillMaxWidth()){Text("АРХИВ КАМПАНИИ")}
-        TextButton(onClick=onExit){Text(if(archived)"К СПИСКУ СМЕН" else "ГЛАВНОЕ МЕНЮ / ALP МАГАЗИН")}
+ onNext:(()->Unit)?=null,onArchive:(()->Unit)?=null,archived: Boolean=false){
+ val report=ReportMath.settlement(c,s)
+ val ignored=ReportMath.journal(s).count{it.type==ShiftEventType.MISSION_IGNORED}
+ val failed=(s.failures-ignored).coerceAtLeast(0)
+ val delta=c.cash-report.openingCash
+ Column(Modifier.fillMaxSize().opsBackdrop(frame=false)){
+  Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal=20.dp,vertical=16.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
+   Text(if(archived)"АРХИВ • ДЕНЬ ${c.day}" else "ДЕНЬ ${c.day} ЗАВЕРШЁН",color=Cyan,fontSize=12.sp,fontWeight=FontWeight.Bold)
+   Text(when{c.outcome==Outcome.VICTORY->"Контракт выполнен";c.outcome==Outcome.DEFEAT->"Контракт потерян";report.perfect->"Отличная работа!";else->"Итоги смены"},color=Paper,fontSize=28.sp,fontWeight=FontWeight.Bold)
+   Text(if(s.endedEarly)"Закрыли досрочно • ${shiftClock(s.elapsed)} из ${shiftClock(s.duration)}" else "Смена длилась ${shiftClock(s.elapsed)}",color=PaperDark,fontSize=13.sp)
+   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+    val counts=buildList{add(Triple("Выполнено",s.successes,Green));if(s.partials>0)add(Triple("Частично",s.partials,Amber));add(Triple("Провалено",failed,Red));add(Triple("Пропущено",ignored,Amber))}
+    counts.forEach{(label,value,color)->Column(Modifier.weight(1f).background(Panel,RoundedCornerShape(12.dp)).padding(horizontal=6.dp,vertical=12.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)){
+     Text("$value",color=color,fontSize=27.sp,fontWeight=FontWeight.Bold);Text(label,color=PaperDark,fontSize=11.sp,maxLines=1)
+    }}
+   }
+   Surface(color=Panel,shape=RoundedCornerShape(16.dp)){
+    Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+     Text("БАЛАНС АГЕНТСТВА",color=PaperDark,fontSize=11.sp,fontWeight=FontWeight.Bold)
+     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.Bottom){
+      Text(money(c.cash),color=if(c.cash<0)Red else Paper,fontSize=36.sp,fontWeight=FontWeight.Bold)
+      Text((if(delta>0)"+" else "")+money(delta)+" за смену",color=if(delta<0)Amber else Green,fontSize=12.sp,modifier=Modifier.padding(bottom=5.dp))
+     }
+     HorizontalDivider(color=PaperDark.copy(alpha=.15f))
+     ReportLine("В начале смены",money(report.openingCash))
+     ReportLine("Заработано", "+"+money(report.missionIncome),Green)
+     if(report.bonusCash>0)ReportLine("Премия", "+"+money(report.bonusCash),Green)
+     ReportLine("Зарплаты · ${c.roster.size} гер.","−"+money(report.payroll),Amber)
     }
+   }
+   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+    Column(Modifier.weight(1f).background(Panel,RoundedCornerShape(12.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
+     Text("Репутация",color=PaperDark,fontSize=13.sp)
+     Text("${c.reputation} REP",color=Paper,fontSize=21.sp,fontWeight=FontWeight.Bold)
+     val rep=c.reputation-report.openingReputation
+     Text("${signed(rep)} за смену",color=if(rep<0)Amber else Green,fontSize=12.sp)
+    }
+    Column(Modifier.weight(1f).background(Panel,RoundedCornerShape(12.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
+     Text("Защита города",color=PaperDark,fontSize=13.sp)
+     Text("${c.safety.toInt()}%",color=if(c.safety<30)Red else Cyan,fontSize=21.sp,fontWeight=FontWeight.Bold)
+     report.openingSafety?.let{before->val change=c.safety-before;Text("${if(change>0)"+" else ""}${"%.0f".format(java.util.Locale.US,change)} п.п. за смену",color=if(change<0)Amber else Green,fontSize=12.sp)}
+    }
+   }
+   if(c.debtDays>0)Text("Долг: ${c.debtDays} из 2 дней. Две смены подряд в минусе — потеря контракта.",color=Amber,fontSize=13.sp,lineHeight=19.sp)
+   val injured=c.roster.count{HeroStatus.INJURED in it.statuses};val stressed=c.roster.count{HeroStatus.STRESSED in it.statuses}
+   if(injured+stressed>0)Text("Команда: $injured с травмой · $stressed со стрессом. Подготовьте героев в колоде.",color=Amber,fontSize=13.sp,lineHeight=19.sp)
+   if(c.outcome!=Outcome.PLAYING)Text("Лицензия агентства: ${c.alp} ALP",color=Cyan,fontSize=14.sp)
+   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+    OutlinedButton(onClick=onJournal,modifier=Modifier.weight(1f).heightIn(min=48.dp),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Cyan.copy(alpha=.3f)),contentPadding=PaddingValues(8.dp)){Text("Подробный журнал",color=Cyan,fontSize=12.sp)}
+    if(onArchive!=null)TextButton(onClick=onArchive,modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text("Все смены",color=PaperDark,fontSize=13.sp)}
+   }
+  }
+  Box(Modifier.fillMaxWidth().background(Panel).padding(horizontal=20.dp,vertical=12.dp)){
+   Button(onClick=if(archived)onExit else onNext?:onExit,modifier=Modifier.fillMaxWidth().height(54.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=if(archived)Cyan else Green,contentColor=Bg)){
+    Text(if(archived)"К списку смен" else "К игре  →",fontSize=17.sp,fontWeight=FontWeight.Bold)
+   }
+  }
+ }
 }
