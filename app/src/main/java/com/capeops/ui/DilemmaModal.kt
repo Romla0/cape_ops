@@ -41,25 +41,7 @@ import kotlin.math.roundToInt
                             if(check.locked){
                                 Text("Стресс / Берсерк: мирный или тактический выбор заблокирован",color=Red,fontSize=11.sp,lineHeight=14.sp)
                             }else{
-                                if(dice!=null){
-                                 Text(if(dice.second)"Подходящий перк: автоуспех" else "Лучший герой: d20 ${if(dice.first.modifier>=0)"+" else ""}${dice.first.modifier} / DC ${dice.first.dc} • Нужно ${dice.first.needed}+ • ${dice.first.percentText}%",color=Ink,fontSize=13.sp,lineHeight=18.sp)
-                                 Text("Неудача: помеха до конца миссии. Большой провал: травма с эвакуацией.",color=Red,fontSize=11.sp,lineHeight=16.sp)
-                                }else{
-                                val value=check.statValue?.let{java.lang.String.format(java.util.Locale.US,"%.1f",it)}
-                                Text(if(c.axis!=null)"${c.axis.label()}: $value / ${c.threshold}" else "Без проверки стата",style=Numbers.copy(lineHeight=15.sp),color=MutedInk)
-                                c.perk?.let{Text("ИЛИ "+perkLabel(it).substringBefore(':')+if(check.perkPass)" ✓" else " —",color=if(check.perkPass)Green else Color.Gray,fontSize=11.sp,lineHeight=14.sp)}
-                                Text(if(check.passes)"Проверка пройдёт" else "Проверка не пройдёт",color=if(check.passes)Green else Amber,fontSize=12.sp,lineHeight=15.sp)
-                                val mod=(check.modifier*100).roundToInt()
-                                val projected=DilemmaMath.projectedPercent(squad,config,c,s.pairs,s.hq,m.dilemmaMod)!!.roundToInt()
-                                Text("${if(mod>=0)"+" else ""}$mod п.п. • Шанс миссии ≈ $projected%",style=Numbers.copy(lineHeight=15.sp),color=if(check.passes)Green else Amber)
-                                if(!check.passes){
-                                    val risks=buildList{
-                                        if(squad.any{"perk_stress_proof" !in it.perks})add("стресс отряда")
-                                        if(c.force && !config.powers.bastion && squad.any{"perk_invulnerable" !in it.perks})add("травма одного героя")
-                                    }
-                                    if(risks.isNotEmpty())Text("Последствия: "+risks.joinToString(", "),color=Red,fontSize=11.sp,lineHeight=14.sp)
-                                }
-                                }
+                                Text(if(dice?.second==true || (dice==null && check.passes))"Требования выполнены" else "Риск неудачи",color=if(dice?.second==true || (dice==null && check.passes))Green else Amber,fontSize=11.sp)
                                 if(recommended)Text("Рекомендация телепата",color=Green,fontSize=11.sp,lineHeight=14.sp)
                             }
                         }

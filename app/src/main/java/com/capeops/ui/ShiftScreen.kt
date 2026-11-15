@@ -4,13 +4,14 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.ui.*
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import com.capeops.engine.model.*
 import com.capeops.engine.CityProgress
 import com.capeops.engine.PacingDirector
 fun shiftClock(seconds: Double): String {val value=seconds.coerceAtLeast(0.0).toInt();return "%d:%02d".format(java.util.Locale.US,value/60,value%60)}
-@Composable fun ShiftScreen(s: ShiftState,day: Int,speed: Int,onSpeed:(Int)->Unit,onRest:(String)->Unit,onOpen:(String)->Unit,onMenu:()->Unit,onHero:(String)->Unit={},onEnd:()->Unit={}){
+@Composable fun ShiftScreen(s: ShiftState,day: Int,speed: Int,onSpeed:(Int)->Unit,onRest:(String)->Unit,onOpen:(String)->Unit,onMenu:()->Unit,onHero:(String)->Unit={},onEnd:()->Unit={},onJournal:()->Unit={}){
  BoxWithConstraints(Modifier.fillMaxSize().opsBackdrop().padding(8.dp)){
  var calls by remember{mutableStateOf(false)}
  var ending by remember{mutableStateOf(false)}
@@ -19,6 +20,7 @@ fun shiftClock(seconds: Double): String {val value=seconds.coerceAtLeast(0.0).to
  Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(4.dp)){
  Column(Modifier.fillMaxWidth().border(1.dp,Frame).background(Panel).padding(8.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
+       Text("▥",Modifier.semantics{contentDescription="Статистика смены"}.clickable(onClick=onJournal).padding(4.dp),color=Cyan,fontSize=23.sp)
        Text("☰ CAPE / OPS",Modifier.clickable(onClick=onMenu),color=Paper,fontSize=16.sp,fontWeight=FontWeight.Black)
        Text("День $day${if(s.mode==Mode.CONTRACT)"/14" else ""} • $${s.cash} / ${s.reputation} REP",color=Paper,style=Numbers.copy(fontSize=14.sp))
     }
@@ -55,6 +57,6 @@ fun shiftClock(seconds: Double): String {val value=seconds.coerceAtLeast(0.0).to
   }}
  }},confirmButton={TextButton(onClick={calls=false}){Text("ЗАКРЫТЬ")}})
  if(ending)AlertDialog(onDismissRequest={ending=false},containerColor=Panel,title={Text("Завершить день досрочно?")},text={Text("Все оставшиеся вызовы, включая запланированные, будут пропущены. Активные операции будут провалены, зарплаты спишутся полностью. Новых травм при отзыве отряда не будет.")},confirmButton={TextButton(onClick={ending=false;onEnd()}){Text("ЗАВЕРШИТЬ ДЕНЬ",color=Red)}},dismissButton={TextButton(onClick={ending=false}){Text("ПРОДОЛЖИТЬ СМЕНУ")}})
- if(safetyHint)AlertDialog(onDismissRequest={safetyHint=false},title={Text("Безопасность города")},text={Text("Успешные выезды повышают безопасность. Пропуски и провалы снижают её. При 0% агентство теряет контракт. Репутация открывает новые районы: 50 / 150 / 300 REP.")},confirmButton={TextButton(onClick={safetyHint=false}){Text("ПОНЯТНО")}})
+ if(safetyHint)AlertDialog(onDismissRequest={safetyHint=false},title={Text("Безопасность города")},text={Text("Успешные выезды повышают безопасность. Пропуски и провалы снижают её. При 0% агентство теряет контракт. Для каждого следующего района нужны ещё 50 REP и победа над его боссом.")},confirmButton={TextButton(onClick={safetyHint=false}){Text("ПОНЯТНО")}})
  }
 }

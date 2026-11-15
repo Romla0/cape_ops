@@ -26,11 +26,7 @@ import com.capeops.engine.model.*
  val comparator=if(descending)compareByDescending<Hero>{it.rarity.ordinal}.thenBy{it.name}else compareBy<Hero>{it.rarity.ordinal}.thenBy{it.name}
  val owned=c.roster.sortedWith(comparator)
  val locked=SeedDatabase.heroes.filter{candidate->c.roster.none{it.id==candidate.id}}.sortedWith(comparator)
- val canStart=!running && u.shift==null && c.outcome==Outcome.PLAYING && c.active.size in 1..5 && c.roster.any{it.id in c.active && HeroStatus.INJURED !in it.statuses}
- val transition=rememberInfiniteTransition(label="start shift")
- val pulse by transition.animateFloat(.15f,.4f,infiniteRepeatable(tween(1300),RepeatMode.Reverse),label="start glow")
- val scale by transition.animateFloat(1f,1.014f,infiniteRepeatable(tween(1300),RepeatMode.Reverse),label="start breathe")
- Column(Modifier.fillMaxSize().opsBackdrop()){
+ Column(Modifier.fillMaxSize().opsBackdrop(frame=false)){
   Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal=12.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
     Column{Text("ВАША КОМАНДА",color=Paper,fontSize=22.sp,fontWeight=FontWeight.Black);Text("Выбрано ${c.active.size}/5 • $${c.cash}",color=Cyan,fontSize=12.sp)}
@@ -47,7 +43,7 @@ import com.capeops.engine.model.*
       }
       Text(h.name,color=Paper,fontSize=9.sp,lineHeight=11.sp,maxLines=2,modifier=Modifier.fillMaxWidth().height(24.dp))
       if(hired)Text(if(HeroStatus.INJURED in h.statuses)"ТРАВМА" else if(h.id in c.active)"НА СМЕНУ" else "РЕЗЕРВ",color=if(HeroStatus.INJURED in h.statuses)Red else if(h.id in c.active)Green else PaperDark,fontSize=7.sp,maxLines=1)
-      else TextButton(onClick={vm.campaign{BaseEngine.recruit(it,h.id)}},enabled=c.cash>=h.hire && c.roster.size<c.capacity && (h.rarity!=Rarity.LEGENDARY || c.reputation>=120 || c.eliteMarketUnlocked),contentPadding=PaddingValues(0.dp),modifier=Modifier.fillMaxWidth().height(24.dp)){Text("$${h.hire}",fontSize=8.sp)}
+      else TextButton(onClick={vm.campaign{BaseEngine.recruit(it,h.id)}},enabled=c.cash>=h.hire && c.roster.size<c.capacity && (h.rarity.ordinal<Rarity.LEGENDARY.ordinal || c.reputation>=120 || c.eliteMarketUnlocked),contentPadding=PaddingValues(0.dp),modifier=Modifier.fillMaxWidth().height(24.dp)){Text("$${h.hire}",fontSize=8.sp)}
      }}
      repeat(5-row.size){Spacer(Modifier.weight(1f))}
     }}
@@ -60,14 +56,9 @@ import com.capeops.engine.model.*
     grid(locked,false)
    }
    TextButton(onClick={vm.screen("districts")},modifier=Modifier.fillMaxWidth()){Text("ЛИГА ПУСТОТЫ • КОНТРОЛЬ РАЙОНОВ",fontSize=11.sp)}
-   if(c.capacity<15)TextButton(onClick={vm.campaign{BaseEngine.expand(it)}},enabled=c.cash>=if(c.capacity==6)1000 else 2000,modifier=Modifier.fillMaxWidth()){Text("Штаб ${c.roster.size}/${c.capacity} • Расширить $${if(c.capacity==6)1000 else 2000}",fontSize=11.sp)}
+
   }
-  Column(Modifier.fillMaxWidth().background(Panel).padding(12.dp),horizontalAlignment=Alignment.CenterHorizontally){
-   Button(onClick={if(running)vm.screen(if(u.bossFight)"boss" else "shift")else if(u.shift?.finished==true)vm.continueCampaign()else vm.begin()},enabled=canStart || running || u.shift?.finished==true,modifier=Modifier.fillMaxWidth().height(54.dp).graphicsLayer{scaleX=if(canStart)scale else 1f;scaleY=if(canStart)scale else 1f}.shadow(if(canStart)(8+12*pulse).dp else 0.dp,RoundedCornerShape(16.dp),ambientColor=Green,spotColor=Green),shape=RoundedCornerShape(16.dp),colors=ButtonDefaults.buttonColors(containerColor=Green,contentColor=Color(0xFF062018))){
-    Text(if(running)"▶ ПРОДОЛЖИТЬ" else if(u.shift?.finished==true)"▶ СЛЕДУЮЩИЙ ДЕНЬ" else "▶ НАЧАТЬ СМЕНУ • ${c.active.size}/5",fontSize=16.sp,fontWeight=FontWeight.Black)
-   }
-   Text("Смена до ${shiftClock(PacingDirector.duration(c.day))} • Вызовов по плану: ${PacingDirector.quota(c.day)}",color=PaperDark,fontSize=10.sp,modifier=Modifier.padding(top=5.dp))
-  }
+
  }
  selected?.let{id->HeroCardDialog(if(ownedProfile)c.copy(roster=owned)else c.copy(roster=locked,active=emptyList()),id,{selected=null},if(ownedProfile && !running)({change->vm.campaign(change)})else null)}
 }

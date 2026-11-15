@@ -15,8 +15,8 @@ import com.capeops.engine.HeroRules
 import com.capeops.engine.model.*
 import kotlin.math.*
 
-fun rarityColor(r: Rarity)=when(r){Rarity.COMMON->Color(0xFFA3AAB5);Rarity.RARE->Color(0xFF438FFF);Rarity.EPIC->Color(0xFFB66EFF);Rarity.LEGENDARY->Color(0xFFF3C45B)}
-fun Rarity.label()=when(this){Rarity.COMMON->"ОБЫЧНЫЙ";Rarity.RARE->"РЕДКИЙ";Rarity.EPIC->"ЭПИК";Rarity.LEGENDARY->"ЛЕГЕНДА"}
+fun rarityColor(r: Rarity)=when(r){Rarity.COMMON->Color(0xFFA3AAB5);Rarity.RARE->Color(0xFF438FFF);Rarity.EPIC->Color(0xFFB66EFF);Rarity.LEGENDARY->Color(0xFFF3C45B);Rarity.MYTHIC->Color(0xFF38DB8B)}
+fun Rarity.label()=when(this){Rarity.COMMON->"ОБЫЧНЫЙ";Rarity.RARE->"РЕДКИЙ";Rarity.EPIC->"ЭПИК";Rarity.LEGENDARY->"ЛЕГЕНДА";Rarity.MYTHIC->"МИФИЧЕСКИЙ"}
 fun PowerTag.label()=when(this){PowerTag.ELECTRIC->"ЭЛЕКТРИЧЕСТВО";PowerTag.SEISMIC->"СЕЙСМИКА";PowerTag.PSIONIC->"ПСИОНИКА";PowerTag.SOLAR_FIRE->"СОЛНЕЧНЫЙ ОГОНЬ";PowerTag.CYBER_HACK->"КИБЕРВЗЛОМ";PowerTag.PHOTON_SHIELD->"ФОТОННЫЙ ЩИТ";PowerTag.SHADOW_VOID->"ТЕНЬ";PowerTag.GRAVITY->"ГРАВИТАЦИЯ";PowerTag.CRYO->"КРИО";PowerTag.CHRONO->"ВРЕМЯ"}
 fun PowerTag.glyph()=when(this){PowerTag.ELECTRIC->"ϟ";PowerTag.SEISMIC->"◆";PowerTag.PSIONIC->"◉";PowerTag.SOLAR_FIRE->"♨";PowerTag.CYBER_HACK->"⌘";PowerTag.PHOTON_SHIELD->"✦";PowerTag.SHADOW_VOID->"◐";PowerTag.GRAVITY->"◎";PowerTag.CRYO->"❄";PowerTag.CHRONO->"⌛"}
 
@@ -29,16 +29,16 @@ fun PowerTag.glyph()=when(this){PowerTag.ELECTRIC->"ϟ";PowerTag.SEISMIC->"◆";
             withTransform({scale(size.width/100f,size.height/100f,pivot=Offset.Zero)}){
                 val frame=rarityColor(hero.rarity)
                 drawRoundRect(Brush.linearGradient(listOf(frame.copy(alpha=.25f),Bg,frame.copy(alpha=.1f))),cornerRadius=CornerRadius(15f),size=Size(100f,100f))
-                if(hero.rarity in setOf(Rarity.EPIC,Rarity.LEGENDARY))drawCircle(frame.copy(alpha=.10f+pulse*.07f),44f,Offset(50f,48f))
+                if(hero.rarity in setOf(Rarity.EPIC,Rarity.LEGENDARY,Rarity.MYTHIC))drawCircle(frame.copy(alpha=.10f+pulse*.07f),44f,Offset(50f,48f))
                 if(art==null)drawHeroPortrait(hero.id) else {
                     val side=minOf(art.width,art.height)
                     clipPath(Path().apply{addRoundRect(RoundRect(Rect(3f,3f,97f,97f),CornerRadius(13f)))}){
                         drawImage(art,srcOffset=IntOffset((art.width-side)/2,(art.height-side)/2),srcSize=IntSize(side,side),dstOffset=IntOffset(3,3),dstSize=IntSize(94,94),filterQuality=FilterQuality.High)
                     }
                 }
-                drawRoundRect(frame,Offset(2f,2f),Size(96f,96f),CornerRadius(14f),style=Stroke(if(hero.rarity==Rarity.LEGENDARY)4f else 2f))
+                drawRoundRect(frame,Offset(2f,2f),Size(96f,96f),CornerRadius(14f),style=Stroke(if(hero.rarity.ordinal>=Rarity.LEGENDARY.ordinal)4f else 2f))
                 if(hero.rarity==Rarity.EPIC)drawRoundRect(frame.copy(alpha=.5f),Offset(5f,5f),Size(90f,90f),CornerRadius(12f),style=Stroke(1f))
-                if(hero.rarity==Rarity.LEGENDARY){drawCircle(Amber.copy(alpha=pulse*.2f),46f,Offset(50f,50f),style=Stroke(5f));star(Offset(50f,7f),5f,Amber)}
+                if(hero.rarity.ordinal>=Rarity.LEGENDARY.ordinal){drawCircle(frame.copy(alpha=pulse*.2f),46f,Offset(50f,50f),style=Stroke(5f));star(Offset(50f,7f),5f,frame)}
                 if(HeroStatus.STRESSED in hero.statuses)drawRoundRect(Purple.copy(alpha=pulse),Offset(3f,3f),Size(94f,94f),CornerRadius(13f),style=Stroke(4f))
                 if(HeroStatus.INJURED in hero.statuses){drawCircle(Red,12f,Offset(84f,80f));drawLine(Color.White,Offset(84f,73f),Offset(84f,87f),4f);drawLine(Color.White,Offset(77f,80f),Offset(91f,80f),4f)}
                 if(hero.deployment==DeploymentState.RESTING)drawArc(Green,-90f,((1-hero.timer/(if("perk_quick_recovery" in hero.perks)22.5 else 45.0))*360).toFloat(),false,Offset(3f,3f),Size(94f,94f),style=Stroke(4f))

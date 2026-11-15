@@ -55,7 +55,8 @@ private fun ResolutionReason.label()=when(this){
         LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(10.dp)){
             items(visible){e->
                 e.dice?.let{check->
-                  Text("d20: ${check.faces.joinToString(" / ")} → ${check.face} • M ${check.modifier} • DC ${check.dc} • запас ${check.face+check.modifier-check.dc}",color=Cyan,fontSize=12.sp,lineHeight=17.sp)
+                  Text(if(check.automatic)"Без броска: требования выполнены" else "d20: ${check.faces.joinToString(" / ")} → ${check.face} • M ${check.modifier} • DC ${check.dc} • запас ${check.face+check.modifier-check.dc}",color=Cyan,fontSize=12.sp,lineHeight=17.sp)
+                  check.lines.forEach{Text(it,color=PaperDark,fontSize=11.sp,lineHeight=15.sp)}
                   e.diceOutcome?.let{Text(it.label(),color=Amber,fontSize=12.sp)}
                 }
                 val color=when(e.type){ShiftEventType.MISSION_SUCCEEDED,ShiftEventType.REST_COMPLETED->Green

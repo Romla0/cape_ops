@@ -2,9 +2,9 @@ package com.capeops.engine
 import com.capeops.engine.model.*
 import kotlin.math.*
 
-data class DiceForecast(val team: Stats,val modifier: Int,val dc: Int,val advantage: Int,val lines: List<String>){
+data class DiceForecast(val team: Stats,val modifier: Int,val dc: Int,val advantage: Int,val lines: List<String>,val guaranteed: Boolean=false){
  val needed get()=(dc-modifier).coerceIn(2,20)
- val probability get()=DiceMath.probability(modifier,dc,advantage)
+ val probability get()=if(guaranteed)1.0 else DiceMath.probability(modifier,dc,advantage)
  val percent get()=floor(probability*100+1e-9).toInt()
  val percentText get()="%.2f".format(java.util.Locale.US,probability*100).trimEnd('0').trimEnd('.')
 }
@@ -20,6 +20,10 @@ object DiceMath {
   fun wins(face: Int)=outcome(face,modifier,dc) in setOf(DiceOutcome.SUCCESS,DiceOutcome.CRITICAL_SUCCESS)
   return if(advantage==0)(1..20).count{wins(it)}/20.0 else (1..20).sumOf{a->(1..20).count{b->wins(if(advantage>0)maxOf(a,b)else minOf(a,b))}}/400.0
  }
+ const val HIGH_FATIGUE = 60
+ fun requiresRoll(squad: List<Hero>,team: Stats,m: MissionConfig): Boolean =
+  squad.any{it.fatigue>=HIGH_FATIGUE} || StatAxis.entries.any{team[it]+1e-9<m.requirements[it]}
+ fun result(check: DiceCheck)=if(check.automatic)DiceOutcome.SUCCESS else outcome(check.face,check.modifier,check.dc)
  fun forecast(squad: List<Hero>,m: MissionConfig,pairs: Map<String,Int> = emptyMap(),hq: String="standard",dilemmaFailed: Boolean=false,day: Int=1,mode: Mode=Mode.CONTRACT): DiceForecast {
   require(squad.isNotEmpty())
   val effective=RadarMath.effective(squad,hq,m,diceRules=true)
@@ -59,13 +63,13 @@ object DiceMath {
    if(squad.any{it.fatigue>=80})add("Помеха: крайняя усталость")
    if(adv && dis)add("Преимущество и помеха взаимно погашены")
   }
-  return DiceForecast(team,total,dc,advantage,lines)
+  return DiceForecast(team,total,dc,advantage,lines,guaranteed=!requiresRoll(squad,team,m))
  }
  fun dilemma(squad: List<Hero>,m: MissionConfig,c: DilemmaChoice,hq: String): Pair<DiceForecast,Boolean>{
   val stats=RadarMath.effective(squad,hq,m,diceRules=true)
   val value=c.axis?.let{axis->stats.maxOfOrNull{it[axis]}?:0.0}?:5.0
   val dc=when{c.threshold<5->10;c.threshold<6->13;else->16}
-  val auto=c.perk!=null && squad.any{c.perk in it.perks}
+  val auto=(c.perk!=null && squad.any{c.perk in it.perks}) || (squad.none{it.fatigue>=HIGH_FATIGUE} && (c.axis==null || value>=c.threshold))
   return DiceForecast(Stats.all(value),(value-5).roundToInt(),dc,0,listOf("Лучший герой: ${value} • Модификатор: ${(value-5).roundToInt()}")) to auto
  }
 }

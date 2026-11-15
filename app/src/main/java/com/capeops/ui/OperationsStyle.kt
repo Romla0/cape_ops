@@ -25,9 +25,9 @@ val PaperDark=Color(0xFFC8B690)
 val Ink=Color(0xFF263633)
 val Frame=Color(0xFF9B9274)
 val MutedInk=Color(0xFF6C7263)
-fun Modifier.opsBackdrop()=background(Bg).drawBehind{
+fun Modifier.opsBackdrop(frame: Boolean=true)=background(Bg).drawBehind{
     for(y in 0..size.height.toInt() step 6)drawLine(Cyan.copy(alpha=.025f),Offset(0f,y.toFloat()),Offset(size.width,y.toFloat()),1f)
-    drawRect(Frame.copy(alpha=.5f),Offset(6.dp.toPx(),6.dp.toPx()),Size(size.width-12.dp.toPx(),size.height-12.dp.toPx()),style=Stroke(.7.dp.toPx()))
+    if(frame)drawRect(Frame.copy(alpha=.5f),Offset(6.dp.toPx(),6.dp.toPx()),Size(size.width-12.dp.toPx(),size.height-12.dp.toPx()),style=Stroke(.7.dp.toPx()))
 }
 @Composable fun PaperPanel(title: String,modifier: Modifier=Modifier,accent: Color=PaperDark,content: @Composable ColumnScope.()->Unit){
  Column(modifier.background(Paper).border(1.dp,Frame).padding(3.dp)){

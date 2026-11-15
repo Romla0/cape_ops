@@ -19,7 +19,7 @@ class AgencyRulesTest {
   assertEquals(1,CityProgress.unlocked(CityProgress.peak(c)).size)
  }
  @Test fun recruitmentLevelsAndRequestedLegendsAreApplied(){
-  val levels=mapOf(Rarity.COMMON to 1,Rarity.RARE to 3,Rarity.EPIC to 6,Rarity.LEGENDARY to 9)
+  val levels=mapOf(Rarity.COMMON to 1,Rarity.RARE to 3,Rarity.EPIC to 6,Rarity.LEGENDARY to 9,Rarity.MYTHIC to 9)
   SeedDatabase.heroes.forEach{assertEquals(levels[it.rarity],it.level);assertEquals((it.level-1)*30,it.xp);assertNotNull(HeroStories.get(it.id))}
   listOf("paladin_lux","titan_rex","cryo_valkyrie","arachnid_stealth").forEach{assertEquals(Rarity.LEGENDARY,hero(it).rarity)}
  }
@@ -62,7 +62,7 @@ class AgencyRulesTest {
  }
  @Test fun interceptionPausesPersistsAndCannotReceiveReinforcements(){
   val crew=listOf(hero("volt_runner").copy(perks=emptySet()),hero("whisper"))
-  var s=ready(crew);s=ShiftSimulator.dispatch(s,s.missions[0].config.id,listOf(crew[0].id))
+  var s=ready(crew).copy(random=2000);s=ShiftSimulator.dispatch(s,s.missions[0].config.id,listOf(crew[0].id))
   repeat(100){s=ShiftSimulator.tick(s,.1)}
   assertTrue(s.interceptionUsed);assertNotNull(s.assistantNotice);assertEquals(1,s.events.count{it.type==ShiftEventType.HERO_INTERCEPTED})
   assertEquals(s,Json.decodeFromString<ShiftState>(Json.encodeToString(s)))

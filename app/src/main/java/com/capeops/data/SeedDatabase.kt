@@ -2,7 +2,7 @@ package com.capeops.data
 import com.capeops.engine.model.*
 object SeedDatabase {
  private fun hero(id: String,name: String,rarity: Rarity,t: Temperament,s: Stats,perk: String?,tag: PowerTag,kind: SignatureKind,power: String,description: String)=
-     Hero("hero_$id",name,when(rarity){Rarity.COMMON->"D";Rarity.RARE->"C";Rarity.EPIC->"B";Rarity.LEGENDARY->"S"},t,s,perk?.let{setOf("perk_$it")}?:emptySet(),rarity.hire,rarity.salary,rarity=rarity,powerTag=tag,signature=SignaturePower(kind,power,description),level=when(rarity){Rarity.COMMON->1;Rarity.RARE->3;Rarity.EPIC->6;Rarity.LEGENDARY->9},xp=when(rarity){Rarity.COMMON->0;Rarity.RARE->60;Rarity.EPIC->150;Rarity.LEGENDARY->240},catalogVersion=1)
+     Hero("hero_$id",name,when(rarity){Rarity.COMMON->"D";Rarity.RARE->"C";Rarity.EPIC->"B";Rarity.LEGENDARY->"A";Rarity.MYTHIC->"S"},t,s,perk?.let{setOf("perk_$it")}?:emptySet(),rarity.hire,rarity.salary,rarity=rarity,powerTag=tag,signature=SignaturePower(kind,power,description),level=when(rarity){Rarity.COMMON->1;Rarity.RARE->3;Rarity.EPIC->6;Rarity.LEGENDARY,Rarity.MYTHIC->9},xp=when(rarity){Rarity.COMMON->0;Rarity.RARE->60;Rarity.EPIC->150;Rarity.LEGENDARY,Rarity.MYTHIC->240},catalogVersion=1)
  private fun stats(vararg v: Double)=Stats(v.toList())
  val heroes=listOf(
  hero("volt_runner","Вольт-Раннер",Rarity.COMMON,Temperament.TEAM_PLAYER,stats(1.0,3.0,1.0,2.0,1.0),"speedster_travel",PowerTag.ELECTRIC,SignatureKind.TELEPORT,"Импульсный Разряд","Мгновенно доставляет летящий отряд на точку."),
@@ -12,11 +12,11 @@ object SeedDatabase {
  hero("cyber_owl","Кибер-Сова",Rarity.RARE,Temperament.SKEPTIC,stats(3.0,5.0,7.5,4.0,4.0),"tactical_genius",PowerTag.CYBER_HACK,SignatureKind.PROTOCOL_FREEZE,"Перехват Протокола","Замораживает ожидание всех текущих вызовов на 15 секунд."),
  hero("paladin_lux","Паладин Люкс",Rarity.LEGENDARY,Temperament.TEAM_PLAYER,stats(8.5,7.0,6.5,8.5,8.5),"stress_proof",PowerTag.PHOTON_SHIELD,SignatureKind.LUX_CLEANSE,"Свет Эгиды","Снимает усталость и стресс со всего отряда."),
  hero("cryo_valkyrie","Крио-Валькирия",Rarity.LEGENDARY,Temperament.TEAM_PLAYER,stats(8.5,7.0,2.5,4.0,8.0),null,PowerTag.CRYO,SignatureKind.ABSOLUTE_ZERO,"Память мышц","Древняя боевая выучка обнуляет требование Стойкости на текущей миссии."),
- hero("wraith_zero","Фантом Зеро",Rarity.EPIC,Temperament.LONER,stats(6.5,8.5,7.0,3.0,5.0),"solo_surge",PowerTag.SHADOW_VOID,SignatureKind.SHADOW_DOUBLE,"Теневой Двойник","В одиночку занимает все слоты тенями и получает +15 п.п. успеха."),
+ hero("wraith_zero","Фантом Зеро",Rarity.EPIC,Temperament.LONER,stats(6.5,8.5,7.0,3.0,5.0),"solo_surge",PowerTag.SHADOW_VOID,SignatureKind.SHADOW_DOUBLE,"Точный заход","В одиночку получает +3 к командному броску: точная стрельба и работа катаной."),
  hero("titan_rex","Титан Рекс",Rarity.LEGENDARY,Temperament.BERSERKER,stats(8.5,4.0,3.5,4.5,8.5),"invulnerable",PowerTag.GRAVITY,SignatureKind.GRAVITY_STRIKE,"Гравитационный Удар","Компенсирует недостающие статы своей эффективной Силой."),
  hero("siren_nova","Сирена Нова",Rarity.EPIC,Temperament.SKEPTIC,stats(4.0,6.5,7.5,8.5,5.5),null,PowerTag.PSIONIC,SignatureKind.CITY_VOICE,"Рентген-разведка","Видит скрытую угрозу: +3 Интеллекта отряду на текущей миссии. Свинец блокирует способность."),
- hero("aegis_prime","Эгида Прайм",Rarity.LEGENDARY,Temperament.TEAM_PLAYER,stats(8.5,7.5,7.0,9.0,8.5),"team_haste",PowerTag.PHOTON_SHIELD,SignatureKind.AVANGUARD,"Небесный Авангард","Шанс успеха текущей миссии не опускается ниже 95%."),
- hero("chronos_rex","Хронос-Прайм",Rarity.LEGENDARY,Temperament.SKEPTIC,stats(6.0,9.0,9.5,7.5,7.0),null,PowerTag.CHRONO,SignatureKind.TIME_LOOP,"Остановка времени","Раз в смену мгновенно завершает работу отряда на месте; результат определяется броском d20."),
+ hero("aegis_prime","Эгида Прайм",Rarity.MYTHIC,Temperament.TEAM_PLAYER,stats(8.5,7.5,7.0,9.0,8.5),"team_haste",PowerTag.PHOTON_SHIELD,SignatureKind.AVANGUARD,"Небесный Авангард","+4 к командному броску и преимущество на текущей миссии. Помеха может погасить преимущество."),
+ hero("chronos_rex","Хронос-Прайм",Rarity.MYTHIC,Temperament.SKEPTIC,stats(6.0,9.0,9.5,7.5,7.0),null,PowerTag.CHRONO,SignatureKind.TIME_LOOP,"Остановка времени","Раз в смену мгновенно завершает работу отряда на месте; при выполненных требованиях гарантирован успех, иначе скрытая проверка."),
  hero("arachnid_stealth","Арахнид-Стелс",Rarity.LEGENDARY,Temperament.LONER,stats(7.0,8.5,7.0,6.0,3.0),"solo_surge",PowerTag.SHADOW_VOID,SignatureKind.WALL_CRAWL,"Вертикальный маршрут","Хождение по стенам обнуляет требование Ловкости на текущей операции."))
  val villains=listOf(
  Villain("villain_dr_overclock","Доктор Оверклок",3,District.DOWNTOWN,"B",stats(6.0,7.0,8.0,4.0,6.0),StatAxis.INTELLECT,

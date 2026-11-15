@@ -16,7 +16,7 @@ import kotlinx.serialization.Serializable
  companion object { fun of(vararg v: Int) = Stats(v.map(Int::toDouble)); fun all(v: Double) = Stats(List(5) { v }) }
 }
 @Serializable data class Perk(val id: String, val name: String)
-@Serializable enum class Rarity(val hire: Int,val salary: Int) { COMMON(300,100), RARE(750,250), EPIC(1600,500), LEGENDARY(3200,1000) }
+@Serializable enum class Rarity(val hire: Int,val salary: Int) { COMMON(300,100), RARE(750,250), EPIC(1600,500), LEGENDARY(3200,1000), MYTHIC(6400,1000) }
 @Serializable enum class PowerTag { ELECTRIC, SEISMIC, PSIONIC, SOLAR_FIRE, CYBER_HACK, PHOTON_SHIELD, SHADOW_VOID, GRAVITY, CRYO, CHRONO }
 @Serializable enum class SignatureKind { TELEPORT, BASTION, PSI_SCAN, SUPERNOVA, PROTOCOL_FREEZE, LUX_CLEANSE, ABSOLUTE_ZERO, SHADOW_DOUBLE, GRAVITY_STRIKE, CITY_VOICE, AVANGUARD, TIME_LOOP, WALL_CRAWL }
 @Serializable data class SignaturePower(val kind: SignatureKind,val name: String,val description: String)
@@ -44,7 +44,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class DilemmaConfig(val id: String, val title: String, val choices: List<DilemmaChoice>, val description: String = "", val missionTypes: Set<MissionType> = MissionType.entries.toSet())
 @Serializable data class Mission(val config: MissionConfig, val spawnAt: Double, val state: MissionState = MissionState.WAITING,
  val remaining: Double = config.wait, val squad: List<String> = emptyList(), val stage: Int = 1,
- val flightDuration: Double? = null, val dilemma: DilemmaConfig? = null, val incomingSquad: List<String> = emptyList(), val rageChecked: Boolean = false,val dilemmaChecked: Boolean = false, val dilemmaMod: Double = 0.0, val successful: Boolean = false)
+ val flightDuration: Double? = null, val dilemma: DilemmaConfig? = null, val incomingSquad: List<String> = emptyList(), val interceptionChecked: Boolean = false,val rageChecked: Boolean = false,val dilemmaChecked: Boolean = false, val dilemmaMod: Double = 0.0, val successful: Boolean = false)
 @Serializable enum class ShiftEventType { DISPATCHED, ARRIVED, DILEMMA_RESOLVED, STAGE_COMPLETED, MISSION_SUCCEEDED, MISSION_FAILED, MISSION_IGNORED, RETURNED, REST_STARTED, REST_COMPLETED, SIGNATURE_USED, HERO_REFUSED, HERO_INTERCEPTED }
 @Serializable enum class ResolutionReason { SQUAD_EVACUATED, DAY_ENDED_EARLY, WAIT_TIMEOUT, QUEUE_OVERFLOW, SHIFT_ENDED, STAGE2_TIMEOUT, ROLL_FAILED, CHRONO_REWIND }
 @Serializable enum class DiceOutcome { CRITICAL_SUCCESS, SUCCESS, PARTIAL_SUCCESS, FAILURE, CRITICAL_FAILURE }

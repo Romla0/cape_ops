@@ -39,26 +39,27 @@ class DebugGestureInstrumentation: Instrumentation(){
  override fun onStart(){
   val result=Bundle()
   try{
-   startActivitySync(Intent(Intent.ACTION_MAIN).setClassName("com.capeops","com.capeops.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+   targetContext.startActivity(Intent(Intent.ACTION_MAIN).setClassName("com.capeops","com.capeops.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+   SystemClock.sleep(800)
    if(diceMode){
     var button: AccessibilityNodeInfo?=null
-    val deadline=SystemClock.uptimeMillis()+2200
-    while(button==null && SystemClock.uptimeMillis()<deadline){button=find(uiAutomation.rootInActiveWindow,"Вдохновение •");if(button==null)SystemClock.sleep(20)}
-    check(button!=null){"Inspiration button never appeared"}
-    var clickable=button!!
-    while(!clickable.isClickable && clickable.parent!=null)clickable=clickable.parent
-    check(clickable.performAction(AccessibilityNodeInfo.ACTION_CLICK)){"Reroll click failed"}
-    SystemClock.sleep(150)
-    val saved=targetContext.getSharedPreferences("cape_ops_v1",0).getString("save",null)
-    val shift=org.json.JSONObject(saved!!).getJSONObject("shift")
-    check(shift.getInt("inspiration")==2){"Inspiration charge not consumed"}
-    check(shift.getJSONObject("pendingDice").getBoolean("rerolled")){"Reroll flag missing"}
-    val revealDeadline=SystemClock.uptimeMillis()+2500
-    while(find(uiAutomation.rootInActiveWindow,"Запас:")==null && SystemClock.uptimeMillis()<revealDeadline)SystemClock.sleep(20)
-    check(find(uiAutomation.rootInActiveWindow,"Запас:")!=null){"Rerolled result did not reveal"}
+    val deadline=SystemClock.uptimeMillis()+3000
+    while(button==null && SystemClock.uptimeMillis()<deadline){button=find(uiAutomation.rootInActiveWindow,"ПОНЯТНО");if(button==null)SystemClock.sleep(30)}
+    check(button!=null){"Outcome confirmation never appeared"}
+    check(!contains(uiAutomation.rootInActiveWindow,"d20")){"Dice calculation leaked into outcome"}
+    SystemClock.sleep(3200)
+    check(find(uiAutomation.rootInActiveWindow,"ПОНЯТНО")!=null){"Outcome disappeared before confirmation"}
+    val before=org.json.JSONObject(targetContext.getSharedPreferences("cape_ops_v1",0).getString("save",null)!!).getJSONObject("shift")
+    check(!before.isNull("pendingDice")){"Result resolved automatically"}
     val bitmap=uiAutomation.takeScreenshot()
     java.io.FileOutputStream(java.io.File(targetContext.cacheDir,"qa-dice.png")).use{bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)}
-    result.putString("verification","d20 dialog appeared; Inspiration consumed exactly one charge before consequences")
+    var clickable=find(uiAutomation.rootInActiveWindow,"ПОНЯТНО")!!
+    while(!clickable.isClickable && clickable.parent!=null)clickable=clickable.parent
+    check(clickable.performAction(AccessibilityNodeInfo.ACTION_CLICK)){"Outcome confirmation failed"}
+    SystemClock.sleep(300)
+    val after=org.json.JSONObject(targetContext.getSharedPreferences("cape_ops_v1",0).getString("save",null)!!).getJSONObject("shift")
+    check(after.isNull("pendingDice")){"Confirmed result was not resolved"}
+    result.putString("verification","Outcome only; no dice calculations; persists until confirmed; resolves after tap")
     finish(Activity.RESULT_OK,result);return
    }
    SystemClock.sleep(800)

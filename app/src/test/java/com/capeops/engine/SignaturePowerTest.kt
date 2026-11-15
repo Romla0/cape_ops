@@ -21,7 +21,10 @@ class SignaturePowerTest {
         assertEquals(750,Rarity.RARE.hire);assertEquals(500,Rarity.EPIC.salary);assertEquals(3200,Rarity.LEGENDARY.hire)
         val c=CampaignEngine.initial().copy(cash=5000)
         assertFalse(MarketEngine.available(c).any{it.rarity==Rarity.LEGENDARY})
-        assertEquals(6,MarketEngine.available(c.copy(reputation=120)).count{it.rarity==Rarity.LEGENDARY})
+        assertEquals(4,MarketEngine.available(c.copy(reputation=120)).count{it.rarity==Rarity.LEGENDARY})
+        assertEquals(2,MarketEngine.available(c.copy(reputation=120)).count{it.rarity==Rarity.MYTHIC})
+        assertEquals(6400,Rarity.MYTHIC.hire)
+        listOf("hero_chronos_rex","hero_aegis_prime").forEach{id->val h=SeedDatabase.heroes.first{it.id==id};assertEquals(Rarity.MYTHIC,h.rarity);assertEquals("S",h.rank);assertEquals(c,BaseEngine.recruit(c.copy(reputation=120),id).copy(reputation=c.reputation))}
         val elite=MarketEngine.elite(c,0);assertEquals(4500,elite.campaign.cash);assertEquals(6,elite.offers.size)
         assertEquals(elite.campaign,MarketEngine.elite(elite.campaign,elite.seed).campaign)
     }

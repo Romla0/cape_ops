@@ -55,8 +55,8 @@ import com.capeops.engine.model.*
    val squad=s.heroes.filter{it.id in m.squad}
    if(squad.isNotEmpty()){
     val cfg=ShiftSimulator.config(m);val f=DiceMath.forecast(squad,cfg,s.pairs,s.hq,m.dilemmaMod<0,s.day,s.mode)
-    DualRadarChart(cfg.requirements,f.team,null,cfg.critical,Modifier.fillMaxWidth().height(160.dp),centerLabel="Нужно ${f.needed}+")
-    Text("d20 ${if(f.modifier>=0)"+" else ""}${f.modifier} / DC ${f.dc} • ${f.percentText}%",color=Cyan,fontSize=13.sp)
+    DualRadarChart(cfg.requirements,f.team,null,cfg.critical,Modifier.fillMaxWidth().height(160.dp),onAxisTap=null)
+    Text("Нужно ${f.needed}+ • Шанс ${f.percentText}%",color=Cyan,fontSize=13.sp)
    }
    SignatureControls(s,m,onSignature)
   }

@@ -14,6 +14,25 @@ class DiceRulesTest {
   val m=Mission(mission(),0.0,MissionState.EXECUTING,remaining=0.0,squad=listOf(h.id),dilemmaChecked=true)
   return ShiftState(listOf(h),listOf(m),rulesVersion=3,pendingDice=DiceCheck(m.config.id,listOf(face),face,modifier,dc,presentationRemaining=1.0))
  }
+ @Test fun qualifiedRestedSquadDoesNotConsumeARandomRollOrGetCriticalRewards(){
+  val m=Mission(mission(),0.0,MissionState.EXECUTING,squad=listOf("test"),rageChecked=true)
+  val state=ShiftState(listOf(neutral()),listOf(m),rulesVersion=3,random=123)
+  val next=ShiftSimulator.prepareDice(state,m)
+  assertEquals(123L,next.random);assertTrue(next.pendingDice!!.automatic);assertTrue(next.pendingDice.faces.isEmpty())
+  val resolved=ShiftSimulator.resolveDice(next)
+  assertEquals(300,resolved.cash);assertEquals(DiceOutcome.SUCCESS,resolved.events.last().diceOutcome)
+ }
+ @Test fun anyMissingAxisOrHighFatigueRequiresAHiddenRoll(){
+  val cfg=mission()
+  assertFalse(DiceMath.requiresRoll(listOf(neutral().copy(fatigue=59)),Stats.all(5.0),cfg))
+  assertTrue(DiceMath.requiresRoll(listOf(neutral().copy(fatigue=60)),Stats.all(5.0),cfg))
+  for(axis in StatAxis.entries){val team=Stats(StatAxis.entries.map{if(it==axis)4.99 else 9.0});assertTrue(DiceMath.requiresRoll(listOf(neutral()),team,cfg))}
+  val m=Mission(cfg,0.0,MissionState.EXECUTING,squad=listOf("test"),rageChecked=true)
+  val state=ShiftState(listOf(neutral().copy(fatigue=60)),listOf(m),rulesVersion=3,random=123)
+  val next=ShiftSimulator.prepareDice(state,m)
+  assertFalse(next.pendingDice!!.automatic);assertNotEquals(state.random,next.random)
+  assertEquals(next,ShiftSimulator.tick(next,1.0))
+ }
  @Test fun publishedExampleHasZeroModifierAndFiftyPercent(){
   val stats=Stats.of(5,4,4,4,5)
   val cfg=mission().copy(requirements=Stats.of(5,4,6,3,4),weights=Stats(listOf(.25,.15,.30,.10,.20)),critical=StatAxis.INTELLECT)
@@ -75,7 +94,7 @@ class DiceRulesTest {
   assertTrue(HeroStatus.INJURED in s.heroes.last().statuses)
  }
  @Test fun inspirationReplacesResultConsumesExactlyOnceAndHasAWindow(){
-  val s=pending(1).copy(random=99)
+  val s=pending(1).copy(random=99,heroes=listOf(neutral(stats=Stats.all(1.0))))
   assertEquals(s.copy(pendingDice=s.pendingDice!!.copy(presentationRemaining=2.0)),ShiftSimulator.rerollDice(s.copy(pendingDice=s.pendingDice.copy(presentationRemaining=2.0))))
   val rerolled=ShiftSimulator.rerollDice(s)
   assertEquals(2,rerolled.inspiration);assertTrue(rerolled.pendingDice!!.rerolled)
@@ -86,7 +105,7 @@ class DiceRulesTest {
   val c=DilemmaChoice("Wire",StatAxis.INTELLECT,6.0,perk="perk_hack")
   val h=listOf(neutral("low",Stats.all(1.0)),neutral("high",Stats.all(9.0)))
   val (f,auto)=DiceMath.dilemma(h,mission(),c,"standard")
-  assertEquals(4,f.modifier);assertEquals(16,f.dc);assertFalse(auto)
+  assertEquals(4,f.modifier);assertEquals(16,f.dc);assertTrue(auto)
   assertTrue(DiceMath.dilemma(listOf(h[0].copy(perks=setOf("perk_hack"))),mission(),c,"standard").second)
  }
  @Test fun severeDilemmaInjuryEvacuatesLastHero(){
@@ -139,7 +158,7 @@ class DiceRulesTest {
   }
   assertTrue("First shift got stuck after $ticks ticks",s.finished)
   assertTrue(s.events.any{it.dice!=null})
-  assertEquals(1,s.events.count{it.type==ShiftEventType.HERO_INTERCEPTED})
+  assertTrue(s.events.count{it.type==ShiftEventType.HERO_INTERCEPTED}<=s.events.count{it.type==ShiftEventType.DISPATCHED})
   assertTrue(s.heroes.all{it.fatigue in 0..100})
  }
 

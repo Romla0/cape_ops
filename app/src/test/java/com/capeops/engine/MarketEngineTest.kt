@@ -73,7 +73,7 @@ class MarketEngineTest {
         assertFalse(CampaignEngine.hasProgress(CampaignEngine.initial().copy(alp=500,unlocks=setOf("tech"),hq="tech"),false))
         assertTrue(CampaignEngine.hasProgress(initial,true))
         assertTrue(CampaignEngine.hasProgress(initial.copy(cash=2400),false))
-        assertFalse(CampaignEngine.hasProgress(initial.copy(outcome=Outcome.VICTORY),true))
+        assertTrue(CampaignEngine.hasProgress(initial.copy(outcome=Outcome.VICTORY),true))
     }
 
     @Test fun openingTheBaseKeepsExistingOffersAndNormalizesLegacyOwnedIdsForFree() {

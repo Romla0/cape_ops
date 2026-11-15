@@ -25,10 +25,10 @@ object ShiftSimulator {
   val choice=choiceIndex?.let{(m.dilemma?:SeedDatabase.legacyDilemma(m.config.id)).choices.getOrNull(it)}
   val pair=choice?.let{DiceMath.dilemma(squad,config(m),it,s.hq)}
   val forecast=pair?.first?:DiceMath.forecast(squad,config(m),s.pairs,s.hq,m.dilemmaMod<0,s.day,s.mode)
-  val automatic=pair?.second==true
+  val automatic=pair?.second?:forecast.guaranteed
   val count=if(forecast.advantage==0)1 else 2
   val faces=mutableListOf<Int>()
-  repeat(count){val(next,roll)=random(s);s=next;faces+=1+(roll*20).toInt()}
+  if(!automatic)repeat(count){val(next,roll)=random(s);s=next;faces+=1+(roll*20).toInt()}
   val face=if(automatic)20 else if(forecast.advantage<0)faces.min()else faces.max()
   return s.copy(pendingDice=DiceCheck(m.config.id,faces,face,forecast.modifier,forecast.dc,forecast.advantage,choiceIndex,automatic,lines=forecast.lines))
  }
@@ -42,7 +42,7 @@ object ShiftSimulator {
  fun resolveDice(state: ShiftState): ShiftState {
   val check=state.pendingDice?:return state
   val m=state.missions.firstOrNull{it.config.id==check.missionId}?:return state.copy(pendingDice=null)
-  val degree=DiceMath.outcome(check.face,check.modifier,check.dc)
+  val degree=DiceMath.result(check)
   val success=degree in setOf(DiceOutcome.SUCCESS,DiceOutcome.CRITICAL_SUCCESS)
   var s=state.copy(pendingDice=null)
   if(check.choiceIndex!=null){
@@ -65,7 +65,7 @@ object ShiftSimulator {
    if(m.config.boss!=null)s=if(s.pendingDilemma==null)s.copy(pendingDilemma=m.config.id)else s.copy(dilemmaQueue=s.dilemmaQueue+m.config.id)
    return s
   }
-  return finish(s,m,success,reason=if(success || degree==DiceOutcome.PARTIAL_SUCCESS)null else ResolutionReason.ROLL_FAILED,successPercent=DiceMath.probability(check.modifier,check.dc,check.advantage).times(100).roundToInt(),successRoll=check.face.toDouble(),dice=check)
+  return finish(s,m,success,reason=if(success || degree==DiceOutcome.PARTIAL_SUCCESS)null else ResolutionReason.ROLL_FAILED,successPercent=if(check.automatic)100 else DiceMath.probability(check.modifier,check.dc,check.advantage).times(100).roundToInt(),successRoll=if(check.automatic)null else check.face.toDouble(),dice=check)
  }
  fun start(c: CampaignState): ShiftState {
  require(c.active.isNotEmpty() && c.active.distinct().size==c.active.size && c.active.size<=5 && c.active.all{id->c.roster.any{it.id==id}}) { "На смену нужно выбрать от 1 до 5 героев" }
@@ -127,7 +127,7 @@ object ShiftSimulator {
  return resolved
  }
  private fun finish(s: ShiftState,m: Mission,success: Boolean,ignored: Boolean=false,reason: ResolutionReason?=null,successPercent: Int?=null,successRoll: Double?=null,injuryAllowed: Boolean=true,dice: DiceCheck?=null): ShiftState {
- val degree=dice?.let{DiceMath.outcome(it.face,it.modifier,it.dc)}
+ val degree=dice?.let{DiceMath.result(it)}
  val partial=degree==DiceOutcome.PARTIAL_SUCCESS;val critical=degree==DiceOutcome.CRITICAL_SUCCESS;val fumble=degree==DiceOutcome.CRITICAL_FAILURE
  val squad=s.heroes.filter{it.id in m.squad};val pairs=s.pairs.toMutableMap()
  if(success)for(i in squad.indices)for(j in i+1 until squad.size){val k=pairKey(squad[i].id,squad[j].id);pairs[k]=(pairs[k]?:0)+1}
@@ -188,17 +188,25 @@ object ShiftSimulator {
  if(m.state==MissionState.WAITING && s.elapsed>=s.duration){s=finish(s,m,false,true,ResolutionReason.SHIFT_ENDED);continue}
  val step=if(m.spawnAt>state.elapsed)(s.elapsed-m.spawnAt).coerceAtMost(dtSeconds)else dtSeconds
  val waitStep=if(m.state in setOf(MissionState.WAITING,MissionState.STAGE2_WAIT) && id in state.frozenMissionIds)(step-state.waitFreezeRemaining.coerceAtMost(step)).coerceAtLeast(0.0)else step
- if(s.rulesVersion>=3 && (s.pacingVersion==0 || s.day>1 || s.elapsed>=s.duration*.4) && !s.interceptionUsed && m.state==MissionState.EN_ROUTE && m.stage==1 && m.remaining<=(m.flightDuration?:m.remaining)*.55 && m.squad.isNotEmpty()){
-    val(rng,roll)=random(s);val hero=s.heroes.first{it.id==m.squad[(roll*m.squad.size).toInt()]}
-    val league=com.capeops.data.VoidLeague.bosses
-    val villain=league[(roll*league.size).toInt()].villain
-    m=m.copy(squad=m.squad-hero.id,incomingSquad=m.incomingSquad-hero.id)
-    s=rng.copy(interceptionUsed=true,assistantNotice="Ассистент: ${villain.name} перехватил ${hero.name} по пути. Герой не доберётся до миссии и восстанавливается 45 секунд. "+if(m.squad.isEmpty())"Отправленный отряд потерян: вызов провален." else "Остальные продолжают путь. Подкрепление недоступно.",
+ if(s.rulesVersion>=3 && !s.isBossEncounter && !m.interceptionChecked && m.state==MissionState.EN_ROUTE && m.stage==1 && m.remaining<=(m.flightDuration?:m.remaining)*.55 && m.squad.isNotEmpty()){
+    val(rng,hiddenRoll)=random(s)
+    val hiddenD20=1+(hiddenRoll*20).toInt()
+    m=m.copy(interceptionChecked=true)
+    s=rng.copy(missions=rng.missions.map{if(it.config.id==id)m else it})
+    if(InterceptionRules.intercepted(hiddenD20)){
+     val(heroRng,heroRoll)=random(s);val(villainRng,villainRoll)=random(heroRng)
+     val hero=s.heroes.first{it.id==m.squad[(heroRoll*m.squad.size).toInt()]}
+     val league=com.capeops.data.VoidLeague.bosses
+     val villain=league[(villainRoll*league.size).toInt()].villain
+     m=m.copy(squad=m.squad-hero.id,incomingSquad=m.incomingSquad-hero.id)
+     s=villainRng.copy(interceptionUsed=true,assistantNotice="Ассистент: ${villain.name} перехватил ${hero.name} по пути. Герой не доберётся до миссии и восстанавливается 45 секунд. "+if(m.squad.isEmpty())"Отправленный отряд потерян: вызов провален." else "Остальные продолжают путь. Подкрепление недоступно.",
       heroes=s.heroes.map{if(it.id==hero.id)it.copy(deployment=DeploymentState.RESTING,timer=45.0,fatigue=(it.fatigue+25).coerceAtMost(100))else it},
       events=s.events+ShiftEvent(s.elapsed,ShiftEventType.HERO_INTERCEPTED,m.config.id,villain.name,listOf(hero.id)),missions=s.missions.map{if(it.config.id==id)m else it})
-    if(m.squad.isEmpty())s=finish(s,m,false,reason=ResolutionReason.SQUAD_EVACUATED,injuryAllowed=false)
-    return s
+     if(m.squad.isEmpty())s=finish(s,m,false,reason=ResolutionReason.SQUAD_EVACUATED,injuryAllowed=false)
+     return s
+    }
  }
+
  val old=m.remaining;m=m.copy(remaining=(m.remaining-waitStep).let{if(it<1e-9)0.0 else it})
  s=s.copy(missions=s.missions.map{if(it.config.id==id)m else it})
  if(m.state==MissionState.WAITING && m.remaining==0.0){s=finish(s,m,false,true,ResolutionReason.WAIT_TIMEOUT);continue}
@@ -231,7 +239,7 @@ object ShiftSimulator {
 object CampaignEngine {
  fun hasProgress(c: CampaignState,hasShift: Boolean): Boolean {
  val initial=initial()
- return c.outcome==Outcome.PLAYING && (hasShift || c.day>1 || c.cash!=initial.cash || c.reputation!=0 || c.safety!=initial.safety || c.debtDays!=0 || c.roster!=initial.roster || c.active!=initial.active || c.capacity!=initial.capacity || c.pairs.isNotEmpty())
+ return (c.outcome!=Outcome.PLAYING || c.bossHistory.isNotEmpty() || hasShift || c.day>1 || c.cash!=initial.cash || c.reputation!=0 || c.safety!=initial.safety || c.debtDays!=0 || c.roster!=initial.roster || c.active!=initial.active || c.capacity!=initial.capacity || c.pairs.isNotEmpty())
  }
 
  fun initial()=CampaignState(territoryVersion=1,roster=SeedDatabase.heroes.take(3),active=SeedDatabase.heroes.take(3).map{it.id})

@@ -35,12 +35,7 @@ class GameViewModel(app: Application): AndroidViewModel(app){
  private val saves=Channel<GameUi>(Channel.CONFLATED)
  val ui: StateFlow<GameUi> = _ui.asStateFlow()
  init{viewModelScope.launch(Dispatchers.Default){for(snapshot in saves)prefs.edit().putString("save",json.encodeToString(snapshot)).apply()}
- viewModelScope.launch{var counter=0;var lastTime=android.os.SystemClock.elapsedRealtime();while(isActive){delay(100);val now=android.os.SystemClock.elapsedRealtime();val wallSeconds=((now-lastTime)/1000.0).coerceIn(0.0,.5);lastTime=now;val u=_ui.value;val s=u.shift
- if(foreground && u.screen in setOf("shift","boss") && s?.pendingDice!=null && s.assistantNotice==null){
-  val check=s.pendingDice
-  val next=if(check.presentationRemaining<=wallSeconds)ShiftSimulator.resolveDice(s)else s.copy(pendingDice=check.copy(presentationRemaining=check.presentationRemaining-wallSeconds))
-  _ui.value=u.copy(shift=next)
- }
+ viewModelScope.launch{var counter=0;while(isActive){delay(100);val u=_ui.value;val s=u.shift
  if(u.screen in setOf("shift","boss") && u.speed>0 && u.open==null && s!=null && s.pendingDilemma==null && s.pendingDice==null && s.assistantNotice==null && !s.finished){val next=ShiftSimulator.tick(s,.1*u.speed);_ui.value=u.copy(shift=next);if(next.finished){_ui.value=if(u.bossFight)u.copy(shift=next,campaign=DistrictBossEngine.settle(u.campaign,next),screen="boss_result",speed=0)else u.copy(shift=next,campaign=CampaignEngine.evening(u.campaign,next),screen="evening",speed=0);save()}}
  if(++counter%10==0)save()
  }}}
@@ -50,7 +45,19 @@ class GameViewModel(app: Application): AndroidViewModel(app){
  fun screen(name: String)=set{it.copy(screen=name,speed=0)}
  fun pause()=set{it.copy(speed=0)}
  fun speed(v: Int)=set{it.copy(speed=v.coerceIn(0,2))}
- fun newGame(mode: Mode,dev: Boolean=false)=set{u->if(mode==Mode.ENDLESS && "endless" !in u.campaign.unlocks && !dev)u else u.copy(campaign=CampaignEngine.initial().copy(mode=mode,alp=u.campaign.alp,unlocks=u.campaign.unlocks,hq=u.campaign.hq,dispatcher=u.campaign.dispatcher),bossFight=false,shift=null,screen="morning",speed=0,market=emptyList(),marketNote="",archiveDay=null,archiveReturn="menu")}
+ fun newGame(mode: Mode,dev: Boolean=false)=set{u->if(mode==Mode.ENDLESS && "endless" !in u.campaign.unlocks && !dev)u else u.copy(campaign=CampaignEngine.initial().copy(mode=mode,alp=u.campaign.alp,unlocks=u.campaign.unlocks,hq=u.campaign.hq,dispatcher=u.campaign.dispatcher),bossFight=false,shift=null,screen="menu",speed=0,market=emptyList(),marketNote="",archiveDay=null,archiveReturn="menu")}
+ fun playGame()=set{u->
+  when{
+   u.bossFight->u.copy(screen=if(u.shift?.finished==true)"boss_result" else "boss",speed=if(u.shift?.finished==true)0 else 1)
+   u.campaign.outcome!=Outcome.PLAYING->u
+   u.shift?.finished==false->u.copy(screen="shift",speed=1,open=null)
+   else->{
+    val c=if(u.shift?.finished==true)CampaignEngine.next(ArchiveMath.record(u.campaign,u.shift))else u.campaign
+    if(c.active.size !in 1..5 || c.roster.none{it.id in c.active && HeroStatus.INJURED !in it.statuses})u.copy(campaign=c,shift=null,screen="morning",speed=0)
+    else u.copy(campaign=c,shift=ShiftSimulator.start(c),screen="shift",speed=1,open=null,bossFight=false,market=emptyList(),marketNote="")
+   }
+  }
+ }
  fun continueCampaign()=set{u->when{
   u.bossFight->u.copy(screen=if(u.shift?.finished==true)"boss_result" else "boss",speed=0)
   u.campaign.outcome!=Outcome.PLAYING->u.copy(screen="evening",speed=0)
@@ -72,7 +79,7 @@ class GameViewModel(app: Application): AndroidViewModel(app){
  }
  fun open(id: String)=set{u->if(u.shift?.missions?.any{it.config.id==id && MissionMath.visible(it,u.shift.elapsed)}==true)u.copy(open=id)else u}
  fun rerollDice()=set{u->u.copy(shift=u.shift?.let{ShiftSimulator.rerollDice(it)})}
- fun acceptDice()=set{u->u.copy(shift=u.shift?.let{if(it.pendingDice?.presentationRemaining?.let{t->t<=1.5}==true)ShiftSimulator.resolveDice(it)else it})}
+ fun acceptDice()=set{u->u.copy(shift=u.shift?.let{ShiftSimulator.resolveDice(it)})}
  fun acknowledgeAssistant()=set{u->u.copy(shift=u.shift?.copy(assistantNotice=null))}
  fun close()=set{it.copy(open=null)}
  fun dispatch(ids: List<String>)=set{u->u.shift?.let{s->u.open?.let{id->ShiftSimulator.dispatch(s,id,ids).let{next->u.copy(shift=next,open=if(next.missions.first{it.config.id==id}.state in setOf(MissionState.EN_ROUTE,MissionState.EXECUTING))null else id)}}}?:u}

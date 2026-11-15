@@ -16,10 +16,10 @@ import com.capeops.engine.model.*
 
 @Composable fun MainMenuScreen(u: GameUi,vm: GameViewModel){
  var pendingMode by remember{mutableStateOf<Mode?>(null)}
- var license by remember{mutableStateOf(false)}
  val c=u.campaign
- Column(Modifier.fillMaxSize().opsBackdrop().verticalScroll(rememberScrollState()).padding(horizontal=22.dp,vertical=12.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(13.dp)){
+ Column(Modifier.fillMaxSize().opsBackdrop(frame=false).verticalScroll(rememberScrollState()).padding(horizontal=22.dp,vertical=12.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(13.dp)){
   Box(Modifier.fillMaxWidth().height(116.dp),contentAlignment=Alignment.Center){
+   QuestShortcut({vm.screen("quests")},Modifier.align(Alignment.TopEnd))
    Canvas(Modifier.fillMaxSize()){
     val origin=Offset(size.width*.78f,size.height*.42f)
     repeat(4){i->drawCircle(Cyan.copy(alpha=.07f),size.height*(.25f+i*.18f),origin,style=androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))}
@@ -42,25 +42,12 @@ import com.capeops.engine.model.*
    }
    TextButton(onClick={vm.screen("districts")},modifier=Modifier.align(Alignment.CenterHorizontally),contentPadding=PaddingValues(0.dp)){Text("ЛИГА ПУСТОТЫ • РАЙОНЫ →",fontSize=11.sp)}
   }
-  val nextDay=if(u.shift?.finished==true && !u.bossFight && c.outcome==Outcome.PLAYING)c.day+1 else c.day
-  Button(onClick=vm::continueCampaign,modifier=Modifier.fillMaxWidth().height(67.dp).shadow(12.dp,RoundedCornerShape(20.dp),ambientColor=Amber,spotColor=Amber),shape=RoundedCornerShape(20.dp),colors=ButtonDefaults.buttonColors(containerColor=Amber,contentColor=Ink)){
-   Column(horizontalAlignment=Alignment.CenterHorizontally){Text(if(c.outcome==Outcome.PLAYING)"ПРОДОЛЖИТЬ" else "ИТОГИ КОНТРАКТА",fontSize=14.sp,fontWeight=FontWeight.Bold);Text("ДЕНЬ $nextDay",fontSize=23.sp,fontWeight=FontWeight.Black)}
-  }
-  OutlinedButton(onClick={if(CampaignEngine.hasProgress(c,u.shift!=null))pendingMode=Mode.CONTRACT else vm.newGame(Mode.CONTRACT)},modifier=Modifier.fillMaxWidth().height(44.dp)){Text("НОВЫЙ КОНТРАКТ",fontSize=13.sp)}
+  OutlinedButton(onClick={if(CampaignEngine.hasProgress(c,u.shift!=null))pendingMode=Mode.CONTRACT else {vm.newGame(Mode.CONTRACT);vm.screen("morning")}},modifier=Modifier.fillMaxWidth().height(44.dp)){Text(if(CampaignEngine.hasProgress(c,u.shift!=null))"СБРОСИТЬ ПРОГРЕСС" else "НОВАЯ ИГРА",fontSize=13.sp)}
   OutlinedButton(onClick={if(CampaignEngine.hasProgress(c,u.shift!=null))pendingMode=Mode.ENDLESS else vm.newGame(Mode.ENDLESS)},enabled="endless" in c.unlocks,modifier=Modifier.fillMaxWidth().height(45.dp)){
    Column(horizontalAlignment=Alignment.CenterHorizontally){Text("${if("endless" !in c.unlocks)"🔒 " else ""}БЕСКОНЕЧНАЯ СМЕНА",fontSize=12.sp);if("endless" !in c.unlocks)Text("после победы в контракте",fontSize=9.sp)}
   }
-  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)){
-   OutlinedButton(onClick=vm::openArchive,modifier=Modifier.weight(1f),contentPadding=PaddingValues(5.dp)){Text("АРХИВ (${c.archive.size})",fontSize=10.sp)}
-   OutlinedButton(onClick={license=true},modifier=Modifier.weight(1.4f),contentPadding=PaddingValues(5.dp)){Text("ЛИЦЕНЗИЯ • ${c.alp} ALP",fontSize=10.sp)}
-  }
+  OutlinedButton(onClick=vm::openArchive,modifier=Modifier.fillMaxWidth(),contentPadding=PaddingValues(6.dp)){Text("АРХИВ КАМПАНИИ (${c.archive.size})",fontSize=11.sp)}
+
  }
- if(license)AlertDialog(onDismissRequest={license=false},containerColor=Panel,title={Text("ЛИЦЕНЗИЯ • ${c.alp} ALP")},text={Column(Modifier.verticalScroll(rememberScrollState())){
-  val labels=mapOf("tech" to "Техно-центр: +1 Интеллект","media" to "Медиа: +1 Харизма, +20% денег","helicopters" to "Вертолёты: −15% полёт","negotiator" to "Переговорщик: −25% штраф безопасности")
-  BaseEngine.prices.forEach{(key,cost)->OutlinedButton(onClick={vm.campaign{BaseEngine.unlock(it,key)}},enabled=key !in c.unlocks && c.alp>=cost,modifier=Modifier.fillMaxWidth()){Text("${labels[key]} • ${if(key in c.unlocks)"ОТКРЫТО" else "$cost ALP"}",fontSize=11.sp)}}
-  Text("ТИП ШТАБА",color=PaperDark,fontSize=12.sp)
-  listOf("standard","tech","media").filter{it=="standard" || it in c.unlocks}.forEach{key->TextButton(onClick={vm.campaign{BaseEngine.hq(it,key)}}){Text((if(c.hq==key)"✓ " else "")+when(key){"tech"->"Техно-центр";"media"->"Медиа-агентство";else->"Стандартный участок"})}}
-  listOf("helicopters","negotiator").filter{it in c.unlocks}.forEach{key->Row(verticalAlignment=Alignment.CenterVertically){Checkbox(key in c.dispatcher,{vm.campaign{BaseEngine.dispatcher(it,key)}});Text(labels[key]!!,color=Paper,fontSize=12.sp)}}
- }},confirmButton={TextButton(onClick={license=false}){Text("ЗАКРЫТЬ")}})
- if(pendingMode!=null)AlertDialog(onDismissRequest={pendingMode=null},title={Text(if(pendingMode==Mode.CONTRACT)"Начать новый контракт?" else "Начать бесконечную смену?")},text={Text("Текущий забег и его архив будут заменены. Лицензия агентства сохранится.")},confirmButton={TextButton(onClick={vm.newGame(pendingMode!!);pendingMode=null}){Text("НАЧАТЬ ЗАНОВО")}},dismissButton={TextButton(onClick={pendingMode=null}){Text("ОТМЕНА")}})
+ if(pendingMode!=null)AlertDialog(onDismissRequest={pendingMode=null},title={Text(if(pendingMode==Mode.CONTRACT)"Сбросить текущий прогресс?" else "Начать бесконечную смену?")},text={Text("Текущий забег и его архив будут заменены. Очки лицензии и купленные улучшения агентства сохранятся.")},confirmButton={TextButton(onClick={vm.newGame(pendingMode!!);pendingMode=null}){Text("СБРОСИТЬ")}},dismissButton={TextButton(onClick={pendingMode=null}){Text("ОТМЕНА")}})
 }

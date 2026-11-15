@@ -16,7 +16,7 @@ object BaseEngine {
  fun perk(c: CampaignState,id: String,perk: String)=c.copy(roster=c.roster.map{h->if(h.id==id && h.perkPoints>0 && perk !in h.perks && SeedDatabase.perks.any{it.id==perk})h.copy(perkPoints=h.perkPoints-1,perks=h.perks+perk)else h})
  fun recruit(c: CampaignState,id: String): CampaignState {
  val h=SeedDatabase.heroes.find{it.id==id}?:return c
- if((h.rarity==Rarity.LEGENDARY && c.reputation<120 && !c.eliteMarketUnlocked) || c.roster.size>=c.capacity || c.cash<h.hire || c.roster.any{it.id==id})return c
+ if((h.rarity.ordinal>=Rarity.LEGENDARY.ordinal && c.reputation<120 && !c.eliteMarketUnlocked) || c.roster.size>=c.capacity || c.cash<h.hire || c.roster.any{it.id==id})return c
  return c.copy(cash=c.cash-h.hire,roster=c.roster+h.copy(deployment=DeploymentState.BENCHED))
  }
  fun expand(c: CampaignState): CampaignState {

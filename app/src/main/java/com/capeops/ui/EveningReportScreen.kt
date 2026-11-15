@@ -24,7 +24,7 @@ private fun signed(value: Int)=if(value>0)"+$value" else "$value"
 @Composable fun EveningReportScreen(u: GameUi,vm: GameViewModel){
     val s=u.shift?:return
     val c=u.campaign.archive.find{it.day==u.campaign.day && it.mode==u.campaign.mode}?.let{ArchiveMath.view(it)}?:u.campaign
-    EveningReportContent(c,s,{vm.screen("journal")},{vm.screen("menu")},if(c.outcome==Outcome.PLAYING)vm::next else null,vm::openArchive)
+    EveningReportContent(c,s,{vm.screen("journal")},{vm.screen("menu")},if(c.outcome==Outcome.PLAYING)({vm.screen("menu")})else null,vm::openArchive)
 }
 @Composable fun EveningReportContent(c: CampaignState,s: ShiftState,onJournal:()->Unit,onExit:()->Unit,
     onNext:(()->Unit)?=null,onArchive:(()->Unit)?=null,archived: Boolean=false){
@@ -67,7 +67,7 @@ private fun signed(value: Int)=if(value>0)"+$value" else "$value"
             Text("Лицензия: ${c.alp} ALP • Ранг ${if(c.reputation>=500)"S" else if(c.reputation>=350)"B" else if(c.reputation>=250)"C" else "D"}",color=Amber)
         }
         OutlinedButton(onClick=onJournal,modifier=Modifier.fillMaxWidth()){Text("ЖУРНАЛ ВЫЗОВОВ")}
-        if(onNext!=null)Button(onClick=onNext,modifier=Modifier.fillMaxWidth()){Text("СЛЕДУЮЩИЙ ДЕНЬ")}
+        if(onNext!=null)Button(onClick=onNext,modifier=Modifier.fillMaxWidth()){Text("К ЭКРАНУ «ИГРАТЬ»")}
         if(onArchive!=null)OutlinedButton(onClick=onArchive,modifier=Modifier.fillMaxWidth()){Text("АРХИВ КАМПАНИИ")}
         TextButton(onClick=onExit){Text(if(archived)"К СПИСКУ СМЕН" else "ГЛАВНОЕ МЕНЮ / ALP МАГАЗИН")}
     }

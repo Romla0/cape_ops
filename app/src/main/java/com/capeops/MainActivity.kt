@@ -8,7 +8,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.*
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.ui.platform.LocalDensity
@@ -19,6 +21,9 @@ class MainActivity: ComponentActivity(){
  override fun onResume(){super.onResume();vm.foreground(true)}
  override fun onPause(){vm.foreground(false);super.onPause();vm.pause()}
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState)
+ window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Bg.toArgb()))
+ if(android.os.Build.VERSION.SDK_INT>=28)window.attributes=window.attributes.apply{layoutInDisplayCutoutMode=if(android.os.Build.VERSION.SDK_INT>=30)android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS else android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES}
+ window.decorView.setBackgroundColor(Bg.toArgb())
  androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window,false)
  androidx.core.view.WindowInsetsControllerCompat(window,window.decorView).apply{hide(androidx.core.view.WindowInsetsCompat.Type.systemBars());systemBarsBehavior=androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE}
  setContent{
@@ -28,11 +33,11 @@ class MainActivity: ComponentActivity(){
  val density=LocalDensity.current
  var inspectedHero by remember{mutableStateOf<String?>(null)}
  BackHandler(enabled=u.screen in setOf("archive","archive_report","archive_journal")){vm.archiveBack()}
- BackHandler(enabled=u.screen=="districts"){vm.screen("menu")}
+ BackHandler(enabled=u.screen in setOf("districts","quests","agency")){vm.screen("menu")}
  BackHandler(enabled=u.screen=="boss_journal"){vm.screen("boss_result")}
  BackHandler(enabled=u.screen=="journal"){vm.screen(if(u.shift?.finished==true)"evening" else "shift")}
  BackHandler(enabled=u.screen=="shift" && u.shift?.pendingDilemma==null){if(u.open!=null)vm.close()else vm.screen("menu")}
- Surface(Modifier.fillMaxSize().safeDrawingPadding().pointerInput(density){
+ Surface(Modifier.fillMaxSize().pointerInput(density){
    val top=with(density){120.dp.toPx()};val distance=with(density){70.dp.toPx()}
    awaitEachGesture {
     var origin: Map<PointerId,androidx.compose.ui.geometry.Offset>?=null
@@ -48,13 +53,13 @@ class MainActivity: ComponentActivity(){
     }while(event.changes.any{it.pressed})
    }
  },color=Bg){
- Column(Modifier.fillMaxSize()){
- if(u.screen in setOf("menu","morning","quests"))AgencyNavigation(u.screen,vm::screen)
- Box(Modifier.weight(1f)){
+ Column(Modifier.fillMaxSize().opsBackdrop(frame=false).safeDrawingPadding()){
+ Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()){
  when(u.screen){
  "archive"->ArchiveScreen(u.campaign,vm::openArchived,vm::archiveBack)
  "archive_report"->u.campaign.archive.find{it.day==u.archiveDay}?.let{entry->EveningReportContent(ArchiveMath.view(entry),entry.shift,{vm.screen("archive_journal")},vm::archiveBack,archived=true)}
  "archive_journal"->u.campaign.archive.find{it.day==u.archiveDay}?.let{entry->ShiftJournalScreen(entry.shift,entry.day,vm::archiveBack)}
+ "agency"->AgencyScreen(u,vm)
  "morning"->DeckScreen(u,vm)
  "quests"->QuestsScreen()
  "districts"->DistrictsScreen(u,vm)
@@ -63,10 +68,12 @@ class MainActivity: ComponentActivity(){
  "boss"->u.shift?.let{s->BossBattleScreen(s,u.speed,vm::speed,{vm.signature(s.missions.single().config.id,it)},vm::continueBoss,vm::retreatBoss);if(s.pendingDilemma!=null && s.pendingDice==null)DilemmaModal(s,vm::choice,{vm.signature(s.missions.single().config.id,it)})}
  "evening"->EveningReportScreen(u,vm)
  "journal"->u.shift?.let{s->ShiftJournalScreen(s,u.campaign.day){vm.screen(if(s.finished)"evening" else "shift")}}
- "shift"->u.shift?.let{s->ShiftScreen(s,u.campaign.day,u.speed,vm::speed,vm::rest,vm::open,onMenu={vm.screen("menu")},onHero={vm.pause();inspectedHero=it},onEnd=vm::finishDay);u.open?.let{id->s.missions.find{it.config.id==id}?.let{m->DispatchModal(s,m,vm::close,vm::dispatch,{vm.signature(m.config.id,it)})}};if(s.pendingDilemma!=null && s.pendingDice==null)DilemmaModal(s,vm::choice,{hero->s.pendingDilemma?.let{vm.signature(it,hero)}})}
+ "shift"->u.shift?.let{s->ShiftScreen(s,u.campaign.day,u.speed,vm::speed,vm::rest,vm::open,onMenu={vm.screen("menu")},onHero={vm.pause();inspectedHero=it},onEnd=vm::finishDay,onJournal={vm.pause();vm.screen("journal")});u.open?.let{id->s.missions.find{it.config.id==id}?.let{m->DispatchModal(s,m,vm::close,vm::dispatch,{vm.signature(m.config.id,it)})}};if(s.pendingDilemma!=null && s.pendingDice==null)DilemmaModal(s,vm::choice,{hero->s.pendingDilemma?.let{vm.signature(it,hero)}})}
  else->MainMenuScreen(u,vm)
  }
  }
+ if(u.screen in setOf("menu","morning","quests","agency"))AgencyNavigation(u.screen,vm::screen)
+ if(u.screen=="menu")PlayAction(u,vm)
  }
  if(debugMenu)AlertDialog(onDismissRequest={debugMenu=false},title={Text("МЕНЮ РАЗРАБОТЧИКА")},text={Column{
   TextButton(onClick={vm.campaign{it.copy(unlocks=it.unlocks+"endless")}}){Text("Открыть бесконечную смену")}
