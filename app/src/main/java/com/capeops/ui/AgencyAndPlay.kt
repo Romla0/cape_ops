@@ -15,6 +15,10 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import com.capeops.*
+import com.capeops.R
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import com.capeops.engine.*
 import com.capeops.engine.model.*
 
@@ -57,10 +61,7 @@ import com.capeops.engine.model.*
    Text("Агентство",color=Paper,fontSize=27.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
   }
   Text("Постоянные бонусы всей команде. Работают вместе и сохраняются после сброса игры.",color=PaperDark,fontSize=13.sp,lineHeight=19.sp)
-  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-   FilterChip(selected=!headquarters,onClick={headquarters=false},label={Text("Развитие")})
-   FilterChip(selected=headquarters,onClick={headquarters=true},label={Text("Штаб и аптечки")})
-  }
+  AgencySectionTabs(headquarters){headquarters=it}
   if(headquarters){
    if(running)Text("Аптечки и расширение доступны после смены",color=Amber,fontSize=12.sp)
    val hqLevel=AgencyEngine.hqLevel(c)
@@ -73,14 +74,14 @@ import com.capeops.engine.model.*
    }
    Surface(color=Panel,shape=RoundedCornerShape(14.dp)){
     Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-     Text("АПТЕЧКИ · ${c.medkits} шт.",color=Green,fontSize=18.sp,fontWeight=FontWeight.Bold)
+     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){AgencyArtIcon("medkits","Аптечки");Text("АПТЕЧКИ · ${c.medkits} шт.",color=Green,fontSize=18.sp,fontWeight=FontWeight.Bold)}
      Text("Одна аптечка снимает травму одного героя. Применение — в разделе «Команда» или досье.",color=PaperDark,fontSize=13.sp,lineHeight=19.sp)
      Button(onClick={vm.campaign{MedicineEngine.buy(it)}},enabled=!running && c.cash>=MedicineEngine.price(c),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(10.dp)){Text("Купить аптечку · $${MedicineEngine.price(c)}")}
     }
    }
    Surface(color=Panel,shape=RoundedCornerShape(16.dp)){
     Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-     Text("Место для новых героев",color=Paper,fontSize=20.sp,fontWeight=FontWeight.Bold)
+     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){AgencyArtIcon("expansion","Расширение штаба");Text("Место для новых героев",color=Paper,fontSize=20.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))}
      Text("Нанято ${c.roster.size} из ${c.capacity}. На смену по-прежнему выходят до пяти героев; запасной состав позволяет заменять уставших и травмированных.",color=PaperDark,fontSize=14.sp,lineHeight=20.sp)
      if(c.capacity<15){val price=if(c.capacity==6)1000 else 2000;val next=if(c.capacity==6)9 else if(c.capacity==9)12 else 15
       Button(onClick={vm.campaign{BaseEngine.expand(it)}},enabled=!running && c.cash>=price && c.capacity<AgencyEngine.capacityLimit(c),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(12.dp)){
@@ -106,7 +107,7 @@ import com.capeops.engine.model.*
     Surface(color=Panel,shape=RoundedCornerShape(16.dp)){
      Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
       Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-       Box(Modifier.size(48.dp).background(Cyan.copy(alpha=.12f),RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){Text(department.badge,color=Cyan,fontSize=10.sp,fontWeight=FontWeight.Bold)}
+       AgencyArtIcon(department.id,department.name)
        Column(Modifier.weight(1f)){
         Text(department.name,color=Paper,fontSize=18.sp,lineHeight=22.sp,fontWeight=FontWeight.Bold)
         Text(department.purpose,color=PaperDark,fontSize=12.sp,lineHeight=17.sp)
@@ -125,6 +126,37 @@ import com.capeops.engine.model.*
       }else Text("✓ Максимальный уровень",color=Green,fontSize=14.sp,fontWeight=FontWeight.Bold)
      }
     }
+   }
+  }
+ }
+}
+
+@Composable private fun AgencyArtIcon(id: String,label: String){
+ val art=when(id){"training"->R.drawable.agency_training;"tech"->R.drawable.agency_tech;"media"->R.drawable.agency_media;"helicopters"->R.drawable.agency_helicopters;"negotiator"->R.drawable.agency_negotiator;"recovery"->R.drawable.agency_recovery;"medkits"->R.drawable.agency_medkits;else->R.drawable.agency_expansion}
+ Image(painterResource(art),"Иллюстрация: $label",Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).border(1.dp,Cyan.copy(alpha=.25f),RoundedCornerShape(12.dp)),contentScale=ContentScale.Crop)
+}
+
+@Composable private fun AgencySectionTabs(headquarters: Boolean,onSelect:(Boolean)->Unit){
+ Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+  listOf(false to "Развитие",true to "Штаб и аптечки").forEach{(hq,label)->
+   val selected=headquarters==hq;val shape=RoundedCornerShape(13.dp)
+   Column(Modifier.weight(1f).heightIn(min=76.dp).clip(shape)
+    .background(Brush.verticalGradient(if(selected)listOf(Color(0xFF1C535B),Color(0xFF0B363E))else listOf(Color(0xFF0C3039),Color(0xFF09262E))))
+    .border(1.dp,if(selected)Cyan.copy(alpha=.75f)else Cyan.copy(alpha=.16f),shape)
+    .semantics{role=androidx.compose.ui.semantics.Role.Tab;this.selected=selected}
+    .clickable{onSelect(hq)}.padding(horizontal=6.dp,vertical=11.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(7.dp)){
+    Canvas(Modifier.size(23.dp)){
+     val w=size.width;val h=size.height;val color=if(selected)Cyan else PaperDark;val stroke=Stroke(1.6.dp.toPx())
+     if(!hq){
+      listOf(.4f,.65f,.9f).forEachIndexed{i,bar->drawRoundRect(color,Offset(w*(.1f+i*.3f),h*(1-bar)),Size(w*.2f,h*bar),CornerRadius(1.dp.toPx()))}
+     }else{
+      val roof=Path().apply{moveTo(w*.08f,h*.4f);lineTo(w*.5f,h*.08f);lineTo(w*.92f,h*.4f)};drawPath(roof,color,style=stroke)
+      drawRoundRect(color,Offset(w*.18f,h*.4f),Size(w*.64f,h*.5f),CornerRadius(1.dp.toPx()),style=stroke)
+      drawLine(color,Offset(w*.35f,h*.64f),Offset(w*.65f,h*.64f),1.6.dp.toPx());drawLine(color,Offset(w*.5f,h*.49f),Offset(w*.5f,h*.79f),1.6.dp.toPx())
+     }
+    }
+    Text(label,color=if(selected)Paper else PaperDark,fontSize=13.sp,fontWeight=FontWeight.Bold,maxLines=1)
+    Box(Modifier.width(22.dp).height(2.dp).background(if(selected)Cyan else Color.Transparent,RoundedCornerShape(2.dp)))
    }
   }
  }

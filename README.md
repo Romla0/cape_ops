@@ -15,7 +15,7 @@ Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Play
 
-Version 2.5.0 starts with $0 and three weak common level-1 heroes. Fixed bottom navigation contains Agency and Team; the global green Play action sits above it. Team has five reorderable round slots, a compact found collection and an always-visible grayscale unhired collection grouped by rarity. Rare / epic / legendary / mythic recruits start at levels 3 / 6 / 9 / 9 and cost $375 / $800 / $1600 / $3200. Aegis and Chronos are green mythic S; legendary A remains gold. All 13 portraits and biographies are included. Only origin details are redacted; dossier tabs read ДОСЬЕ / ХАРАКТЕРИСТИКИ.
+Version 2.6.0 starts with $0 and three weak common level-1 heroes. Fixed bottom navigation contains Agency, Game and Team; the green Play action is exclusive to Game. Team has five reorderable round slots, a compact found collection and an always-visible grayscale unhired collection grouped by rarity. Rare / epic / legendary / mythic recruits start at levels 3 / 6 / 9 / 9 and cost $375 / $800 / $1600 / $3200. Aegis and Chronos are green mythic S; legendary A remains gold. All 13 portraits and biographies are included. Only origin details are redacted; dossier tabs read ДОСЬЕ / ХАРАКТЕРИСТИКИ.
 
 Agency has six upgrade departments with three levels each and a five-level persistent headquarters. Purchased bonuses affect actual checks, travel, fatigue, cash and safety. New ordinary shifts award ALP at settlement. Medkits heal one injury for $75 ($50 at HQ5). Purchases using cash and team changes are between shifts. Details and migration rules: [2.5.0 release notes](docs/V2_5_0_RELEASE_NOTES.md).
 The starter district fits entirely on screen. District buttons fit each region; edge indicators open events outside the current view. Tap a mission once to see its complete dispatch screen. New districts require 50 / 100 / 150 / 200 / 250 / 300 / 350 / 400 reputation and their own defeated Void League boss. Control remains unlocked after later reputation losses. Reinforcements are prohibited; phase two uses the original surviving squad. A mission reopened by interception may receive a replacement squad.
@@ -44,7 +44,7 @@ Android emulator smoke testing covers application launch, morning roster, fixed 
 
 ## Historical implementation notes
 
-The following version notes describe earlier behavior. Version 2.5.0 rules above take precedence.
+The following version notes describe earlier behavior. Version 2.6.0 rules above take precedence.
 
 ## Version 1.0.1
 
@@ -139,3 +139,5 @@ Version 2.5.2 imports the supplied Chancellor Vex portrait unchanged. All nine d
 Version 2.5.3 restores fixed bottom tabs Agency | Game | Team. The Play action is only on Game, with no duplicate start action on Agency or Team.
 
 Version 2.5.4 imports all five supplied HQ images unchanged as drawable-nodpi/hq_level_1.png through hq_level_5.png. The Game and Agency headquarters illustrations use the current earned HQ level automatically. docs/HQ_ART_MANIFEST.json records the level mapping and original SHA-256 hashes.
+
+Version 2.6.0: [UI and art release notes](docs/V2_6_0_RELEASE_NOTES.md). Supplied agency illustrations replace all six department badges, plus medkits and expansion. Resources have centered icons; League banner is on Game. Agency section buttons are illustrated and the main logo heading is removed. Android launcher now has adaptive and themed icon resources.

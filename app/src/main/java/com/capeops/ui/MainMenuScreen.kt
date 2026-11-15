@@ -17,21 +17,17 @@ import com.capeops.engine.model.*
  var pendingMode by remember{mutableStateOf<Mode?>(null)}
  val progressed=CampaignEngine.hasProgress(c,u.shift!=null)
  Column(Modifier.fillMaxSize().opsBackdrop(frame=false).verticalScroll(rememberScrollState()).padding(horizontal=18.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
-  Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
-   Column{
-    Text("CAPE / OPS",color=Cyan,fontSize=34.sp,fontWeight=FontWeight.Light,letterSpacing=1.sp)
-    Text("ДИСПЕТЧЕРСКАЯ СЛУЖБА",color=PaperDark,fontSize=10.sp,letterSpacing=1.sp)
-   }
-   Box{
-    OperationsMenuToggle(menu){menu=!menu}
-    OperationsMenu(menu,c.archive.size,{menu=false}){destination->if(destination=="archive")vm.openArchive()else vm.screen(destination)}
-   }
-  }
   Surface(color=Panel,shape=RoundedCornerShape(14.dp)){
    Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-     Text("ТЕКУЩИЙ КОНТРАКТ",fontFamily=condensedFont(),color=Paper,fontSize=18.sp,fontWeight=FontWeight.Bold)
-     Text(if(c.mode==Mode.ENDLESS)"∞" else "${c.day} / 14",color=Cyan,fontSize=19.sp,fontWeight=FontWeight.Bold)
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
+      Text("ТЕКУЩИЙ КОНТРАКТ",fontFamily=condensedFont(),color=Paper,fontSize=18.sp,fontWeight=FontWeight.Bold)
+      Text(if(c.mode==Mode.ENDLESS)"Бесконечная смена" else "День ${c.day} / 14",color=Cyan,fontSize=14.sp,fontWeight=FontWeight.Bold)
+     }
+     Box{
+      OperationsMenuToggle(menu){menu=!menu}
+      OperationsMenu(menu,c.archive.size,{menu=false}){destination->if(destination=="archive")vm.openArchive()else vm.screen(destination)}
+     }
     }
     Text(when(c.outcome){Outcome.VICTORY->"Контракт выполнен";Outcome.DEFEAT->"КОНТРАКТ ПРОВАЛЕН";else->if(u.shift?.finished==false)"Смена в работе"else if(u.shift?.finished==true)"Готовы к следующему дню"else "Команда ждёт приказа"},color=PaperDark,fontSize=13.sp)
     LinearProgressIndicator(progress={if(c.mode==Mode.ENDLESS)0f else ((c.day-1)/14f).coerceIn(0f,1f)},color=Cyan,trackColor=Bg,modifier=Modifier.fillMaxWidth().height(4.dp))
@@ -39,6 +35,7 @@ import com.capeops.engine.model.*
    }
   }
   Surface(onClick={vm.screen("agency")},shape=RoundedCornerShape(14.dp),color=Panel){HeadquartersScene(AgencyEngine.hqLevel(c),Modifier.fillMaxWidth().height(190.dp))}
+  LeagueBanner(c,{vm.screen("districts")})
   if(u.shift?.finished==true && c.outcome==Outcome.PLAYING)DevelopmentPreview(c,vm::screen)
   Text("РЕЖИМЫ",color=PaperDark,fontFamily=condensedFont(),fontSize=13.sp,letterSpacing=1.sp)
   if(c.outcome==Outcome.PLAYING)Surface(onClick={if(progressed)pendingMode=Mode.CONTRACT else {vm.newGame(Mode.CONTRACT);vm.screen("morning")}},shape=RoundedCornerShape(12.dp),color=Amber.copy(alpha=.11f),border=BorderStroke(1.dp,Amber.copy(alpha=.25f))){

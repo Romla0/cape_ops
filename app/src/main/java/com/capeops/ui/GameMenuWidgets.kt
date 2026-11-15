@@ -19,12 +19,25 @@ import com.capeops.data.VoidLeague
 @Composable fun ResourceHeader(u: GameUi){
  val c=u.campaign;val live=u.shift?.takeIf{!it.finished}
  val cash=live?.cash?:c.cash;val rep=live?.reputation?:c.reputation
- Row(Modifier.fillMaxWidth().background(Bg).padding(horizontal=18.dp,vertical=8.dp),horizontalArrangement=Arrangement.spacedBy(14.dp)){
-  listOf(Triple("ДЕНЬГИ",(if(cash<0)"−"else"")+"$"+kotlin.math.abs(cash.toLong()),if(cash<0)Red else Paper),Triple("РЕПУТАЦИЯ","$rep REP",Cyan),Triple("ЛИЦЕНЗИЯ","${c.alp} ALP",Amber)).forEach{(label,value,color)->
-   Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)){
-    Text(label,color=PaperDark,fontSize=9.sp,letterSpacing=.5.sp)
-    Text(value,color=color,fontFamily=FontFamily.SansSerif,fontSize=15.sp,fontWeight=FontWeight.Bold,maxLines=1)
+ Row(Modifier.fillMaxWidth().background(Bg).padding(horizontal=12.dp,vertical=10.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+  listOf(Triple("ДЕНЬГИ",(if(cash<0)"−"else"")+"$"+kotlin.math.abs(cash.toLong()),if(cash<0)Red else Paper),Triple("РЕПУТАЦИЯ","$rep REP",Cyan),Triple("ЛИЦЕНЗИЯ","${c.alp} ALP",Amber)).forEachIndexed{index,(label,value,color)->
+   Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)){
+    Text(label,color=PaperDark,fontSize=9.sp,letterSpacing=.5.sp,maxLines=1)
+    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
+     ResourceGlyph(index,color)
+     Text(value,color=color,fontFamily=FontFamily.SansSerif,fontSize=15.sp,fontWeight=FontWeight.Bold,maxLines=1)
+    }
    }
+  }
+ }
+}
+@Composable private fun ResourceGlyph(kind: Int,color: Color){
+ Canvas(Modifier.size(18.dp)){
+  val w=size.width;val h=size.height;val stroke=Stroke(1.6.dp.toPx())
+  when(kind){
+   0->{drawCircle(color,w*.4f,style=stroke);drawLine(color,Offset(w*.4f,h*.3f),Offset(w*.4f,h*.7f),1.4.dp.toPx());drawLine(color,Offset(w*.6f,h*.3f),Offset(w*.6f,h*.7f),1.4.dp.toPx());drawLine(color,Offset(w*.35f,h*.5f),Offset(w*.65f,h*.5f),1.4.dp.toPx())}
+   1->{val star=Path();repeat(10){i->val angle=-Math.PI/2+i*Math.PI/5;val radius=w*(if(i%2==0).46f else .22f);val x=center.x+kotlin.math.cos(angle).toFloat()*radius;val y=center.y+kotlin.math.sin(angle).toFloat()*radius;if(i==0)star.moveTo(x,y)else star.lineTo(x,y)};star.close();drawPath(star,color,style=stroke)}
+   else->{val badge=Path().apply{moveTo(w*.5f,h*.07f);lineTo(w*.86f,h*.2f);lineTo(w*.8f,h*.65f);lineTo(w*.5f,h*.94f);lineTo(w*.2f,h*.65f);lineTo(w*.14f,h*.2f);close()};drawPath(badge,color,style=stroke);drawLine(color,Offset(w*.32f,h*.46f),Offset(w*.46f,h*.6f),1.6.dp.toPx());drawLine(color,Offset(w*.46f,h*.6f),Offset(w*.71f,h*.34f),1.6.dp.toPx())}
   }
  }
 }

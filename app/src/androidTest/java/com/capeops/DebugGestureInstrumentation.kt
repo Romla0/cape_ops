@@ -7,8 +7,9 @@ import android.view.accessibility.AccessibilityNodeInfo
 
 /** Device smoke test: two fingers must not open debug; three downward fingers must. */
 class DebugGestureInstrumentation: Instrumentation(){
+ private var iconMode=false
  private var diceMode=false
- override fun onCreate(arguments: Bundle?){super.onCreate(arguments);diceMode=arguments?.getString("mode")=="dice";start()}
+ override fun onCreate(arguments: Bundle?){super.onCreate(arguments);diceMode=arguments?.getString("mode")=="dice";iconMode=arguments?.getString("mode")=="icon";start()}
  private fun contains(node: AccessibilityNodeInfo?,text: String): Boolean {
   if(node==null)return false
   if(node.text?.contains(text)==true)return true
@@ -39,6 +40,25 @@ class DebugGestureInstrumentation: Instrumentation(){
  override fun onStart(){
   val result=Bundle()
   try{
+   if(iconMode){
+    val icon=targetContext.packageManager.getApplicationIcon(targetContext.packageName)
+    check(icon is android.graphics.drawable.AdaptiveIconDrawable){"Launcher icon is not adaptive"}
+    val size=256;icon.setBounds(0,0,size,size)
+    fun save(name: String,rounded: Boolean,themed: Boolean=false){
+     val bitmap=android.graphics.Bitmap.createBitmap(size,size,android.graphics.Bitmap.Config.ARGB_8888)
+     val canvas=android.graphics.Canvas(bitmap)
+     val mask=android.graphics.Path().apply{if(rounded)addRoundRect(0f,0f,size.toFloat(),size.toFloat(),size*.23f,size*.23f,android.graphics.Path.Direction.CW)else addCircle(size/2f,size/2f,size/2f,android.graphics.Path.Direction.CW)}
+     canvas.clipPath(mask)
+     if(themed && android.os.Build.VERSION.SDK_INT>=33){
+      canvas.drawColor(android.graphics.Color.rgb(8,42,49));val mono=icon.monochrome;check(mono!=null){"Themed icon is missing"}
+      mono.bounds=icon.foreground.bounds;mono.setTint(android.graphics.Color.rgb(90,229,221));mono.draw(canvas)
+     }else{icon.background.draw(canvas);icon.foreground.draw(canvas)}
+     java.io.FileOutputStream(java.io.File(targetContext.cacheDir,name)).use{bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)}
+    }
+    save("qa-launcher-circle.png",false);save("qa-launcher-rounded.png",true);save("qa-launcher-themed.png",false,true)
+    result.putString("verification","Adaptive launcher, round/squircle masks and themed monochrome rendered")
+    finish(Activity.RESULT_OK,result);return
+   }
    targetContext.startActivity(Intent(Intent.ACTION_MAIN).setClassName("com.capeops","com.capeops.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
    SystemClock.sleep(800)
    if(diceMode){

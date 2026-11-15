@@ -96,7 +96,6 @@ import com.capeops.data.SeedDatabase
     collection(heroes,false)
    }
   }
-  LeagueBanner(c,{vm.screen("districts")},Modifier.padding(horizontal=14.dp,vertical=6.dp))
  }
  profile?.let{id->HeroCardDialog(if(ownedProfile)c.copy(roster=owned)else c.copy(roster=unknown,active=emptyList()),id,{profile=null},if(ownedProfile && !running)({change->vm.campaign(change)})else null)}
 }
