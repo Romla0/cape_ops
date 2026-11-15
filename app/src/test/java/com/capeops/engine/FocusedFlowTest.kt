@@ -4,7 +4,7 @@ import com.capeops.engine.model.*
 import org.junit.Test
 import org.junit.Assert.*
 class FocusedFlowTest {
- private fun five()=CampaignEngine.initial().copy(roster=SeedDatabase.heroes.take(5),active=SeedDatabase.heroes.take(5).map{it.id},reputation=50)
+ private fun five()=CampaignEngine.initial().copy(roster=SeedDatabase.heroes.take(5),active=SeedDatabase.heroes.take(5).map{it.id},reputation=100)
  @Test fun onlyCurrentDistrictGetsCalls(){
   for(done in 0..9){val c=five().copy(defeatedDistrictBosses=CityZone.entries.take(done).toSet(),day=5,reputation=500)
    val shift=ShiftSimulator.start(c);assertTrue(shift.missions.all{it.config.cityZone==CityZone.entries[done.coerceAtMost(8)]})

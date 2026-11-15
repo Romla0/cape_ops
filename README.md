@@ -13,7 +13,9 @@ Use JDK 17 or newer, Android SDK platform 36 and Build Tools installed by Gradle
 
 Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Play — current 2.7.1 rules
+## Play — current 2.7.2 rules
+
+2.7.2 supersedes earlier rules where they differ: first boss at 100 REP; each victory saves the next target at actual post-victory REP +100 (at least its sequential floor). Boss fights show a live narrative and reactive arena. Successful stages continue automatically with informational phase notices. Hero growth uses five fixed rows with green plus buttons; empty slots filter the existing collection to healthy unassigned hires. Full reset clears agency and hero upgrades. Three manual early closures end the run; ordinary debt/safety failures still do not. Medkits are available on the injured hero's front card and synchronize live shift and saved roster. See [2.7.2 notes](docs/V2_7_2_RELEASE_NOTES.md).
 
 The 2.7.1 interface update uses a single close-up portrait district map, removes resource/journal/call counters from the shift, puts End Day at the top, uses compact agency illustrations and explicit hero info/assignment dialogs. Endless is in the burger; League is only the Game banner. Each result shows one event illustration. Details: [2.7.1 notes](docs/V2_7_1_RELEASE_NOTES.md).
 

@@ -210,6 +210,6 @@ fun DrawScope.drawIncidentIcon(icon: IncidentIcon,c: Offset,r: Float,color: Colo
 /** Portrait district model with uniform world units: resize never flattens streets or buildings. */
 fun districtPointInViewport(width: Float,height: Float,u: Float,v: Float): Offset {
  val unit=min(width/58f,height/84f)
- return Offset(width/2+(u-25f+(v-37.5f)*.06f)*unit,height/2+(v-37.5f-(u-25f)*.1f)*unit)
+ return Offset(width/2+(u-25f)*unit,height/2+(v-37.5f)*unit)
 }
 fun DrawScope.drawDistrict(zone: CityZone){CityRenderer(this,zone).drawDistrict()}

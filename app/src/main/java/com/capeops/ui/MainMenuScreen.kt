@@ -31,13 +31,13 @@ import com.capeops.engine.model.*
      }
     }
     Text(when(c.outcome){Outcome.VICTORY->"Контракт выполнен";Outcome.DEFEAT->"КОНТРАКТ ПРОВАЛЕН";else->if(u.shift?.finished==false)"Смена в работе"else if(u.shift?.finished==true)"Готовы к следующему дню"else "Команда ждёт приказа"},color=PaperDark,fontSize=13.sp)
-    LinearProgressIndicator(progress={(c.reputation/BossFlow.requiredRep(BossFlow.current(c)).toFloat()).coerceIn(0f,1f)},color=Cyan,trackColor=Bg,modifier=Modifier.fillMaxWidth().height(4.dp))
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(if(c.defeatedDistrictBosses.size==9)"Город под защитой"else"Следующий бой: ${BossFlow.requiredRep(BossFlow.current(c))} REP",color=PaperDark,fontSize=12.sp);Text("Команда ${c.active.size}/5",color=Paper,fontSize=12.sp)}
+    LinearProgressIndicator(progress={(c.reputation/BossFlow.requiredRep(c).toFloat()).coerceIn(0f,1f)},color=Cyan,trackColor=Bg,modifier=Modifier.fillMaxWidth().height(4.dp))
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(if(c.defeatedDistrictBosses.size==9)"Город под защитой"else"Следующий бой: ${BossFlow.requiredRep(c)} REP",color=PaperDark,fontSize=12.sp);Text("Команда ${c.active.size}/5",color=Paper,fontSize=12.sp)}
    }
   }
   LeagueBanner(c,{vm.screen("districts")})
 
  }
  if(endlessHint)AlertDialog(onDismissRequest={endlessHint=false},containerColor=Panel,title={Text("Бесконечная смена")},text={Text("Достигните 250 REP, чтобы открыть этот режим. Текущая кампания уже продолжается без ограничения дней.")},confirmButton={TextButton(onClick={endlessHint=false}){Text("ПОНЯТНО")}})
- if(pendingMode!=null)AlertDialog(onDismissRequest={pendingMode=null},containerColor=Panel,title={Text(if(pendingMode==Mode.CONTRACT)"Сбросить текущий прогресс?"else"Начать бесконечную смену?")},text={Text("Текущий забег и его архив будут заменены. Лицензия, отделы и уровень штаб-квартиры сохранятся.")},confirmButton={TextButton(onClick={vm.newGame(pendingMode!!);pendingMode=null}){Text("НАЧАТЬ ЗАНОВО")}},dismissButton={TextButton(onClick={pendingMode=null}){Text("ОТМЕНА")}})
+ if(pendingMode!=null)AlertDialog(onDismissRequest={pendingMode=null},containerColor=Panel,title={Text(if(pendingMode==Mode.CONTRACT)"Сбросить текущий прогресс?"else"Начать бесконечную смену?")},text={Text("Все герои, опыт, деньги, репутация, улучшения агентства, уровень штаба и архив текущей игры будут сброшены. Начнёте с трёх героев первого уровня.")},confirmButton={TextButton(onClick={vm.newGame(pendingMode!!);pendingMode=null}){Text("НАЧАТЬ ЗАНОВО")}},dismissButton={TextButton(onClick={pendingMode=null}){Text("ОТМЕНА")}})
 }

@@ -26,7 +26,7 @@ import com.capeops.engine.model.*
     Column(Modifier.weight(1f).clickable{selected=boss.zone}.padding(vertical=8.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)){
      BossPortrait(boss.villain.id,boss.villain.name,known,Modifier.fillMaxWidth().aspectRatio(1f).clip(CircleShape).border(2.dp,if(won)Green else if(known)Purple else Frame.copy(alpha=.35f),CircleShape),avatar=true)
      Text(boss.villain.name,color=Paper,fontFamily=condensedFont(),fontSize=14.sp,lineHeight=17.sp,maxLines=2,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
-     Text(if(won)"✓ Побеждён"else"${BossIntel.count(c,boss.zone)}/3 · ${BossFlow.requiredRep(boss.zone)} REP",color=if(won)Green else PaperDark,fontSize=11.sp)
+     Text(if(won)"✓ Побеждён"else"${BossIntel.count(c,boss.zone)}/3 · ${BossFlow.requiredRep(c,boss.zone)} REP",color=if(won)Green else PaperDark,fontSize=11.sp)
     }
    }
    repeat(3-row.size){Spacer(Modifier.weight(1f))}
@@ -74,15 +74,7 @@ import com.capeops.engine.model.*
    Text("×2",color=Cyan,fontSize=16.sp)
   }
   Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
-   val arena=eventArtResource(m)
-   if(arena!=0)Image(gameArtPainter(arena),p.villain.name,Modifier.fillMaxWidth().height(200.dp),contentScale=androidx.compose.ui.layout.ContentScale.Crop)else BossPortrait(p.villain.id,p.villain.name,true,Modifier.fillMaxWidth().height(220.dp))
-   Text(p.combat,color=Paper,fontSize=13.sp,lineHeight=19.sp)
-   val squad=s.heroes.filter{it.id in m.squad}
-   if(squad.isNotEmpty()){
-    val cfg=ShiftSimulator.config(m);val f=DiceMath.forecast(squad,cfg,s.pairs,s.hq,m.dilemmaMod<0,s.day,s.mode,agency=s.agencyLevels)
-    DualRadarChart(cfg.requirements,f.team,null,cfg.critical,Modifier.fillMaxWidth().height(160.dp),onAxisTap=null)
-    Text("Нужно ${f.needed}+ • Шанс ${f.percentText}%",color=Cyan,fontSize=13.sp)
-   }
+   BossCombatLive(s,m)
    SignatureControls(s,m,onSignature)
   }
   HeroDock5Slots(s.heroes,{},Modifier.fillMaxWidth().height(150.dp),agency=s.agencyLevels)

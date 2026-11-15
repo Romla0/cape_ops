@@ -3,8 +3,10 @@ import com.capeops.engine.model.*
 object BossFlow {
  fun current(c: CampaignState)=current(c.defeatedDistrictBosses)
  fun current(defeated: Set<CityZone>)=CityZone.entries.firstOrNull{it !in defeated}?:CityZone.HARLEM
- fun requiredRep(zone: CityZone)=(zone.ordinal+1)*50
- fun canChallenge(c: CampaignState)=current(c) !in c.defeatedDistrictBosses && c.reputation>=requiredRep(current(c))
+ fun requiredRep(zone: CityZone)=(zone.ordinal+1)*100
+ fun requiredRep(c: CampaignState,zone: CityZone=current(c))=c.bossRepTargets[zone]?:requiredRep(zone)
+ fun requiredRep(s: ShiftState,zone: CityZone=current(s.defeatedDistrictBosses))=s.bossRepTargets[zone]?:requiredRep(zone)
+ fun canChallenge(c: CampaignState)=current(c) !in c.defeatedDistrictBosses && c.reputation>=requiredRep(c)
  fun enraged(c: CampaignState)=canChallenge(c) && (c.bossCooldowns[current(c)]?:0)==0 && c.bossChallengeDays[current(c)]?.let{c.day>it}==true
  fun mapGate(c: CampaignState,s: ShiftState): String? {
   if(s.isBossEncounter || s.finished)return "Вернитесь на карту смены"

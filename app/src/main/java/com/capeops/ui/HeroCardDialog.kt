@@ -19,7 +19,7 @@ import com.capeops.engine.model.*
 @Composable private fun CardPaper(modifier: Modifier=Modifier,content: @Composable ColumnScope.()->Unit){
  Column(modifier.background(Brush.verticalGradient(listOf(Color(0xFFF0DEB9),Color(0xFFD2B383))),RoundedCornerShape(9.dp)).border(1.dp,Color(0xFF85633E),RoundedCornerShape(9.dp)).padding(10.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)
 }
-@Composable fun HeroCardDialog(c: CampaignState,heroId: String,onClose:()->Unit,onCampaign:(((CampaignState)->CampaignState)->Unit)?=null){
+@Composable fun HeroCardDialog(c: CampaignState,heroId: String,onClose:()->Unit,onCampaign:(((CampaignState)->CampaignState)->Unit)?=null,onHeal:(()->Unit)?=null){
  var selected by remember(heroId){mutableStateOf(heroId)}
  var flipped by remember(selected){mutableStateOf(false)}
  val hero=c.roster.firstOrNull{it.id==selected}?:c.roster.firstOrNull()?:return
@@ -78,7 +78,10 @@ import com.capeops.engine.model.*
         }
         Text("Пассивно: "+when(hero.temperament){Temperament.SKEPTIC->"бонус Интеллекта в паре со скептиком";Temperament.LONER->"самостоятельно ведёт сложную проверку";Temperament.TEAM_PLAYER->"лидерский бонус отряду от трёх героев";Temperament.BERSERKER->"силовой подход; мирные решения ограничены"},color=MutedInk,fontSize=10.sp,lineHeight=13.sp)
        }
-       CardPaper(Modifier.fillMaxWidth()){HeroCardStats(c,hero,onCampaign)}
+       CardPaper(Modifier.fillMaxWidth()){
+        if(HeroStatus.INJURED in hero.statuses && (onHeal!=null || onCampaign!=null))Button(onClick={if(onHeal!=null)onHeal()else onCampaign?.invoke{MedicineEngine.heal(it,hero.id)}},enabled=c.medkits>0 || c.cash>=MedicineEngine.price(c),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),colors=ButtonDefaults.buttonColors(containerColor=Green,contentColor=Bg)){Text(if(c.medkits>0)"ПРИМЕНИТЬ АПТЕЧКУ · ${c.medkits} шт."else"КУПИТЬ И ЛЕЧИТЬ · $${MedicineEngine.price(c)}",fontSize=12.sp)}
+        HeroCardStats(c,hero,onCampaign)
+       }
       }else{
        CardPaper(Modifier.fillMaxWidth().weight(1f)){
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){

@@ -68,11 +68,21 @@ object ShiftSimulator {
   }
   return finish(s,m,success,reason=if(success || degree==DiceOutcome.PARTIAL_SUCCESS)null else ResolutionReason.ROLL_FAILED,successPercent=if(check.automatic)100 else DiceMath.probability(check.modifier,check.dc,check.advantage).times(100).roundToInt(),successRoll=if(check.automatic)null else check.face.toDouble(),dice=check)
  }
+ /** Successful phase transitions are informational; surviving crew continues automatically. */
+ fun autoContinueStages(state: ShiftState): ShiftState {
+  var s=state
+  val check=s.pendingDice
+  val mission=check?.let{c->s.missions.firstOrNull{it.config.id==c.missionId}}
+  if(check!=null && check.choiceIndex==null && mission?.stage==1 && mission.config.chain!=null && DiceMath.result(check) in setOf(DiceOutcome.SUCCESS,DiceOutcome.CRITICAL_SUCCESS,DiceOutcome.PARTIAL_SUCCESS))s=resolveDice(s)
+  if(s.finished || s.pendingDice!=null || s.pendingDilemma!=null || s.assistantNotice!=null)return s
+  s.missions.filter{it.state==MissionState.STAGE2_WAIT}.forEach{m->s=dispatch(s,m.config.id,emptyList())}
+  return s
+ }
  fun start(c: CampaignState): ShiftState {
  require(c.active.isNotEmpty() && c.active.distinct().size==c.active.size && c.active.size<=5 && c.active.all{id->c.roster.any{it.id==id}}) { "На смену нужно выбрать от 1 до 5 героев" }
  val hs=c.active.map{id->c.roster.first{it.id==id}}.map{it.copy(statuses=it.statuses-HeroStatus.FATIGUED,deployment=if(HeroStatus.INJURED in it.statuses)DeploymentState.BENCHED else DeploymentState.READY,timer=0.0,consecutive=0,signatureUsed=false,signatureUses=0,deploymentsToday=0,fatigue=0,intercepted=false)}
  val plan=PacingDirector.plan(c,hs)
- return ShiftState(hs,plan.calls,duration=plan.duration,intakeEndsAt=plan.intakeEndsAt,pacingVersion=1,defeatedDistrictBosses=c.defeatedDistrictBosses,rulesVersion=3,day=c.day,mode=c.mode,inspiration=DiceMath.configuration.inspirationCharges+c.inspirationBonus,cityReputation=CityProgress.peak(c),opening=ShiftOpening(c.cash,c.reputation,c.safety),cash=c.cash,reputation=c.reputation,safety=c.safety,pairs=c.pairs,reputationFactor=if(c.mode==Mode.ENDLESS)Math.pow(1.5,((c.day-1)/9).toDouble()) else 1.0,random=c.day.toLong()*917,hq=if(AgencyEngine.levels(c).isNotEmpty())"standard" else c.hq,dispatcher=if(AgencyEngine.levels(c).isNotEmpty())c.dispatcher-setOf("helicopters","negotiator")else c.dispatcher,agencyLevels=AgencyEngine.levels(c),agencyFunding=false,economyVersion=2,bossIntel=c.bossIntel,lastInterceptionDay=c.lastInterceptionDay,awaitingBoss=BossFlow.enraged(c))
+ return ShiftState(hs,plan.calls,duration=plan.duration,intakeEndsAt=plan.intakeEndsAt,pacingVersion=1,defeatedDistrictBosses=c.defeatedDistrictBosses,rulesVersion=3,day=c.day,mode=c.mode,inspiration=DiceMath.configuration.inspirationCharges+c.inspirationBonus,cityReputation=CityProgress.peak(c),opening=ShiftOpening(c.cash,c.reputation,c.safety),cash=c.cash,reputation=c.reputation,safety=c.safety,pairs=c.pairs,reputationFactor=if(c.mode==Mode.ENDLESS)Math.pow(1.5,((c.day-1)/9).toDouble()) else 1.0,random=c.day.toLong()*917,hq=if(AgencyEngine.levels(c).isNotEmpty())"standard" else c.hq,dispatcher=if(AgencyEngine.levels(c).isNotEmpty())c.dispatcher-setOf("helicopters","negotiator")else c.dispatcher,agencyLevels=AgencyEngine.levels(c),agencyFunding=false,economyVersion=2,bossIntel=c.bossIntel,lastInterceptionDay=c.lastInterceptionDay,awaitingBoss=BossFlow.enraged(c),bossRepTargets=c.bossRepTargets)
  }
  fun config(m: Mission)=MissionMath.stage(m.config,m.stage)
  fun dispatch(s: ShiftState,id: String,ids: List<String>): ShiftState {
@@ -259,7 +269,7 @@ object CampaignEngine {
  return (c.outcome!=Outcome.PLAYING || c.bossHistory.isNotEmpty() || hasShift || c.day>1 || c.cash!=initial.cash || c.reputation!=0 || c.safety!=initial.safety || c.debtDays!=0 || c.roster!=initial.roster || c.active!=initial.active || c.capacity!=initial.capacity || c.pairs.isNotEmpty())
  }
 
- fun continueAfterLegacyEarlyDefeat(c: CampaignState)=if(c.outcome!=Outcome.PLAYING)c.copy(outcome=Outcome.PLAYING,milestoneDay=c.milestoneDay?:if(c.outcome==Outcome.VICTORY || c.reputation>=250)c.day else null)else c
+ fun continueAfterLegacyEarlyDefeat(c: CampaignState)=if(c.outcome!=Outcome.PLAYING && c.manualClosures<3)c.copy(outcome=Outcome.PLAYING,milestoneDay=c.milestoneDay?:if(c.outcome==Outcome.VICTORY || c.reputation>=250)c.day else null)else c
  fun initial()=CampaignState(territoryVersion=1,roster=SeedDatabase.heroes.take(3),active=SeedDatabase.heroes.take(3).map{it.id})
  fun evening(c: CampaignState,s: ShiftState): CampaignState {
  require(s.finished)
@@ -268,11 +278,12 @@ object CampaignEngine {
  val perfect=settlement.perfect
  val cash=settlement.closingCash
  val rep=settlement.closingReputation;val debt=if(cash<0)c.debtDays+1 else 0
- val result=Outcome.PLAYING
+ val manualClosures=c.manualClosures+if(s.endedEarly && !s.isBossEncounter)1 else 0
+ val result=if(manualClosures>=3)Outcome.DEFEAT else Outcome.PLAYING
  val roster=c.roster.map{h->s.heroes.find{it.id==h.id}?.let{it.copy(deployment=DeploymentState.READY,timer=0.0,statuses=if(perfect)it.statuses-HeroStatus.FATIGUED else it.statuses)}?:if(s.endedEarly)h.copy(deployment=DeploymentState.BENCHED,timer=0.0)else h.copy(statuses=emptySet(),stress=0,fatigue=0,deployment=DeploymentState.BENCHED)}
  val milestone=c.milestoneDay==null && rep>=250
  val earned=0
- val closed=c.copy(lastInterceptionDay=if(s.interceptionUsed)maxOf(c.lastInterceptionDay,s.day)else c.lastInterceptionDay,bossIntel=BossIntel.merge(c.bossIntel,s.bossIntel),milestoneDay=if(milestone)c.day else c.milestoneDay,bossCooldowns=if(s.endedEarly)c.bossCooldowns else c.bossCooldowns.mapValues{(_,days)->(days-1).coerceAtLeast(0)},defeatedDistrictBosses=c.defeatedDistrictBosses+s.defeatedDistrictBosses,cityReputation=maxOf(c.cityReputation,s.cityReputation,rep),cash=cash+earned,reputation=rep,inspirationBonus=if(perfect)1 else 0,safety=s.safety,debtDays=debt,roster=roster,pairs=s.pairs,outcome=result,alp=c.alp,unlocks=if(milestone)c.unlocks+"endless" else c.unlocks)
+ val closed=c.copy(manualClosures=manualClosures,lastInterceptionDay=if(s.interceptionUsed)maxOf(c.lastInterceptionDay,s.day)else c.lastInterceptionDay,bossIntel=BossIntel.merge(c.bossIntel,s.bossIntel),milestoneDay=if(milestone)c.day else c.milestoneDay,bossCooldowns=if(s.endedEarly)c.bossCooldowns else c.bossCooldowns.mapValues{(_,days)->(days-1).coerceAtLeast(0)},defeatedDistrictBosses=c.defeatedDistrictBosses+s.defeatedDistrictBosses,cityReputation=maxOf(c.cityReputation,s.cityReputation,rep),cash=cash+earned,reputation=rep,inspirationBonus=if(perfect)1 else 0,safety=s.safety,debtDays=debt,roster=roster,pairs=s.pairs,outcome=result,alp=c.alp,unlocks=if(milestone)c.unlocks+"endless" else c.unlocks)
  return ArchiveMath.record(closed,s)
  }
  fun next(c: CampaignState)=c.copy(day=c.day+1)

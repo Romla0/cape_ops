@@ -16,13 +16,13 @@ class DistrictProgressionTest {
   val s=ShiftSimulator.start(c);assertTrue(s.missions.all{it.config.cityZone==CityZone.FINANCIAL})
  }
  @Test fun victoryAndReputationAreBothRequiredAndTheOrderCannotBeSkipped(){
-  val c=team().copy(reputation=100,cityReputation=100)
+  val c=team().copy(reputation=200,cityReputation=200)
   assertNull(DistrictBossEngine.gate(c,CityZone.GREENWICH))
   assertNotNull(DistrictBossEngine.gate(c,CityZone.CHINATOWN))
   val won=c.copy(defeatedDistrictBosses=setOf(CityZone.FINANCIAL,CityZone.GREENWICH))
   assertEquals(listOf(CityZone.FINANCIAL,CityZone.GREENWICH,CityZone.CHINATOWN),CityProgress.unlocked(won))
   assertNotNull(DistrictBossEngine.gate(won,CityZone.CHINATOWN))
-  assertNull(DistrictBossEngine.gate(won.copy(reputation=150,cityReputation=150),CityZone.CHINATOWN))
+  assertNull(DistrictBossEngine.gate(won.copy(reputation=300,cityReputation=300),CityZone.CHINATOWN))
  }
  @Test fun everyDistrictHasItsOwnBossAndFinalLeaderIsNox(){
   val bosses=VoidLeague.bosses

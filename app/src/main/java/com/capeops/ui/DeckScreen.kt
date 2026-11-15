@@ -34,12 +34,12 @@ import com.capeops.data.SeedDatabase
  var profile by remember{mutableStateOf<String?>(null)}
  var ownedProfile by remember{mutableStateOf(true)}
  var actionHero by remember{mutableStateOf<String?>(null)}
- var placeHero by remember{mutableStateOf<String?>(null)}
  var emptySlot by remember{mutableStateOf<Int?>(null)}
  val order=compareBy<Hero>{it.rarity.ordinal}.thenBy{it.name}
  val owned=c.roster.sortedWith(order)
  val unknown=SeedDatabase.heroes.filter{h->c.roster.none{it.id==h.id}}.sortedWith(order)
  val slots=BaseEngine.slots(c)
+ androidx.activity.compose.BackHandler(enabled=emptySlot!=null){emptySlot=null}
  Column(Modifier.fillMaxSize().opsBackdrop(frame=false)){
   Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal=14.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
@@ -63,7 +63,7 @@ import com.capeops.data.SeedDatabase
    @Composable fun tile(h: Hero,hired: Boolean,modifier: Modifier){
     val canHire=!running && c.cash>=h.hire && c.roster.size<c.capacity && (h.rarity.ordinal<Rarity.LEGENDARY.ordinal || c.reputation>=120 || c.eliteMarketUnlocked)
     Column(modifier,horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)){
-     Box(Modifier.widthIn(max=72.dp).fillMaxWidth().aspectRatio(1f).heightIn(min=48.dp).semantics{contentDescription="Герой: ${h.name}"}.clickable{if(hired)actionHero=h.id else{ownedProfile=false;profile=h.id}}){
+     Box(Modifier.widthIn(max=72.dp).fillMaxWidth().aspectRatio(1f).heightIn(min=48.dp).semantics{contentDescription="Герой: ${h.name}"}.clickable{if(hired && emptySlot!=null){val target=emptySlot!!;vm.campaign{BaseEngine.assignSlot(it,target,h.id)};emptySlot=null}else if(hired)actionHero=h.id else{ownedProfile=false;profile=h.id}}){
       TeamCircle(h,!hired,Modifier.fillMaxSize())
       if(hired && h.id in c.active)Box(Modifier.align(Alignment.BottomEnd).size(18.dp).background(Green,CircleShape),contentAlignment=Alignment.Center){Text("✓",color=Bg,fontSize=12.sp)}
      }
@@ -81,15 +81,19 @@ import com.capeops.data.SeedDatabase
      row.forEach{tile(it,hired,Modifier.weight(1f))};repeat(5-row.size){Spacer(Modifier.weight(1f))}
     }}
    }
-   Text("НАНЯТЫЕ · ${owned.size}",fontFamily=condensedFont(),color=Paper,fontSize=18.sp,fontWeight=FontWeight.Bold)
-   owned.groupBy{it.rarity}.forEach{(rarity,heroes)->Text(rarity.label(),color=rarityColor(rarity),fontSize=12.sp,fontWeight=FontWeight.Bold);collection(heroes,true)}
-   if(!running)owned.filter{HeroStatus.INJURED in it.statuses}.forEach{h->Row(verticalAlignment=Alignment.CenterVertically){Text(h.name,color=Red,fontSize=13.sp,modifier=Modifier.weight(1f));TextButton(onClick={vm.campaign{MedicineEngine.heal(it,h.id)}},enabled=c.medkits>0 || c.cash>=MedicineEngine.price(c),modifier=Modifier.heightIn(min=48.dp)){Text(if(c.medkits>0)"Лечить · аптечка"else"Лечить · $${MedicineEngine.price(c)}",color=Green,fontSize=12.sp)}}}
+   if(emptySlot!=null)Text("Выберите героя для слота ${emptySlot!!+1}",color=Cyan,fontSize=14.sp)
+   Text(if(emptySlot!=null)"ДОСТУПНЫЕ ГЕРОИ"else"НАНЯТЫЕ · ${owned.size}",fontFamily=condensedFont(),color=Paper,fontSize=18.sp,fontWeight=FontWeight.Bold)
+   owned.filter{emptySlot==null || (it.id !in c.active && HeroStatus.INJURED !in it.statuses)}.groupBy{it.rarity}.forEach{(rarity,heroes)->Text(rarity.label(),color=rarityColor(rarity),fontSize=12.sp,fontWeight=FontWeight.Bold);collection(heroes,true)}
+   if(!running && emptySlot==null)owned.filter{HeroStatus.INJURED in it.statuses}.forEach{h->Row(verticalAlignment=Alignment.CenterVertically){Text(h.name,color=Red,fontSize=13.sp,modifier=Modifier.weight(1f));TextButton(onClick={vm.campaign{MedicineEngine.heal(it,h.id)}},enabled=c.medkits>0 || c.cash>=MedicineEngine.price(c),modifier=Modifier.heightIn(min=48.dp)){Text(if(c.medkits>0)"Лечить · аптечка"else"Лечить · $${MedicineEngine.price(c)}",color=Green,fontSize=12.sp)}}}
+   if(emptySlot==null){
    Text("НЕ НАНЯТЫ · ${unknown.size}",fontFamily=condensedFont(),color=Paper,fontSize=18.sp,fontWeight=FontWeight.Bold)
    if(unknown.isEmpty())Text("Все герои наняты.",color=Cyan,fontSize=14.sp)
    unknown.groupBy{it.rarity}.forEach{(rarity,heroes)->
     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){Text(rarity.label(),color=rarityColor(rarity),fontFamily=condensedFont(),fontSize=17.sp);HorizontalDivider(color=rarityColor(rarity).copy(alpha=.25f),modifier=Modifier.weight(1f))}
     collection(heroes,false)
    }
+   }
+   if(emptySlot!=null && owned.none{it.id !in c.active && HeroStatus.INJURED !in it.statuses})Text("Свободных героев нет. Наймите героя или уберите участника из другого слота.",color=PaperDark,fontSize=13.sp)
   }
  }
  actionHero?.let{id->c.roster.firstOrNull{it.id==id}?.let{hero->AlertDialog(onDismissRequest={actionHero=null},containerColor=Panel,title={Text(hero.name,color=Paper)},text={Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(14.dp),modifier=Modifier.fillMaxWidth()){
@@ -97,14 +101,8 @@ import com.capeops.data.SeedDatabase
   Text(if(hero.id in c.active)"В команде"else"Готов к назначению",color=Cyan)
   Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
    OutlinedButton(onClick={ownedProfile=true;profile=id;actionHero=null},modifier=Modifier.weight(1f).heightIn(min=48.dp),shape=RoundedCornerShape(12.dp)){Text("Инфо")}
-   Button(onClick={placeHero=id;actionHero=null},enabled=!running && HeroStatus.INJURED !in hero.statuses,modifier=Modifier.weight(1f).heightIn(min=48.dp),shape=RoundedCornerShape(12.dp)){Text("Выставить")}
+   Button(onClick={val free=slots.indexOfFirst{it==null};if(free>=0){vm.campaign{BaseEngine.assignSlot(it,free,id)}};actionHero=null},enabled=!running && slots.any{it==null} && HeroStatus.INJURED !in hero.statuses,modifier=Modifier.weight(1f).heightIn(min=48.dp),shape=RoundedCornerShape(12.dp)){Text("Выставить")}
   }
  }},confirmButton={})}}
- placeHero?.let{id->AlertDialog(onDismissRequest={placeHero=null},containerColor=Panel,title={Text("Выберите место в команде",color=Paper)},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
-  slots.forEachIndexed{i,current->val h=c.roster.firstOrNull{it.id==current};OutlinedButton(onClick={vm.campaign{BaseEngine.assignSlot(it,i,id)};placeHero=null},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(10.dp)){Text("${i+1} · ${h?.name?:"Свободное место"}",color=Paper)}}
- }},confirmButton={})}
- emptySlot?.let{index->AlertDialog(onDismissRequest={emptySlot=null},containerColor=Panel,title={Text("Слот ${index+1}",color=Paper)},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
-  owned.forEach{h->OutlinedButton(onClick={vm.campaign{BaseEngine.assignSlot(it,index,h.id)};emptySlot=null},enabled=HeroStatus.INJURED !in h.statuses,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(10.dp)){Text(h.name,color=Paper)}}
- }},confirmButton={})}
  profile?.let{id->HeroCardDialog(if(ownedProfile)c.copy(roster=owned)else c.copy(roster=unknown,active=emptyList()),id,{profile=null},if(ownedProfile && !running)({change->vm.campaign(change)})else null)}
 }

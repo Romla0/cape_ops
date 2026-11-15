@@ -84,7 +84,7 @@ class MainActivity: ComponentActivity(){
  u.shift?.let{shift->if(shift.pendingDice!=null && shift.assistantNotice==null)DiceRollDialog(shift,vm::rerollDice,vm::acceptDice)}
  if(u.screen !in setOf("shift","boss"))u.shift?.let{s->if(s.pendingDilemma!=null && s.pendingDice==null)DilemmaModal(s,vm::choice,{hero->s.pendingDilemma?.let{vm.signature(it,hero)}})}
  u.shift?.assistantNotice?.let{notice->AssistantNoticeDialog(notice,u.shift?.assistantArt,vm::acknowledgeAssistant)}
- if(inspectedHero!=null)HeroProfileDialog(u.campaign.copy(roster=u.shift?.heroes?:u.campaign.roster),inspectedHero!!){inspectedHero=null}
+ if(inspectedHero!=null)HeroCardDialog(u.campaign.copy(cash=u.shift?.takeIf{!it.finished}?.cash?:u.campaign.cash,roster=u.shift?.heroes?:u.campaign.roster),inspectedHero!!,{inspectedHero=null},onHeal={vm.healHero(inspectedHero!!)})
  }
  }
  }}

@@ -31,8 +31,11 @@ fun shiftClock(seconds: Double): String {val value=seconds.coerceAtLeast(0.0).to
    Box(Modifier.fillMaxWidth().weight(1f)){
     CityMapCanvas(bossMapState(s,campaign),{id->if(id.startsWith("district_boss:"))onOpen("district_boss")else onOpen(id)},Modifier.fillMaxSize())
    }
-   HeroDock5Slots(s.heroes,onRest,Modifier.fillMaxWidth().height(if(wide)104.dp else if(compact)120.dp else 138.dp),onInspect=onHero,agency=s.agencyLevels,compact=compact || wide)
+   s.events.lastOrNull{it.type==ShiftEventType.STAGE_COMPLETED && s.elapsed-(it.at?:0.0)<4.0}?.let{event->Text("ЭТАП ${event.stage+1} · ${s.missions.firstOrNull{it.config.id==event.missionId}?.let{ShiftSimulator.config(it).title}?:event.title}",color=Cyan,fontSize=12.sp,modifier=Modifier.fillMaxWidth().background(Panel,RoundedCornerShape(10.dp)).padding(10.dp))}
+   Box(Modifier.fillMaxWidth().background(Panel,RoundedCornerShape(16.dp)).padding(top=4.dp,bottom=4.dp)){
+    HeroDock5Slots(s.heroes,onRest,Modifier.fillMaxWidth().height(156.dp),onInspect=onHero,agency=s.agencyLevels,compact=false)
+   }
   }
-  if(ending)AlertDialog(onDismissRequest={ending=false},containerColor=Panel,title={Text("Завершить день досрочно?")},text={Text("Все оставшиеся вызовы будут пропущены, активные операции — провалены. Зарплаты спишутся полностью. При отзыве новых травм не будет.")},confirmButton={TextButton(onClick={ending=false;onEnd()}){Text("ЗАВЕРШИТЬ ДЕНЬ",color=Red)}},dismissButton={TextButton(onClick={ending=false}){Text("ОСТАТЬСЯ")}})
+  if(ending)AlertDialog(onDismissRequest={ending=false},containerColor=Panel,title={Text("Завершить день досрочно?")},text={Text("Досрочное завершение ${campaign.manualClosures+1}/3. На третьем игра закончится поражением. Оставшиеся вызовы будут пропущены, активные операции — провалены. Зарплаты спишутся полностью.")},confirmButton={TextButton(onClick={ending=false;onEnd()}){Text("ЗАВЕРШИТЬ ДЕНЬ",color=Red)}},dismissButton={TextButton(onClick={ending=false}){Text("ОСТАТЬСЯ")}})
  }
 }

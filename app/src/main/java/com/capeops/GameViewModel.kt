@@ -36,7 +36,7 @@ class GameViewModel(app: Application): AndroidViewModel(app){
  val ui: StateFlow<GameUi> = _ui.asStateFlow()
  init{viewModelScope.launch(Dispatchers.Default){for(snapshot in saves)prefs.edit().putString("save",json.encodeToString(snapshot)).apply()}
  viewModelScope.launch{var counter=0;while(isActive){delay(100);val u=_ui.value;val s=u.shift
- if(foreground && u.speed>0 && (u.open==null || u.open=="district_boss") && s!=null && s.pendingDilemma==null && s.pendingDice==null && s.assistantNotice==null && !s.finished){val next=ShiftSimulator.tick(s,.1*u.speed);_ui.value=u.copy(shift=next);if(next.finished){_ui.value=if(u.bossFight)u.copy(shift=next,campaign=DistrictBossEngine.settle(u.campaign,next),screen="boss_result",speed=0)else u.copy(shift=next,campaign=CampaignEngine.evening(u.campaign,next),screen="evening",speed=0);save()}}
+ if(foreground && u.speed>0 && (u.open==null || u.open=="district_boss") && s!=null && s.pendingDilemma==null && s.pendingDice==null && s.assistantNotice==null && !s.finished){val next=ShiftSimulator.autoContinueStages(ShiftSimulator.tick(ShiftSimulator.autoContinueStages(s),.1*u.speed));_ui.value=u.copy(shift=next);if(next.finished){_ui.value=if(u.bossFight)u.copy(shift=next,campaign=DistrictBossEngine.settle(u.campaign,next),screen="boss_result",speed=0)else u.copy(shift=next,campaign=CampaignEngine.evening(u.campaign,next),screen="evening",speed=0);save()}}
  if(++counter%10==0)save()
  }}}
  private fun save(){saves.trySend(_ui.value)}
@@ -46,7 +46,7 @@ class GameViewModel(app: Application): AndroidViewModel(app){
  fun pause()=set{it.copy(speed=if(it.shift?.finished==false)2 else 0)}
  fun speed(v: Int)=set{it.copy(speed=if(it.screen in setOf("shift","boss"))2 else 0)}
  fun openMapBoss()=set{it.copy(open="district_boss",speed=2)}
- fun newGame(mode: Mode,dev: Boolean=false)=set{u->if(mode==Mode.ENDLESS && "endless" !in u.campaign.unlocks && !dev)u else u.copy(campaign=CampaignEngine.initial().copy(mode=mode,alp=u.campaign.alp,unlocks=u.campaign.unlocks,hq=u.campaign.hq,dispatcher=u.campaign.dispatcher,agencyLevels=u.campaign.agencyLevels,headquartersLevel=AgencyEngine.hqLevel(u.campaign)),bossFight=false,shift=null,screen="menu",speed=0,market=emptyList(),marketNote="",archiveDay=null,archiveReturn="menu")}
+ fun newGame(mode: Mode,dev: Boolean=false)=set{u->if(mode==Mode.ENDLESS && "endless" !in u.campaign.unlocks && !dev)u else u.copy(campaign=CampaignEngine.initial().copy(mode=mode,unlocks=if(mode==Mode.ENDLESS)setOf("endless")else emptySet()),bossFight=false,shift=null,screen="menu",speed=0,market=emptyList(),marketNote="",archiveDay=null,archiveReturn="menu")}
  fun recoverTeam()=set{u->
   if((u.shift?.finished==false && u.shift.awaitingBoss!=true) || u.bossFight)u else {
    val c=if(u.shift?.finished==true)CampaignEngine.next(u.campaign)else u.campaign
@@ -98,12 +98,21 @@ class GameViewModel(app: Application): AndroidViewModel(app){
  }
  fun open(id: String)=set{u->if(id=="district_boss")return@set u.copy(open=id,speed=2);if(u.shift?.missions?.any{it.config.id==id && MissionMath.visible(it,u.shift.elapsed)}==true)u.copy(open=id)else u}
  fun rerollDice()=set{u->u.copy(shift=u.shift?.let{ShiftSimulator.rerollDice(it)})}
- fun acceptDice()=set{u->u.copy(shift=u.shift?.let{ShiftSimulator.resolveDice(it)})}
+ fun acceptDice()=set{u->u.copy(shift=u.shift?.let{ShiftSimulator.autoContinueStages(ShiftSimulator.resolveDice(it))})}
  fun acknowledgeAssistant()=set{u->u.copy(shift=u.shift?.copy(assistantNotice=null,assistantArt=null))}
  fun close()=set{it.copy(open=null)}
  fun dispatch(ids: List<String>)=set{u->u.shift?.let{s->u.open?.let{id->ShiftSimulator.dispatch(s,id,ids).let{next->u.copy(shift=next,open=if(next.missions.first{it.config.id==id}.state in setOf(MissionState.EN_ROUTE,MissionState.EXECUTING))null else id)}}}?:u}
+ fun healHero(id: String)=set{u->
+  val live=u.shift?.takeIf{!it.finished}
+  val h=live?.heroes?.firstOrNull{it.id==id}?:u.campaign.roster.firstOrNull{it.id==id}
+  if(h==null || HeroStatus.INJURED !in h.statuses || h.deployment in setOf(DeploymentState.EN_ROUTE,DeploymentState.EXECUTING,DeploymentState.RETURNING))u else {
+   val source=u.campaign.copy(cash=live?.cash?:u.campaign.cash,roster=u.campaign.roster.map{if(it.id==id)h else it})
+   val healed=MedicineEngine.heal(source,id)
+   if(healed==source)u else u.copy(campaign=healed,shift=if(live==null)u.shift else live.copy(cash=healed.cash,heroes=live.heroes.map{if(it.id==id)healed.roster.first{hero->hero.id==id}.copy(deployment=DeploymentState.READY)else it}))
+  }
+ }
  fun rest(id: String)=set{u->u.shift?.let{u.copy(shift=ShiftSimulator.rest(it,id))}?:u}
- fun choice(i: Int)=set{u->u.shift?.let{u.copy(shift=ShiftSimulator.choice(it,i))}?:u}
+ fun choice(i: Int)=set{u->u.shift?.let{u.copy(shift=ShiftSimulator.autoContinueStages(ShiftSimulator.choice(it,i)))}?:u}
 
  fun signature(missionId: String,heroId: String)=set{u->u.shift?.let{u.copy(shift=SignatureEngine.activate(it,missionId,heroId))}?:u}
  fun elite()=set{u->val result=MarketEngine.elite(u.campaign,u.marketSeed);u.copy(campaign=result.campaign,market=if(result.offers.isEmpty())u.market else result.offers,marketSeed=result.seed,marketNote=result.note)}

@@ -4,7 +4,7 @@ import com.capeops.engine.model.*
 
 object DistrictBossEngine {
  const val LOSS_REPUTATION=15
- fun portraitRevealed(c: CampaignState,zone: CityZone)=zone in c.defeatedDistrictBosses || c.reputation>=BossFlow.requiredRep(zone)
+ fun portraitRevealed(c: CampaignState,zone: CityZone)=zone in c.defeatedDistrictBosses || c.reputation>=BossFlow.requiredRep(c,zone)
  fun discover(c: CampaignState): CampaignState {
   val updated=BossFlow.discover(c)
   val known=CityZone.entries.filter{portraitRevealed(c,it)}.toSet()+c.revealedBosses
@@ -16,7 +16,7 @@ object DistrictBossEngine {
   zone in c.defeatedDistrictBosses->"Босс уже побеждён"
   (c.bossCooldowns[zone]?:0)>0->"Пройдите одну полную штрафную смену. Досрочное завершение не снимает блокировку."
   previous(zone)?.let{it !in c.defeatedDistrictBosses}==true->"Сначала освободите район «${previous(zone)!!.title}»"
-  c.reputation<BossFlow.requiredRep(zone)->"Нужно ${BossFlow.requiredRep(zone)} REP. Сейчас ${c.reputation} REP."
+  c.reputation<BossFlow.requiredRep(c,zone)->"Нужно ${BossFlow.requiredRep(c,zone)} REP. Сейчас ${c.reputation} REP."
   c.outcome!=Outcome.PLAYING->"Текущий контракт завершён"
   (c.active.size!=5 || c.active.distinct().size!=5)->"Выберите всех 5 героев в команде"
   c.roster.count{it.id in c.active}!=5->"Нужно нанять и выбрать пятерых героев"
@@ -33,7 +33,7 @@ object DistrictBossEngine {
    isBossEncounter=true,rulesVersion=3,day=c.day,mode=c.mode,pacingVersion=1,duration=90.0,intakeEndsAt=0.0,
    cash=c.cash,reputation=c.reputation,safety=c.safety,opening=ShiftOpening(c.cash,c.reputation,c.safety),pairs=c.pairs,
    random=c.day*1999L+zone.ordinal*101L,interceptionUsed=true,defeatedDistrictBosses=c.defeatedDistrictBosses,
-   inspiration=DiceMath.configuration.inspirationCharges+c.inspirationBonus,hq=if(AgencyEngine.levels(c).isNotEmpty())"standard" else c.hq,dispatcher=if(AgencyEngine.levels(c).isNotEmpty())c.dispatcher-setOf("helicopters","negotiator")else c.dispatcher,agencyLevels=AgencyEngine.levels(c),bossIntel=c.bossIntel)
+   inspiration=DiceMath.configuration.inspirationCharges+c.inspirationBonus,hq=if(AgencyEngine.levels(c).isNotEmpty())"standard" else c.hq,dispatcher=if(AgencyEngine.levels(c).isNotEmpty())c.dispatcher-setOf("helicopters","negotiator")else c.dispatcher,agencyLevels=AgencyEngine.levels(c),bossIntel=c.bossIntel,bossRepTargets=c.bossRepTargets)
  }
  fun won(s: ShiftState)=s.isBossEncounter && s.finished && s.successes==1 && s.partials==0
  fun settle(c: CampaignState,s: ShiftState): CampaignState {
@@ -44,6 +44,7 @@ object DistrictBossEngine {
   val rep=c.reputation+if(win)s.reputation-(s.opening?.reputation?:c.reputation)else -LOSS_REPUTATION
   val cash=c.cash+if(win)s.cash-(s.opening?.cash?:c.cash)else 0
   return c.copy(cash=cash,reputation=rep,cityReputation=maxOf(CityProgress.peak(c),rep),
+   bossRepTargets=if(win)CityZone.entries.getOrNull(zone.ordinal+1)?.let{next->c.bossRepTargets+(next to maxOf(BossFlow.requiredRep(next),rep+100))}?:c.bossRepTargets else c.bossRepTargets,
    defeatedDistrictBosses=if(win)c.defeatedDistrictBosses+zone else c.defeatedDistrictBosses,
    bossCooldowns=if(win)c.bossCooldowns-zone else c.bossCooldowns+(zone to 1),
    bossHistory=(c.bossHistory+s).takeLast(20),pairs=s.pairs,

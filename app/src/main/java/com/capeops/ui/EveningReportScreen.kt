@@ -20,8 +20,19 @@ private fun signed(v: Int)=(if(v>0)"+" else if(v<0)"−" else "")+kotlin.math.ab
  }
 }
 @Composable fun EveningReportScreen(u: GameUi,vm: GameViewModel){
+    var reset by remember{mutableStateOf(false)}
     val s=u.shift?:return
     val c=u.campaign.archive.find{it.day==u.campaign.day && it.mode==u.campaign.mode}?.let{ArchiveMath.view(it).copy(outcome=u.campaign.outcome)}?:u.campaign
+    if(c.outcome==Outcome.DEFEAT){
+     Column(Modifier.fillMaxSize().background(Bg).padding(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp),horizontalAlignment=Alignment.CenterHorizontally){
+      Spacer(Modifier.weight(1f));Text("ПОРАЖЕНИЕ",color=Red,fontSize=30.sp,fontWeight=FontWeight.Bold)
+      Text("Вы досрочно завершили три смены. Агентство прекращает работу в этом забеге.",color=Paper,fontSize=17.sp,lineHeight=24.sp)
+      Button(onClick={reset=true},modifier=Modifier.fillMaxWidth().heightIn(min=54.dp),shape=RoundedCornerShape(14.dp)){Text("Новая игра")}
+      TextButton(onClick={vm.screen("menu")}){Text("В меню",color=PaperDark)};Spacer(Modifier.weight(1f))
+     }
+     if(reset)AlertDialog(onDismissRequest={reset=false},title={Text("Начать новую игру?")},text={Text("Герои, опыт, агентство и текущий архив будут сброшены.")},confirmButton={TextButton(onClick={reset=false;vm.newGame(Mode.CONTRACT)}){Text("НОВАЯ ИГРА")}},dismissButton={TextButton(onClick={reset=false}){Text("ОТМЕНА")}})
+     return
+    }
     EveningReportContent(c,s,{vm.screen("journal")},{vm.screen("menu")},if(c.outcome==Outcome.PLAYING)({vm.playGame()})else null,vm::openArchive,onDevelopment=vm::screen,development=u.campaign)
 }
 @Composable fun EveningReportContent(c: CampaignState,s: ShiftState,onJournal:()->Unit,onExit:()->Unit,

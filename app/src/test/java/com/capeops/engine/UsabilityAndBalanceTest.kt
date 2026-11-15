@@ -62,7 +62,7 @@ class UsabilityAndBalanceTest {
  @Test fun bossPortraitStaysRevealedAfterTeamCompositionChanges(){
   val start=CampaignEngine.initial();assertFalse(DistrictBossEngine.portraitRevealed(start,CityZone.FINANCIAL))
   val five=start.copy(roster=SeedDatabase.heroes.take(5),active=SeedDatabase.heroes.take(5).map{it.id})
-  val known=DistrictBossEngine.discover(five.copy(reputation=50,bossIntel=mapOf(CityZone.FINANCIAL to 3)))
+  val known=DistrictBossEngine.discover(five.copy(reputation=100,bossIntel=mapOf(CityZone.FINANCIAL to 3)))
   assertTrue(DistrictBossEngine.portraitRevealed(known.copy(active=start.active),CityZone.FINANCIAL))
  }
  @Test fun interceptedHeroGetsAFightAndOriginalCallAcceptsReplacement(){

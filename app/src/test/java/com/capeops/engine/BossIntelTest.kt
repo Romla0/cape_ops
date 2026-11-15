@@ -9,9 +9,9 @@ import org.junit.Test
 class BossIntelTest {
  private fun five()=CampaignEngine.initial().let{c->c.copy(roster=SeedDatabase.heroes.take(5),active=SeedDatabase.heroes.take(5).map{it.id})}
  @Test fun reputationOpensTheBossAndIntelIsOnlyInformational(){
-  val c=five().copy(reputation=49)
+  val c=five().copy(reputation=99)
   assertNotNull(DistrictBossEngine.gate(c,CityZone.FINANCIAL))
-  val ready=c.copy(reputation=50)
+  val ready=c.copy(reputation=100)
   assertNull(DistrictBossEngine.gate(ready,CityZone.FINANCIAL));assertTrue(DistrictBossEngine.portraitRevealed(ready,CityZone.FINANCIAL))
   assertFalse(DistrictBossEngine.portraitRevealed(c,CityZone.FINANCIAL))
  }
