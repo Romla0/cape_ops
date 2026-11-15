@@ -4,7 +4,7 @@ import com.capeops.engine.model.*
 
 object SignatureEngine {
     fun canUse(s: ShiftState,m: Mission,h: Hero): Boolean {
-        if(s.finished || HeroStatus.INJURED in h.statuses || HeroMissionRules.remaining(h)==0 || h.id !in m.squad || HeroRules.signature(h)==null)return false
+        if(m.interception || h.intercepted || s.finished || HeroStatus.INJURED in h.statuses || HeroMissionRules.remaining(h)==0 || h.id !in m.squad || HeroRules.signature(h)==null)return false
         val kind=HeroRules.signature(h)!!.kind
         if(s.pendingDice!=null)return false
         if(h.id=="hero_volt_runner" && MissionCondition.WET_SURFACE in m.config.conditions)return false

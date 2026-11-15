@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.*
@@ -20,16 +21,19 @@ import com.capeops.engine.model.*
 @Composable fun PlayAction(u: GameUi,vm: GameViewModel){
  val c=u.campaign;val running=u.shift?.finished==false
  val healthy=c.roster.count{it.id in c.active && HeroStatus.INJURED !in it.statuses}
- val enabled=u.bossFight || (c.outcome==Outcome.PLAYING && (running || (c.active.size in 1..5 && healthy>0)))
- val nextDay=c.day+if(u.shift?.finished==true && !u.bossFight && c.outcome==Outcome.PLAYING)1 else 0
- val transition=rememberInfiniteTransition(label="play action")
- val glow by transition.animateFloat(.15f,.4f,infiniteRepeatable(tween(1300),RepeatMode.Reverse),label="play glow")
- val scale by transition.animateFloat(1f,1.014f,infiniteRepeatable(tween(1300),RepeatMode.Reverse),label="play breathe")
- Column(Modifier.fillMaxWidth().background(Panel).padding(horizontal=14.dp,vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally){
-  Button(onClick=vm::playGame,enabled=enabled,shape=RoundedCornerShape(16.dp),colors=ButtonDefaults.buttonColors(containerColor=Green,contentColor=Color(0xFF062018)),modifier=Modifier.fillMaxWidth().height(54.dp).graphicsLayer{scaleX=if(enabled)scale else 1f;scaleY=if(enabled)scale else 1f}.shadow(if(enabled)(8+12*glow).dp else 0.dp,RoundedCornerShape(16.dp),ambientColor=Green,spotColor=Green)){
-   Text("▶ ИГРАТЬ",fontSize=18.sp,fontWeight=FontWeight.Black)
+ val ended=c.outcome!=Outcome.PLAYING
+ val enabled=ended || u.bossFight || (c.outcome==Outcome.PLAYING && (running || healthy>0))
+ val interaction=remember{androidx.compose.foundation.interaction.MutableInteractionSource()}
+ val pressed by interaction.collectIsPressedAsState()
+ Column(Modifier.fillMaxWidth().background(Bg).padding(horizontal=18.dp,vertical=8.dp),horizontalAlignment=Alignment.CenterHorizontally){
+  Box(Modifier.fillMaxWidth().height(if(u.screen=="menu")66.dp else 54.dp).background(if(enabled)Color(0xFF035940)else Panel,RoundedCornerShape(13.dp)).padding(bottom=if(pressed)1.dp else 5.dp)){
+   Button(onClick={if(ended){vm.newGame(Mode.CONTRACT);vm.screen("morning")}else vm.playGame()},enabled=enabled,interactionSource=interaction,shape=RoundedCornerShape(12.dp),colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent,disabledContainerColor=Panel,contentColor=Color(0xFF042D22)),contentPadding=PaddingValues(0.dp),modifier=Modifier.fillMaxSize()){
+    Box(Modifier.fillMaxSize().background(if(enabled)Brush.verticalGradient(listOf(Color(0xFF32E6AC),Color(0xFF00AE7D)))else Brush.verticalGradient(listOf(Panel,Panel))).border(1.dp,if(enabled)Color(0xFF7AF1CA).copy(alpha=.5f)else Color.Transparent,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){
+     Text(if(ended)"НОВАЯ ИГРА"else if(enabled)"▶  ИГРАТЬ"else"ВЫБЕРИТЕ КОМАНДУ",fontFamily=condensedFont(),fontSize=if(u.screen=="menu")23.sp else 18.sp,fontWeight=FontWeight.Bold)
+    }
+   }
   }
-  Text(when{u.bossFight->"${if(running)"Продолжить бой" else "Результат боя"} • Лига Пустоты";c.outcome!=Outcome.PLAYING->"Контракт завершён. Для нового забега сбросьте прогресс.";!enabled->"Выберите здоровых героев во вкладке «Колода»";running->"Продолжить смену • День ${c.day}";else->"День $nextDay • До ${shiftClock(PacingDirector.duration(nextDay))} • Герои $healthy/5"},color=PaperDark,fontSize=10.sp,lineHeight=14.sp,modifier=Modifier.padding(top=5.dp))
+  if(u.screen=="menu")Text(when{!enabled && c.outcome==Outcome.PLAYING->"Выберите здоровых героев в разделе «Команда»";c.outcome!=Outcome.PLAYING->"Лицензия и штаб сохранятся в новом забеге";running->"Продолжить текущую смену";else->"Начать день ${c.day+if(u.shift?.finished==true)1 else 0}"},color=PaperDark,fontSize=11.sp,modifier=Modifier.padding(top=5.dp))
  }
 }
 @Composable fun QuestShortcut(onClick:()->Unit,modifier: Modifier=Modifier){
@@ -44,32 +48,84 @@ import com.capeops.engine.model.*
 }
 @Composable fun AgencyScreen(u: GameUi,vm: GameViewModel){
  val c=u.campaign
- val names=mapOf("tech" to "Техно-центр","media" to "Медиа-центр","helicopters" to "Вертолёты","negotiator" to "Переговорщик")
- val effects=mapOf("tech" to "+1 Интеллекта всем героям","media" to "+1 Харизмы и +20% оплаты вызовов","helicopters" to "Перелёты на 15% быстрее","negotiator" to "Штраф безопасности на 25% меньше")
- Column(Modifier.fillMaxSize().opsBackdrop(frame=false).verticalScroll(rememberScrollState()).padding(start=18.dp,end=18.dp,top=18.dp,bottom=32.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
-  Text("АГЕНТСТВО",color=Paper,fontSize=25.sp,fontWeight=FontWeight.Black)
-  Text("Лицензия • ${c.alp} ALP",color=Cyan,fontSize=18.sp)
-  Text("Очки лицензии выдаются за итоги контракта. Улучшения сохраняются между забегами.",color=PaperDark,fontSize=12.sp,lineHeight=18.sp)
-  if(u.shift?.finished==false)Text("Изменения вступят в силу со следующей смены.",color=Amber,fontSize=12.sp)
-  Column(Modifier.fillMaxWidth().border(1.dp,Frame,RoundedCornerShape(12.dp)).background(Panel,RoundedCornerShape(12.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-   Text("ШТАБ",color=Paper,fontSize=17.sp,fontWeight=FontWeight.Bold)
-   Text("${c.roster.size}/${c.capacity} мест занято",color=Cyan,fontSize=14.sp)
-   if(c.capacity<15)Button(onClick={vm.campaign{BaseEngine.expand(it)}},enabled=c.cash>=if(c.capacity==6)1000 else 2000,modifier=Modifier.fillMaxWidth()){
-    Text("РАСШИРИТЬ ШТАБ • $${if(c.capacity==6)1000 else 2000}")
-   }else Text("Штаб полностью расширен",color=Green,fontSize=12.sp)
+ val levels=AgencyEngine.levels(c)
+ var headquarters by remember{mutableStateOf(false)}
+ val running=u.shift?.finished==false
+ Column(Modifier.fillMaxSize().opsBackdrop(frame=false).verticalScroll(rememberScrollState()).padding(start=18.dp,end=18.dp,top=18.dp,bottom=28.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
+  Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
+   TextButton(onClick={vm.screen("menu")},modifier=Modifier.size(48.dp)){Text("‹",fontSize=28.sp,color=Paper)}
+   Text("Агентство",color=Paper,fontSize=27.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
   }
-  BaseEngine.prices.forEach{(key,cost)->
-   val owned=key in c.unlocks
-   Column(Modifier.fillMaxWidth().border(1.dp,if(owned)Green.copy(alpha=.5f)else Frame,RoundedCornerShape(12.dp)).background(Panel,RoundedCornerShape(12.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
-    Text(names[key]?:key,color=Paper,fontSize=18.sp,fontWeight=FontWeight.Bold)
-    Text(effects[key]?:"",color=PaperDark,fontSize=13.sp,lineHeight=19.sp)
-    OutlinedButton(onClick={vm.campaign{BaseEngine.unlock(it,key)}},enabled=!owned && c.alp>=cost,modifier=Modifier.fillMaxWidth()){Text(if(owned)"✓ ОТКРЫТО" else "УЛУЧШИТЬ • $cost ALP")}
+  Text("Постоянные бонусы всей команде. Работают вместе и сохраняются после сброса игры.",color=PaperDark,fontSize=13.sp,lineHeight=19.sp)
+  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+   FilterChip(selected=!headquarters,onClick={headquarters=false},label={Text("Развитие")})
+   FilterChip(selected=headquarters,onClick={headquarters=true},label={Text("Штаб и аптечки")})
+  }
+  if(headquarters){
+   if(running)Text("Аптечки и расширение доступны после смены",color=Amber,fontSize=12.sp)
+   val hqLevel=AgencyEngine.hqLevel(c)
+   HeadquartersScene(hqLevel,Modifier.fillMaxWidth().height(180.dp))
+   Text("ШТАБ-КВАРТИРА · $hqLevel/5",color=Paper,fontFamily=condensedFont(),fontSize=22.sp)
+   Text(AgencyEngine.hqFeature(hqLevel),color=Cyan,fontSize=14.sp,lineHeight=20.sp)
+   AgencyEngine.hqPrice(c)?.let{cost->
+    Text("Следующий уровень: "+AgencyEngine.hqFeature(hqLevel+1),color=PaperDark,fontSize=13.sp,lineHeight=19.sp)
+    Button(onClick={vm.campaign{AgencyEngine.upgradeHQ(it)}},enabled=c.alp>=cost,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(12.dp)){Text("Уровень ${hqLevel+1} · $cost ALP")}
+   }
+   Surface(color=Panel,shape=RoundedCornerShape(14.dp)){
+    Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+     Text("АПТЕЧКИ · ${c.medkits} шт.",color=Green,fontSize=18.sp,fontWeight=FontWeight.Bold)
+     Text("Одна аптечка снимает травму одного героя. Применение — в разделе «Команда» или досье.",color=PaperDark,fontSize=13.sp,lineHeight=19.sp)
+     Button(onClick={vm.campaign{MedicineEngine.buy(it)}},enabled=!running && c.cash>=MedicineEngine.price(c),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(10.dp)){Text("Купить аптечку · $${MedicineEngine.price(c)}")}
+    }
+   }
+   Surface(color=Panel,shape=RoundedCornerShape(16.dp)){
+    Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+     Text("Место для новых героев",color=Paper,fontSize=20.sp,fontWeight=FontWeight.Bold)
+     Text("Нанято ${c.roster.size} из ${c.capacity}. На смену по-прежнему выходят до пяти героев; запасной состав позволяет заменять уставших и травмированных.",color=PaperDark,fontSize=14.sp,lineHeight=20.sp)
+     if(c.capacity<15){val price=if(c.capacity==6)1000 else 2000;val next=if(c.capacity==6)9 else if(c.capacity==9)12 else 15
+      Button(onClick={vm.campaign{BaseEngine.expand(it)}},enabled=!running && c.cash>=price && c.capacity<AgencyEngine.capacityLimit(c),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(12.dp)){
+       Text("${c.capacity} → $next мест · $$price",fontSize=14.sp)
+      }
+      if(c.capacity>=AgencyEngine.capacityLimit(c))Text("Дальнейшее расширение откроется с новым уровнем штаба",color=Amber,fontSize=12.sp)
+      if(c.cash<price)Text("Нужно ещё $${price-c.cash}",color=PaperDark,fontSize=12.sp)
+     }else Text("Все 15 мест открыты",color=Green,fontSize=14.sp)
+    }
+   }
+  }else{
+   Surface(color=Cyan.copy(alpha=.08f),shape=RoundedCornerShape(12.dp)){
+    Column(Modifier.fillMaxWidth().padding(13.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
+     Text(if(running)"Покупки помогут со следующей смены" else "Бонусы включаются автоматически при старте смены",color=Cyan,fontSize=13.sp,fontWeight=FontWeight.Bold)
+     Text("Выполненный вызов: +2 ALP. Частичный успех: +1. Идеальная смена: ещё +3.",color=PaperDark,fontSize=12.sp,lineHeight=17.sp)
+    }
+   }
+   AgencyEngine.departments.forEach{department->
+    val level=AgencyEngine.level(levels,department.id)
+    val price=AgencyEngine.price(level)
+    val required=AgencyEngine.requiredHQ(department.id,level+1)
+    val hqReady=AgencyEngine.hqLevel(c)>=required
+    Surface(color=Panel,shape=RoundedCornerShape(16.dp)){
+     Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+      Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+       Box(Modifier.size(48.dp).background(Cyan.copy(alpha=.12f),RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){Text(department.badge,color=Cyan,fontSize=10.sp,fontWeight=FontWeight.Bold)}
+       Column(Modifier.weight(1f)){
+        Text(department.name,color=Paper,fontSize=18.sp,lineHeight=22.sp,fontWeight=FontWeight.Bold)
+        Text(department.purpose,color=PaperDark,fontSize=12.sp,lineHeight=17.sp)
+       }
+       Text("$level/3",color=if(level>0)Cyan else PaperDark,fontSize=14.sp,fontWeight=FontWeight.Bold)
+      }
+      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){repeat(3){i->Box(Modifier.weight(1f).height(4.dp).background(if(i<level)Cyan else Bg,RoundedCornerShape(3.dp)))}}
+      if(level>0)Text("Сейчас: "+AgencyEngine.effect(department.id,level),color=Cyan,fontSize=13.sp,lineHeight=19.sp)
+      if(price!=null){
+       Text("Уровень ${level+1}: "+AgencyEngine.effect(department.id,level+1),color=Paper,fontSize=14.sp,lineHeight=20.sp)
+       Button(onClick={vm.campaign{AgencyEngine.buy(it,department.id)}},enabled=c.alp>=price && hqReady,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).semantics{contentDescription="Улучшить: ${department.name}"},shape=RoundedCornerShape(12.dp),colors=ButtonDefaults.buttonColors(containerColor=Cyan,disabledContainerColor=Bg,contentColor=Bg)){
+        Text("Улучшить до ${level+1} · $price ALP",fontSize=14.sp,fontWeight=FontWeight.Bold)
+       }
+       if(!hqReady)Text("Нужна штаб-квартира уровня $required",color=Amber,fontSize=12.sp)
+       if(c.alp<price)Text("Не хватает ${price-c.alp} ALP",color=PaperDark,fontSize=12.sp)
+      }else Text("✓ Максимальный уровень",color=Green,fontSize=14.sp,fontWeight=FontWeight.Bold)
+     }
+    }
    }
   }
-  Text("ТИП ШТАБА",color=Cyan,fontSize=13.sp)
-  listOf("standard","tech","media").filter{it=="standard" || it in c.unlocks}.forEach{key->OutlinedButton(onClick={vm.campaign{BaseEngine.hq(it,key)}},modifier=Modifier.fillMaxWidth()){
-   Text((if(c.hq==key)"✓ " else "")+when(key){"tech"->"Техно-центр";"media"->"Медиа-агентство";else->"Стандартный участок"})
-  }}
-  listOf("helicopters","negotiator").filter{it in c.unlocks}.forEach{key->Row(verticalAlignment=Alignment.CenterVertically){Checkbox(key in c.dispatcher,{vm.campaign{BaseEngine.dispatcher(it,key)}});Text(names[key]!!,color=Paper,fontSize=13.sp)}}
  }
 }

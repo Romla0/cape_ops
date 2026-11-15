@@ -76,7 +76,7 @@ import com.capeops.engine.model.*
          Text("${power.name.uppercase()} (${HeroMissionRules.remaining(hero)}/${HeroMissionRules.maxUses(hero)} ЗА СМЕНУ)",color=Ink,fontSize=12.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold)
          Text(power.description,color=Ink,fontSize=12.sp,lineHeight=16.sp)
         }
-        Text("Пассивно: "+when(hero.temperament){Temperament.SKEPTIC->"бонус Интеллекта в паре со скептиком";Temperament.LONER->"преимущество в одиночку";Temperament.TEAM_PLAYER->"лидерский бонус отряду от трёх героев";Temperament.BERSERKER->"силовой подход; мирные решения ограничены"},color=MutedInk,fontSize=10.sp,lineHeight=13.sp)
+        Text("Пассивно: "+when(hero.temperament){Temperament.SKEPTIC->"бонус Интеллекта в паре со скептиком";Temperament.LONER->"самостоятельно ведёт сложную проверку";Temperament.TEAM_PLAYER->"лидерский бонус отряду от трёх героев";Temperament.BERSERKER->"силовой подход; мирные решения ограничены"},color=MutedInk,fontSize=10.sp,lineHeight=13.sp)
        }
        CardPaper(Modifier.fillMaxWidth()){HeroCardStats(c,hero,onCampaign)}
       }else{
@@ -92,9 +92,9 @@ import com.capeops.engine.model.*
          }
          if(HeroStatus.INJURED in hero.statuses){
           Text("ТРАВМА: на задания не допускается",color=Color(0xFF96372D),fontSize=14.sp)
-          if(onCampaign!=null)OutlinedButton(onClick={onCampaign{BaseEngine.treat(it,hero.id,HeroStatus.INJURED)}},enabled=c.cash>=250){Text("ЛЕЧЕНИЕ • $250",color=Ink)}
+          if(onCampaign!=null)OutlinedButton(onClick={onCampaign{MedicineEngine.heal(it,hero.id)}},enabled=c.medkits>0 || c.cash>=MedicineEngine.price(c)){Text(if(c.medkits>0)"ЛЕЧИТЬ • 1 АПТЕЧКА"else"ЛЕЧИТЬ • $${MedicineEngine.price(c)}",color=Ink)}
          }
-         if(HeroMissionRules.stress(hero)>0 && onCampaign!=null)OutlinedButton(onClick={onCampaign{BaseEngine.treat(it,hero.id,HeroStatus.STRESSED)}},enabled=c.cash>=250){Text("СНЯТЬ СТРЕСС • $250",color=Ink)}
+         if(HeroMissionRules.stress(hero)>0 && onCampaign!=null)OutlinedButton(onClick={onCampaign{BaseEngine.treat(it,hero.id,HeroStatus.STRESSED)}},enabled=c.cash>=BaseEngine.treatmentCost(c)){Text("СНЯТЬ СТРЕСС • $${BaseEngine.treatmentCost(c)}",color=Ink)}
          hero.perks.forEach{Text(perkLabel(it),color=Ink,fontSize=12.sp,lineHeight=17.sp)}
          if(onCampaign!=null && hero.perkPoints>0)com.capeops.data.SeedDatabase.perks.filter{it.id !in hero.perks}.forEach{perk->TextButton(onClick={onCampaign{BaseEngine.perk(it,hero.id,perk.id)}}){Text("+ ${perk.name}",color=Ink,fontSize=12.sp)}}
         }
@@ -102,8 +102,8 @@ import com.capeops.engine.model.*
       }
      }
     }
-    TextButton(onClick={flipped=!flipped},modifier=Modifier.semantics{contentDescription=if(flipped)"Перевернуть карточку: лицевая сторона" else "Перевернуть карточку: личное дело"}.width(37.dp).height(150.dp).background(Paper,RoundedCornerShape(topEnd=12.dp,bottomEnd=12.dp)).border(1.dp,Frame,RoundedCornerShape(topEnd=12.dp,bottomEnd=12.dp)),contentPadding=PaddingValues(2.dp)){
-     Text(if(flipped)"↻ ЛИЦО" else "↻ ОБОРОТ",modifier=Modifier.requiredWidth(128.dp).graphicsLayer{rotationZ=90f},textAlign=androidx.compose.ui.text.style.TextAlign.Center,color=Ink,fontSize=12.sp,fontWeight=FontWeight.Bold)
+    TextButton(onClick={flipped=!flipped},modifier=Modifier.semantics{contentDescription=if(flipped)"Характеристики" else "Досье"}.width(48.dp).height(if(flipped)190.dp else 128.dp).background(Paper,RoundedCornerShape(topEnd=12.dp,bottomEnd=12.dp)).border(1.dp,Frame,RoundedCornerShape(topEnd=12.dp,bottomEnd=12.dp)),contentPadding=PaddingValues(2.dp)){
+     Text((if(flipped)"ХАРАКТЕРИСТИКИ" else "ДОСЬЕ").map{it.toString()}.joinToString("\n"),textAlign=androidx.compose.ui.text.style.TextAlign.Center,color=Ink,fontSize=if(flipped)10.sp else 13.sp,lineHeight=if(flipped)12.sp else 16.sp,fontWeight=FontWeight.Bold)
     }
    }
    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){

@@ -20,10 +20,10 @@ class GameViewModel(app: Application): AndroidViewModel(app){
  private fun restore(): GameUi {
  var u=runCatching{prefs.getString("save",null)?.let{json.decodeFromString<GameUi>(it)}}.getOrNull()?:GameUi()
  if(!u.bossFight)u.shift?.takeIf{it.finished}?.let{u=u.copy(campaign=ArchiveMath.record(u.campaign,it))}
- val c=CityProgress.migrate(u.campaign).let{it.copy(roster=it.roster.map{hero->HeroRules.upgrade(hero)})}
+ val c=DistrictBalance.migrate(CityProgress.migrate(u.campaign)).let{DistrictBossEngine.discover(it.copy(roster=it.roster.map{hero->HeroRules.upgrade(hero)}))}
  val shift=u.shift?.let{s->if(s.finished)s else {
-  val updated=ShiftSimulator.evacuateInjured(s.copy(rulesVersion=3,day=c.day,mode=c.mode,defeatedDistrictBosses=s.defeatedDistrictBosses+c.defeatedDistrictBosses,cityReputation=maxOf(CityProgress.peak(c),CityProgress.peak(s)),
-   missions=if(s.missions.any{it.config.cityZone==null})CityProgress.assign(s.missions,maxOf(CityProgress.peak(c),CityProgress.peak(s)),c.defeatedDistrictBosses)else s.missions,heroes=s.heroes.map{HeroRules.upgrade(it)}))
+  val updated=ShiftSimulator.evacuateInjured(s.copy(rulesVersion=3,economyVersion=1,day=c.day,mode=c.mode,defeatedDistrictBosses=s.defeatedDistrictBosses+c.defeatedDistrictBosses,cityReputation=maxOf(CityProgress.peak(c),CityProgress.peak(s)),
+   missions=if(s.missions.any{it.config.cityZone==null})CityProgress.assign(s.missions,maxOf(CityProgress.peak(c),CityProgress.peak(s)),c.defeatedDistrictBosses)else s.missions,heroes=s.heroes.map{h->val upgraded=HeroRules.upgrade(h);if(u.campaign.balanceVersion<1 && c.outcome==Outcome.PLAYING && CityProgress.unlocked(c).size==1)upgraded.copy(statuses=upgraded.statuses-HeroStatus.INJURED-HeroStatus.STRESSED,stress=0)else upgraded}))
   if(u.bossFight)updated else PacingDirector.migrate(updated,c)
  }}
  u=u.copy(speed=0,open=null,campaign=c,shift=shift)
@@ -40,12 +40,12 @@ class GameViewModel(app: Application): AndroidViewModel(app){
  if(++counter%10==0)save()
  }}}
  private fun save(){saves.trySend(_ui.value)}
- private fun set(f:(GameUi)->GameUi){_ui.value=f(_ui.value);save()}
+ private fun set(f:(GameUi)->GameUi){val next=f(_ui.value);_ui.value=next.copy(campaign=DistrictBossEngine.discover(next.campaign));save()}
  fun campaign(f:(CampaignState)->CampaignState)=set{it.copy(campaign=f(it.campaign))}
  fun screen(name: String)=set{it.copy(screen=name,speed=0)}
  fun pause()=set{it.copy(speed=0)}
  fun speed(v: Int)=set{it.copy(speed=v.coerceIn(0,2))}
- fun newGame(mode: Mode,dev: Boolean=false)=set{u->if(mode==Mode.ENDLESS && "endless" !in u.campaign.unlocks && !dev)u else u.copy(campaign=CampaignEngine.initial().copy(mode=mode,alp=u.campaign.alp,unlocks=u.campaign.unlocks,hq=u.campaign.hq,dispatcher=u.campaign.dispatcher),bossFight=false,shift=null,screen="menu",speed=0,market=emptyList(),marketNote="",archiveDay=null,archiveReturn="menu")}
+ fun newGame(mode: Mode,dev: Boolean=false)=set{u->if(mode==Mode.ENDLESS && "endless" !in u.campaign.unlocks && !dev)u else u.copy(campaign=CampaignEngine.initial().copy(mode=mode,alp=u.campaign.alp,unlocks=u.campaign.unlocks,hq=u.campaign.hq,dispatcher=u.campaign.dispatcher,agencyLevels=u.campaign.agencyLevels,headquartersLevel=AgencyEngine.hqLevel(u.campaign)),bossFight=false,shift=null,screen="menu",speed=0,market=emptyList(),marketNote="",archiveDay=null,archiveReturn="menu")}
  fun playGame()=set{u->
   when{
    u.bossFight->u.copy(screen=if(u.shift?.finished==true)"boss_result" else "boss",speed=if(u.shift?.finished==true)0 else 1)
@@ -66,7 +66,7 @@ class GameViewModel(app: Application): AndroidViewModel(app){
   else->u.copy(screen="morning",speed=0)
  }}
  fun challengeBoss(zone: CityZone)=set{u->
-  if(u.shift!=null || u.bossFight)u else DistrictBossEngine.start(u.campaign,zone)?.let{s->u.copy(shift=s,bossFight=true,screen="boss",speed=1,open=null)}?:u
+  if(u.shift?.finished==false || u.bossFight)u else {val c=if(u.shift?.finished==true)CampaignEngine.next(ArchiveMath.record(u.campaign,u.shift))else u.campaign;DistrictBossEngine.start(c,zone)?.let{s->u.copy(campaign=c,shift=s,bossFight=true,screen="boss",speed=1,open=null)}?:u}
  }
  fun continueBoss()=set{u->u.shift?.takeIf{u.bossFight}?.let{s->u.copy(shift=ShiftSimulator.dispatch(s,s.missions.single().config.id,emptyList()))}?:u}
  fun leaveBossResult()=set{u->if(u.screen=="boss_result")u.copy(shift=null,bossFight=false,screen="morning",speed=0)else u}

@@ -33,7 +33,7 @@ class MainActivity: ComponentActivity(){
  val density=LocalDensity.current
  var inspectedHero by remember{mutableStateOf<String?>(null)}
  BackHandler(enabled=u.screen in setOf("archive","archive_report","archive_journal")){vm.archiveBack()}
- BackHandler(enabled=u.screen in setOf("districts","quests","agency")){vm.screen("menu")}
+ BackHandler(enabled=u.screen in setOf("districts","quests","agency","morning")){vm.screen("menu")}
  BackHandler(enabled=u.screen=="boss_journal"){vm.screen("boss_result")}
  BackHandler(enabled=u.screen=="journal"){vm.screen(if(u.shift?.finished==true)"evening" else "shift")}
  BackHandler(enabled=u.screen=="shift" && u.shift?.pendingDilemma==null){if(u.open!=null)vm.close()else vm.screen("menu")}
@@ -54,6 +54,7 @@ class MainActivity: ComponentActivity(){
    }
  },color=Bg){
  Column(Modifier.fillMaxSize().opsBackdrop(frame=false).safeDrawingPadding()){
+ ResourceHeader(u)
  Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()){
  when(u.screen){
  "archive"->ArchiveScreen(u.campaign,vm::openArchived,vm::archiveBack)
@@ -72,8 +73,8 @@ class MainActivity: ComponentActivity(){
  else->MainMenuScreen(u,vm)
  }
  }
- if(u.screen in setOf("menu","morning","quests","agency"))AgencyNavigation(u.screen,vm::screen)
- if(u.screen=="menu")PlayAction(u,vm)
+ if(u.screen in setOf("menu","agency","morning"))PlayAction(u,vm)
+ AgencyNavigation(u.screen,vm::screen)
  }
  if(debugMenu)AlertDialog(onDismissRequest={debugMenu=false},title={Text("МЕНЮ РАЗРАБОТЧИКА")},text={Column{
   TextButton(onClick={vm.campaign{it.copy(unlocks=it.unlocks+"endless")}}){Text("Открыть бесконечную смену")}

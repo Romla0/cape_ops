@@ -51,18 +51,25 @@ private data class CityPin(val missions: List<Mission>,val point: Offset)
        val used=missions.mapNotNull{assignments[it.config.id]}.toMutableSet()
        missions.forEach{m->if(m.config.id !in assignments){val slot=(0..8).firstOrNull{it !in used}?:8;assignments[m.config.id]=slot;used+=slot}}
        missions.map{it.config.id to screen(zonePoint(zone,assignments.getValue(it.config.id)))}
-    }.toMap()
+    }.toMap().toMutableMap()
+    visible.filter{it.interception}.forEach{fight->
+     val target=positions[fight.interceptionTarget]
+     if(target!=null){val home=screen(cityPoint(cityHq.x,cityHq.y));var point=(home+target)/2f
+      if(kotlin.math.abs((point.x-target.x)*width.value)<52f)point=point.copy(x=(target.x+56f/width.value).coerceIn(.1f,.9f))
+      positions[fight.config.id]=point
+     }
+    }
     Box(Modifier.fillMaxSize()){
     // Nearby pins collapse into one clickable group, never overlapping labels at a small map scale.
     val groups=mutableListOf<CityPin>()
     visible.forEach{m->val q=positions.getValue(m.config.id)
-       val index=groups.indexOfFirst{g->val d=q-g.point;sqrt((d.x*width.value).pow(2)+(d.y*height.value).pow(2))<48f}
+       val index=groups.indexOfFirst{g->if(m.interception || g.missions.any{it.interception})return@indexOfFirst false;val d=q-g.point;sqrt((d.x*width.value).pow(2)+(d.y*height.value).pow(2))<48f}
        if(index<0)groups+=CityPin(listOf(m),q)else{val old=groups[index];groups[index]=CityPin(old.missions+m,(old.point*old.missions.size.toFloat()+q)/(old.missions.size+1).toFloat())}
     }
     var merge=true
     while(merge){
        merge=false
-       loop@ for(i in groups.indices)for(j in i+1 until groups.size){val a=groups[i];val b=groups[j];val d=a.point-b.point
+       loop@ for(i in groups.indices)for(j in i+1 until groups.size){val a=groups[i];val b=groups[j];if(a.missions.any{it.interception} || b.missions.any{it.interception})continue;val d=a.point-b.point
           if(sqrt((d.x*width.value).pow(2)+(d.y*height.value).pow(2))<48f){
              groups[i]=CityPin(a.missions+b.missions,(a.point*a.missions.size.toFloat()+b.point*b.missions.size.toFloat())/(a.missions.size+b.missions.size).toFloat());groups.removeAt(j);merge=true;break@loop
           }
@@ -82,7 +89,7 @@ private data class CityPin(val missions: List<Mission>,val point: Offset)
        drawCircle(Cyan.copy(alpha=(1-sweep)*.16f),sweep*size.minDimension*.4f,home,style=Stroke(1.dp.toPx()))
        visible.filter{it.state in setOf(MissionState.EN_ROUTE,MissionState.RETURNING)}.forEach{m->
           val q=positions.getValue(m.config.id);val end=Offset(q.x*size.width,q.y*size.height)
-          val squad=s.heroes.filter{it.id in m.squad};val flight=m.flightDuration?:if(squad.isEmpty())1.0 else TravelMath.duration(squad,m.config.district,s.hq,s.dispatcher,m.config)
+          val squad=s.heroes.filter{it.id in m.squad};val flight=m.flightDuration?:if(squad.isEmpty())1.0 else TravelMath.duration(squad,m.config.district,s.hq,s.dispatcher,m.config,s.agencyLevels)
           val ratio=(if(m.state==MissionState.EN_ROUTE)1-m.remaining/flight else m.remaining/flight).coerceIn(0.0,1.0).toFloat()
           val marker=home+(end-home)*ratio
           drawLine(Cyan.copy(alpha=.4f),home,end,1.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(),5.dp.toPx())))
@@ -94,7 +101,8 @@ private data class CityPin(val missions: List<Mission>,val point: Offset)
           drawCircle(color.copy(alpha=.16f),22.dp.toPx(),q);drawCircle(Bg,17.dp.toPx(),q);drawCircle(Paper,17.dp.toPx(),q,style=Stroke(1.dp.toPx()))
           val total=when(m.state){MissionState.WAITING->m.config.wait;MissionState.STAGE2_WAIT->m.config.chain?.wait?:20.0;MissionState.EN_ROUTE,MissionState.RETURNING->m.flightDuration?:1.0;else->ShiftSimulator.config(m).execution}
           drawArc(color,-90f,(m.remaining/total).coerceIn(0.0,1.0).toFloat()*360,false,q-Offset(19.dp.toPx(),19.dp.toPx()),Size(38.dp.toPx(),38.dp.toPx()),style=Stroke(2.5.dp.toPx()))
-          if(g.missions.size==1)drawIncidentIcon(incidentIcon(m.config),q,9.dp.toPx(),color)
+          if(m.interception){drawLine(Red,q-Offset(7.dp.toPx(),7.dp.toPx()),q+Offset(7.dp.toPx(),7.dp.toPx()),3.dp.toPx());drawLine(Red,q+Offset(-7.dp.toPx(),7.dp.toPx()),q+Offset(7.dp.toPx(),-7.dp.toPx()),3.dp.toPx())}
+          else if(g.missions.size==1)drawIncidentIcon(incidentIcon(m.config),q,9.dp.toPx(),color)
        }
     }
     cityAreas.forEach{area->if(area.zone !in openZones && height>=280.dp){val q=screen(cityPoint(area.center.x,area.center.y))
@@ -107,7 +115,7 @@ private data class CityPin(val missions: List<Mission>,val point: Offset)
        Column(Modifier.offset(x=width*q.x-24.dp,y=height*q.y-24.dp).width(48.dp).semantics{contentDescription=g.missions.joinToString{it.config.title}}.clickable{if(g.missions.size==1)onMission(m.config.id)else{onPreview();previewIds=g.missions.map{it.config.id}}},horizontalAlignment=Alignment.CenterHorizontally){
           Box(Modifier.size(48.dp),contentAlignment=Alignment.Center){
              if(g.missions.size>1)Text("${g.missions.size}",color=Paper,fontSize=16.sp)
-             else Text(m.config.tier,Modifier.align(Alignment.TopEnd).background(Panel).padding(horizontal=3.dp),color=Amber,fontSize=12.sp)
+             else if(!m.interception)Text(m.config.tier,Modifier.align(Alignment.TopEnd).background(Panel).padding(horizontal=3.dp),color=Amber,fontSize=12.sp)
           }
           Text("${ceil(g.missions.minOf{it.remaining}).toInt()} с",Modifier.background(Bg.copy(alpha=.9f)).padding(horizontal=3.dp),color=Paper,fontSize=12.sp,lineHeight=14.sp)
        }

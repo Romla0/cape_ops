@@ -11,9 +11,9 @@ object ReportMath {
     val resolutionTypes=setOf(ShiftEventType.MISSION_SUCCEEDED,ShiftEventType.MISSION_FAILED,ShiftEventType.MISSION_IGNORED)
     fun settlement(c: CampaignState,s: ShiftState): ShiftSettlement {
         val perfect=s.failures==0 && s.partials==0 && s.successes>0
-        val payroll=c.roster.sumOf{it.salary}
+        val payroll=if(s.economyVersion>=1)s.heroes.sumOf{it.salary}else c.roster.sumOf{it.salary}
         val income=s.opening?.let{s.cash-it.cash}?:s.missions.filter{it.state==MissionState.SUCCESS || (it.state==MissionState.RETURNING && it.successful)}
-            .sumOf{RewardMath.cash(it.config,s.heroes.filter{h->h.id in it.squad},s.hq)}
+            .sumOf{RewardMath.cash(it.config,s.heroes.filter{h->h.id in it.squad},s.hq,s.agencyLevels)}
         val missionRep=s.opening?.let{s.reputation-it.reputation}?:s.missions.sumOf{m->
             when{m.state==MissionState.SUCCESS || (m.state==MissionState.RETURNING && m.successful)->RewardMath.reputation(m.config,s.heroes.filter{it.id in m.squad},s.reputationFactor)
                 m.state in setOf(MissionState.FAILED,MissionState.IGNORED,MissionState.RETURNING)->(-3*s.reputationFactor).roundToInt()
@@ -34,7 +34,7 @@ object ReportMath {
                 else->ShiftEventType.MISSION_FAILED}
             val success=type==ShiftEventType.MISSION_SUCCEEDED
             ShiftEvent(null,type,m.config.id,MissionMath.stage(m.config,m.stage).title,m.squad,m.stage,
-                cashDelta=if(success)RewardMath.cash(m.config,s.heroes.filter{it.id in m.squad},s.hq)else 0,
+                cashDelta=if(success)RewardMath.cash(m.config,s.heroes.filter{it.id in m.squad},s.hq,s.agencyLevels)else 0,
                 reputationDelta=((if(success)m.config.reputation else -3)*s.reputationFactor).roundToInt())
         }
         return s.events+legacy

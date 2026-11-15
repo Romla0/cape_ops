@@ -88,7 +88,7 @@ import com.capeops.data.SeedDatabase
                 if(hero.statuses.isEmpty())Text("Медотсек: допущен к работе",color=Color(0xFF28695E),fontSize=12.sp)
                 hero.statuses.forEach{status->
                    if(status==HeroStatus.FATIGUED)Text("Усталость: назначьте отдых во время смены.",color=Ink,fontSize=12.sp)
-                   else TextButton(onClick={onCampaign{BaseEngine.treat(it,hero.id,status)}},enabled=!readOnly && c.cash>=250){Text((if(status==HeroStatus.INJURED)"Лечить травму" else "Снять стресс")+" / $250",color=Ink,fontSize=12.sp)}
+                   else TextButton(onClick={onCampaign{BaseEngine.treat(it,hero.id,status)}},enabled=!readOnly && c.cash>=BaseEngine.treatmentCost(c)){Text((if(status==HeroStatus.INJURED)"Лечить травму" else "Снять стресс")+" / $${BaseEngine.treatmentCost(c)}",color=Ink,fontSize=12.sp)}
                 }
              }
           }

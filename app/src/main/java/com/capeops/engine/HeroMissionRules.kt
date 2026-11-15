@@ -1,6 +1,18 @@
 package com.capeops.engine
 import com.capeops.engine.model.*
 object HeroMissionRules {
+ fun relevant(h: Hero,c: MissionCondition)=when(c){
+  MissionCondition.STORM,MissionCondition.ELECTRIC_FIELD->h.id=="hero_paladin_lux"
+  MissionCondition.WET_SURFACE->h.id=="hero_volt_runner"
+  MissionCondition.WATER->h.id=="hero_granite"
+  MissionCondition.BLACKOUT->h.id=="hero_cyber_owl"
+  MissionCondition.LEAD->h.id=="hero_siren_nova"
+  MissionCondition.HEAVY_LIFTING->h.id=="hero_arachnid_stealth"
+  MissionCondition.SUPERHUMANS->h.id=="hero_wraith_zero"
+  MissionCondition.SAND->h.id=="hero_chronos_rex"
+  MissionCondition.STEALTH->h.id in setOf("hero_arachnid_stealth","hero_whisper")
+ }
+
  fun blocked(h: Hero,m: MissionConfig): String?=when{
   h.id=="hero_aegis_prime" && h.deploymentsToday>=3->"Лимит Эгиды: три миссии за смену"
   h.id=="hero_granite" && MissionCondition.WATER in m.conditions->"Гранит не выходит на задания с погружением в воду"
@@ -11,7 +23,7 @@ object HeroMissionRules {
  }
  fun stress(h: Hero)=maxOf(h.stress,if(HeroStatus.STRESSED in h.statuses)1 else 0).coerceIn(0,3)
  fun refusal(h: Hero)=((h.fatigue-40).coerceAtLeast(0)/80.0).coerceAtMost(.75)
- fun fatigueCost(h: Hero)=if(h.id=="hero_arachnid_stealth")25 else 15
+ fun fatigueCost(h: Hero,agency: Map<String,Int> = emptyMap())=((if(h.id=="hero_arachnid_stealth")25 else 15)-AgencyEngine.fatigue(agency)).coerceAtLeast(5)
  fun maxUses(h: Hero)=if(h.id=="hero_blaze_fist")2 else 1
  fun used(h: Hero)=maxOf(h.signatureUses,if(h.signatureUsed)maxUses(h)else 0)
  fun remaining(h: Hero)=(maxUses(h)-used(h)).coerceAtLeast(0)

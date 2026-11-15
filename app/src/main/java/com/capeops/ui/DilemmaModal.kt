@@ -18,12 +18,13 @@ import kotlin.math.roundToInt
     val d=ShiftSimulator.dilemma(s)?:return
     val squad=s.heroes.filter{it.id in m.squad}
     val config=ShiftSimulator.config(m)
-    val best=DilemmaMath.recommend(squad,config,d.choices,s.pairs,s.hq,m.dilemmaMod)
+    val best=if(s.rulesVersion>=3)d.choices.indices.filter{!DilemmaMath.locked(squad,d.choices[it])}.maxByOrNull{val f=DiceMath.dilemma(squad,config,d.choices[it],s.hq,s.agencyLevels);if(f.second)1.0 else f.first.probability}else DilemmaMath.recommend(squad,config,d.choices,s.pairs,s.hq,m.dilemmaMod)
     Dialog(onDismissRequest={},properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false)){
         ImmersiveDialogChrome()
         Surface(modifier=Modifier.dossierEntrance(),color=Paper,shape=RoundedCornerShape(3.dp),border=BorderStroke(1.dp,Frame)){
             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
-                MissionSceneBanner(m,squad=squad)
+                val art=eventArtResource(m,dilemma=d.id)
+                if(art!=0)Image(androidx.compose.ui.res.painterResource(art),d.title,Modifier.fillMaxWidth().height(150.dp),contentScale=androidx.compose.ui.layout.ContentScale.Crop)else MissionSceneBanner(m,squad=squad)
                 Text("ДИЛЕММА • АВТОПАУЗА",color=Amber,fontSize=11.sp,lineHeight=14.sp)
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){squad.forEach{HeroAvatar(it,40.dp)}}
                 Text(config.title,color=Ink,fontSize=12.sp,lineHeight=15.sp)
@@ -32,7 +33,7 @@ import kotlin.math.roundToInt
                 Column(Modifier.fillMaxWidth().background(Panel).padding(6.dp)){SignatureControls(s,m,onSignature,compact=true)}
                 d.choices.forEachIndexed{i,c->
                     val check=DilemmaMath.assess(squad,config,c,s.pairs,s.hq)
-                    val dice=if(s.rulesVersion>=3)DiceMath.dilemma(squad,config,c,s.hq)else null
+                    val dice=if(s.rulesVersion>=3)DiceMath.dilemma(squad,config,c,s.hq,s.agencyLevels)else null
                     val recommended=squad.any{"perk_telepathy" in it.perks} && i==best
                     Surface(color=if(recommended)Green.copy(alpha=.15f)else PaperDark.copy(alpha=.3f),shape=RoundedCornerShape(12.dp),
                         modifier=Modifier.fillMaxWidth().clickable(enabled=!check.locked){onChoice(i)}){

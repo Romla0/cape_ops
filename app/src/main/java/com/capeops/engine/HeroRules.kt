@@ -28,6 +28,6 @@ object HeroRules {
     }
 }
 object RewardMath {
-    fun cash(config: MissionConfig,squad: List<Hero>,hq: String)=(config.cash*(if(hq=="media")1.2 else 1.0)*(if(squad.any{it.id=="hero_siren_nova"})1.3 else 1.0)).roundToInt()
+    fun cash(config: MissionConfig,squad: List<Hero>,hq: String,agency: Map<String,Int> = emptyMap())=(config.cash*AgencyEngine.income(agency)*(if(hq=="media")1.2 else 1.0)*(if(squad.any{it.id=="hero_siren_nova"})1.3 else 1.0)).roundToInt()
     fun reputation(config: MissionConfig,squad: List<Hero>,factor: Double)=((config.reputation+if(squad.any{it.id=="hero_siren_nova"})5 else 0)*factor).let{kotlin.math.floor(it+.5).toInt()}
 }

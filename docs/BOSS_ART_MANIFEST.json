@@ -1,0 +1,55 @@
+{
+  "portraits": [
+    {
+      "id": "league_emperor_nox",
+      "name": "Император Нокс",
+      "file": "app/src/main/res/drawable-nodpi/boss_emperor_nox.png",
+      "sha256": "c34dd223ad7f516b4c6dc625a29f2be83bfde0d0189a48f047d911a6d4afdce1"
+    },
+    {
+      "id": "league_rust_admiral",
+      "name": "Адмирал Ржавчина",
+      "file": "app/src/main/res/drawable-nodpi/boss_rust_admiral.png",
+      "sha256": "ad804f518dd39ffbc2f096a5cdc7359ca3fdb056df72d064739908cbd40b93e7"
+    },
+    {
+      "id": "league_archon_silencer",
+      "name": "Архонт Глушитель",
+      "file": "app/src/main/res/drawable-nodpi/boss_archon_silencer.png",
+      "sha256": "b4dbb6aa1e8f6b2992e0e0fd4ffc321146ba6d1b250be1248fb90b4664009684"
+    },
+    {
+      "id": "league_spore_matron",
+      "name": "Матрона Спор",
+      "file": "app/src/main/res/drawable-nodpi/boss_spore_matron.png",
+      "sha256": "39982adb6f4beb2215533566928cb439cb936fbd911a152d2e3dd5b2a4b1f6e1"
+    },
+    {
+      "id": "league_furnace",
+      "name": "Горн",
+      "file": "app/src/main/res/drawable-nodpi/boss_furnace.png",
+      "sha256": "7c33c48ec4dcd384dab04b840d07e5060572a2ef3643fac0930d8d01912c5492"
+    },
+    {
+      "id": "league_neon_mirage",
+      "name": "Неон-Мираж",
+      "file": "app/src/main/res/drawable-nodpi/boss_neon_mirage.png",
+      "sha256": "7c615cc0d30005e54c6ca82e6ac6786fbe190963ca4fe11537bbd6a2d4691a0f"
+    },
+    {
+      "id": "league_baron_precipice",
+      "name": "Барон Обрыв",
+      "file": "app/src/main/res/drawable-nodpi/boss_baron_precipice.png",
+      "sha256": "166348e0bb38721379ba85470d7839c88d5cc87f967c4cc5b4f7aa2b7b5b1a58"
+    },
+    {
+      "id": "league_sentinel_zero",
+      "name": "Смотритель Ноль",
+      "file": "app/src/main/res/drawable-nodpi/boss_sentinel_zero.png",
+      "sha256": "8ad0e324a893f825da7024ab6236124420ae0f565f076dcf27035c1fb3b5e616"
+    }
+  ],
+  "missing": [
+    "league_chancellor_vex"
+  ]
+}

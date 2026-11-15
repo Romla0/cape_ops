@@ -12,7 +12,7 @@ import kotlinx.serialization.*
  @SerialName("mod_total_cap") val modTotalCap: List<Int> = listOf(-10,12),
  @SerialName("size_bonus") val sizeBonus: Map<String,Int> = mapOf("1" to 0,"2" to 0,"3" to 1,"4" to 2,"5" to 3),
  @SerialName("crit_success_margin") val critSuccessMargin: Int=5,
- @SerialName("partial_band") val partialBand: List<Int> = listOf(-4,-1),
+ @SerialName("partial_band") val partialBand: List<Int> = listOf(-2,-1),
  @SerialName("inspiration_charges_per_day") val inspirationCharges: Int=3,
  @SerialName("injury_chance_base") val injuryChanceBase: Double=.30,
  @SerialName("injury_chance_per_endurance") val injuryChancePerEndurance: Double=.03

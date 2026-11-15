@@ -17,7 +17,7 @@ class ProgressionTest {
  c=BaseEngine.recruit(c,SeedDatabase.heroes[3].id);assertEquals(4,c.roster.size)
  c=BaseEngine.recruit(c,SeedDatabase.heroes[4].id);c=BaseEngine.recruit(c,SeedDatabase.heroes[7].id);assertEquals(6,c.roster.size)
  assertEquals(c,BaseEngine.recruit(c,SeedDatabase.heroes[9].id))
- c=BaseEngine.expand(c);assertEquals(9,c.capacity);c=BaseEngine.expand(c);assertEquals(12,c.capacity)
+ c=BaseEngine.expand(c.copy(headquartersLevel=5));assertEquals(9,c.capacity);c=BaseEngine.expand(c);assertEquals(12,c.capacity)
  c=BaseEngine.recruit(c,SeedDatabase.heroes[9].id);assertEquals(7,c.roster.size);assertEquals(c,BaseEngine.recruit(c,SeedDatabase.heroes[9].id))
  }
  @Test fun pointsMetaAndReserveRecovery(){

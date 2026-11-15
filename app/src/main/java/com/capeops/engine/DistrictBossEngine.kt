@@ -4,6 +4,12 @@ import com.capeops.engine.model.*
 
 object DistrictBossEngine {
  const val LOSS_REPUTATION=15
+ fun portraitRevealed(c: CampaignState,zone: CityZone)=zone in c.revealedBosses || zone in c.defeatedDistrictBosses || c.bossHistory.any{it.missions.firstOrNull()?.config?.unlocksZone==zone} || gate(c,zone)==null
+ fun discover(c: CampaignState): CampaignState {
+  val known=CityZone.entries.filter{portraitRevealed(c,it)}.toSet()+c.revealedBosses
+  return if(known==c.revealedBosses)c else c.copy(revealedBosses=known)
+ }
+
  fun previous(zone: CityZone)=CityZone.entries.getOrNull(zone.ordinal-1)
  fun gate(c: CampaignState,zone: CityZone): String?=when{
   zone in c.defeatedDistrictBosses->"Босс уже побеждён"
@@ -11,7 +17,7 @@ object DistrictBossEngine {
   previous(zone)?.let{it!=CityZone.FINANCIAL && it !in c.defeatedDistrictBosses}==true->"Сначала освободите район «${previous(zone)!!.title}»"
   c.reputation<zone.requiredRep->"Нужно ${zone.requiredRep} REP. Сейчас ${c.reputation} REP."
   c.outcome!=Outcome.PLAYING->"Текущий контракт завершён"
-  c.active.distinct().size!=5->"Выберите всех 5 героев в колоде"
+  c.active.distinct().size!=5->"Выберите всех 5 героев в команде"
   c.roster.count{it.id in c.active}!=5->"Нужно нанять и выбрать пятерых героев"
   c.roster.any{it.id in c.active && HeroStatus.INJURED in it.statuses}->"Вылечите травмированных героев выбранной пятёрки"
   c.roster.any{it.id in c.active && HeroMissionRules.blocked(it.copy(deploymentsToday=0),VoidLeague.mission(zone,c.day))!=null}->"Слабость одного из выбранных героев несовместима с условиями этого босса. Откройте описание и замените героя."
@@ -25,7 +31,7 @@ object DistrictBossEngine {
    isBossEncounter=true,rulesVersion=3,day=c.day,mode=c.mode,pacingVersion=1,duration=90.0,intakeEndsAt=0.0,
    cash=c.cash,reputation=c.reputation,safety=c.safety,opening=ShiftOpening(c.cash,c.reputation,c.safety),pairs=c.pairs,
    random=c.day*1999L+zone.ordinal*101L,interceptionUsed=true,defeatedDistrictBosses=c.defeatedDistrictBosses,
-   inspiration=DiceMath.configuration.inspirationCharges+c.inspirationBonus,hq=c.hq,dispatcher=c.dispatcher)
+   inspiration=DiceMath.configuration.inspirationCharges+c.inspirationBonus,hq=if(AgencyEngine.levels(c).isNotEmpty())"standard" else c.hq,dispatcher=if(AgencyEngine.levels(c).isNotEmpty())c.dispatcher-setOf("helicopters","negotiator")else c.dispatcher,agencyLevels=AgencyEngine.levels(c))
  }
  fun won(s: ShiftState)=s.isBossEncounter && s.finished && s.successes==1 && s.partials==0
  fun settle(c: CampaignState,s: ShiftState): CampaignState {

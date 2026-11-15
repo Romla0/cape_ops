@@ -13,9 +13,9 @@ object DispatchAdvice {
         val squad=squad(s,m,selected)
         val config=ShiftSimulator.config(m)
         if(squad.size>=config.maxSlots)return emptyList()
-        val before=if(squad.isEmpty())0 else if(s.rulesVersion>=3)DiceMath.forecast(squad,config,s.pairs,s.hq,m.dilemmaMod<0,s.day,s.mode).percent else RadarMath.calculate(squad,config,s.pairs,s.hq,m.dilemmaMod).percent
+        val before=if(squad.isEmpty())0 else if(s.rulesVersion>=3)DiceMath.forecast(squad,config,s.pairs,s.hq,m.dilemmaMod<0,s.day,s.mode,agency=s.agencyLevels).percent else RadarMath.calculate(squad,config,s.pairs,s.hq,m.dilemmaMod,s.agencyLevels).percent
         return s.heroes.filter{it.id !in selected && HeroRules.deployable(it) && HeroMissionRules.blocked(it,m.config)==null}.map{h->
-            val percent=if(s.rulesVersion>=3)DiceMath.forecast(squad(s,m,selected+h.id),config,s.pairs,s.hq,m.dilemmaMod<0,s.day,s.mode).percent else RadarMath.calculate(squad(s,m,selected+h.id),config,s.pairs,s.hq,m.dilemmaMod).percent
+            val percent=if(s.rulesVersion>=3)DiceMath.forecast(squad(s,m,selected+h.id),config,s.pairs,s.hq,m.dilemmaMod<0,s.day,s.mode,agency=s.agencyLevels).percent else RadarMath.calculate(squad(s,m,selected+h.id),config,s.pairs,s.hq,m.dilemmaMod).percent
             HeroDispatchPreview(h,percent,percent-before)
         }.sortedWith(compareByDescending<HeroDispatchPreview>{it.percent}.thenBy{it.hero.id})
     }

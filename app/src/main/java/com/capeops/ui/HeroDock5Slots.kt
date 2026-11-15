@@ -15,10 +15,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
 import com.capeops.engine.HeroRules
+import com.capeops.engine.AgencyEngine
 import com.capeops.engine.model.*
 import kotlinx.coroutines.delay
 
-private fun actionSpeech(h: Hero)=when(h.deployment){
+private fun actionSpeech(h: Hero)=if(h.intercepted)"Меня перехватили!"else when(h.deployment){
  DeploymentState.RETURNING->"Возвращаюсь!"
  DeploymentState.EN_ROUTE->"Уже в пути!"
  DeploymentState.EXECUTING->"На месте."
@@ -26,7 +27,7 @@ private fun actionSpeech(h: Hero)=when(h.deployment){
  DeploymentState.READY->"Снова готов!"
  DeploymentState.BENCHED->"Нужна помощь."
 }
-@Composable fun HeroDock5Slots(heroes: List<Hero>,onRest:(String)->Unit,modifier:Modifier=Modifier,onInspect:(String)->Unit={}){
+@Composable fun HeroDock5Slots(heroes: List<Hero>,onRest:(String)->Unit,modifier:Modifier=Modifier,onInspect:(String)->Unit={},agency: Map<String,Int> = emptyMap(),compact: Boolean=false){
  val previous=remember{mutableMapOf<String,DeploymentState>()}
  var speechHero by remember{mutableStateOf<String?>(null)}
  var speech by remember{mutableStateOf("")}
@@ -43,13 +44,13 @@ private fun actionSpeech(h: Hero)=when(h.deployment){
  Row(modifier.background(Bg).padding(horizontal=4.dp),horizontalArrangement=Arrangement.spacedBy(5.dp)){
   repeat(5){i->val h=heroes.getOrNull(i)
    Column(Modifier.weight(1f).fillMaxHeight(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)){
-    Box(Modifier.fillMaxWidth().height(24.dp),contentAlignment=Alignment.BottomCenter){
+    if(!compact)Box(Modifier.fillMaxWidth().height(24.dp),contentAlignment=Alignment.BottomCenter){
      if(h!=null && speechHero==h.id)Text(speech,color=Ink,fontSize=9.sp,lineHeight=11.sp,maxLines=2,modifier=Modifier.background(Paper,RoundedCornerShape(8.dp)).padding(horizontal=5.dp,vertical=2.dp))
     }
     if(h==null){Box(Modifier.size(52.dp).border(1.dp,Frame.copy(alpha=.3f),CircleShape),contentAlignment=Alignment.Center){Text("—",color=Frame)};return@Column}
     val ready=HeroRules.deployable(h)
     val injured=HeroStatus.INJURED in h.statuses
-    val color=when{injured->Red;ready->Green;h.deployment==DeploymentState.RESTING->Amber;else->Cyan}
+    val color=when{h.intercepted->Red;injured->Red;ready->Green;h.deployment==DeploymentState.RESTING->Amber;else->Cyan}
     Box(Modifier.size(58.dp).semantics{contentDescription="${h.name}, ${actionSpeech(h)}, усталость ${h.fatigue}%"}.clickable{onInspect(h.id)},contentAlignment=Alignment.Center){
      val resource=heroPortraitResource(h.id)
      if(resource!=null)Image(painterResource(resource),h.name,Modifier.size(50.dp).clip(CircleShape).background(Panel).border(1.dp,color.copy(alpha=.5f),CircleShape),contentScale=ContentScale.Crop)
@@ -60,12 +61,12 @@ private fun actionSpeech(h: Hero)=when(h.deployment){
        drawArc(color.copy(alpha=if(h.deployment==DeploymentState.RESTING).4f+phase*.5f else .9f),if(h.deployment==DeploymentState.RETURNING)-phase*360 else phase*360,sweep,false,Offset(1.dp.toPx(),1.dp.toPx()),size=androidx.compose.ui.geometry.Size(size.width-2.dp.toPx(),size.height-2.dp.toPx()),style=Stroke(2.dp.toPx()))
       }
      }
-     Box(Modifier.align(Alignment.BottomEnd).size(17.dp).background(color,CircleShape).border(1.dp,Bg,CircleShape),contentAlignment=Alignment.Center){Text(when{injured->"+";ready->"✓";h.deployment==DeploymentState.RETURNING->"↩";h.deployment==DeploymentState.EN_ROUTE->"➜";h.deployment==DeploymentState.RESTING->"z";else->"•"},color=Bg,fontSize=12.sp)}
+     Box(Modifier.align(Alignment.BottomEnd).size(17.dp).background(color,CircleShape).border(1.dp,Bg,CircleShape),contentAlignment=Alignment.Center){Text(when{h.intercepted->"⚔";injured->"+";ready->"✓";h.deployment==DeploymentState.RETURNING->"↩";h.deployment==DeploymentState.EN_ROUTE->"➜";h.deployment==DeploymentState.RESTING->"z";else->"•"},color=Bg,fontSize=12.sp)}
     }
     Text(h.name.replace("-","-\n"),color=Paper,fontSize=12.sp,lineHeight=14.sp,maxLines=2,modifier=Modifier.height(29.dp),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
     if(h.fatigue==0)Spacer(Modifier.height(2.dp))else LinearProgressIndicator(progress={h.fatigue/100f},color=if(h.fatigue>=70)Red else Amber,trackColor=Panel,modifier=Modifier.fillMaxWidth(.72f).height(2.dp))
     if(ready && (h.fatigue>0 || HeroStatus.FATIGUED in h.statuses))Text(if(h.fatigue>0)"${h.fatigue}% • отдых" else "Отдых",Modifier.heightIn(min=32.dp).semantics{contentDescription="Отправить отдыхать: ${h.name}"}.clickable{onRest(h.id)}.padding(top=5.dp),color=Amber,fontSize=11.sp)
-    else Text(if(injured)"Травма" else if(ready)"Готов" else "${kotlin.math.ceil(h.timer).toInt()} с",color=color,fontSize=11.sp)
+    else Text(if(injured)"Травма" else if(h.intercepted)"В бою" else if(ready)"Готов" else "${kotlin.math.ceil(h.timer).toInt()} с",color=color,fontSize=11.sp)
    }
   }
  }

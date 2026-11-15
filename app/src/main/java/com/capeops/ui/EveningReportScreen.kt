@@ -22,18 +22,19 @@ private fun signed(v: Int)=(if(v>0)"+" else if(v<0)"−" else "")+kotlin.math.ab
 @Composable fun EveningReportScreen(u: GameUi,vm: GameViewModel){
     val s=u.shift?:return
     val c=u.campaign.archive.find{it.day==u.campaign.day && it.mode==u.campaign.mode}?.let{ArchiveMath.view(it)}?:u.campaign
-    EveningReportContent(c,s,{vm.screen("journal")},{vm.screen("menu")},if(c.outcome==Outcome.PLAYING)({vm.screen("menu")})else null,vm::openArchive)
+    EveningReportContent(c,s,{vm.screen("journal")},{vm.screen("menu")},if(c.outcome==Outcome.PLAYING)({vm.playGame()})else null,vm::openArchive,onDevelopment=vm::screen,development=u.campaign)
 }
 @Composable fun EveningReportContent(c: CampaignState,s: ShiftState,onJournal:()->Unit,onExit:()->Unit,
- onNext:(()->Unit)?=null,onArchive:(()->Unit)?=null,archived: Boolean=false){
+ onNext:(()->Unit)?=null,onArchive:(()->Unit)?=null,archived: Boolean=false,onDevelopment:((String)->Unit)?=null,development:CampaignState=c){
  val report=ReportMath.settlement(c,s)
  val ignored=ReportMath.journal(s).count{it.type==ShiftEventType.MISSION_IGNORED}
  val failed=(s.failures-ignored).coerceAtLeast(0)
  val delta=c.cash-report.openingCash
+ val debtLimit=if(s.economyVersion>=1)3 else 2
  Column(Modifier.fillMaxSize().opsBackdrop(frame=false)){
   Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal=20.dp,vertical=16.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
    Text(if(archived)"АРХИВ • ДЕНЬ ${c.day}" else "ДЕНЬ ${c.day} ЗАВЕРШЁН",color=Cyan,fontSize=12.sp,fontWeight=FontWeight.Bold)
-   Text(when{c.outcome==Outcome.VICTORY->"Контракт выполнен";c.outcome==Outcome.DEFEAT->"Контракт потерян";report.perfect->"Отличная работа!";else->"Итоги смены"},color=Paper,fontSize=28.sp,fontWeight=FontWeight.Bold)
+   Text(when{c.outcome==Outcome.VICTORY->"Контракт выполнен";c.outcome==Outcome.DEFEAT->"Контракт провален";report.perfect->"Отличная работа!";else->"Итоги смены"},color=Paper,fontSize=28.sp,fontWeight=FontWeight.Bold)
    Text(if(s.endedEarly)"Закрыли досрочно • ${shiftClock(s.elapsed)} из ${shiftClock(s.duration)}" else "Смена длилась ${shiftClock(s.elapsed)}",color=PaperDark,fontSize=13.sp)
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
     val counts=buildList{add(Triple("Выполнено",s.successes,Green));if(s.partials>0)add(Triple("Частично",s.partials,Amber));add(Triple("Провалено",failed,Red));add(Triple("Пропущено",ignored,Amber))}
@@ -52,7 +53,7 @@ private fun signed(v: Int)=(if(v>0)"+" else if(v<0)"−" else "")+kotlin.math.ab
      ReportLine("В начале смены",money(report.openingCash))
      ReportLine("Заработано", "+"+money(report.missionIncome),Green)
      if(report.bonusCash>0)ReportLine("Премия", "+"+money(report.bonusCash),Green)
-     ReportLine("Зарплаты · ${c.roster.size} гер.","−"+money(report.payroll),Amber)
+     ReportLine("Зарплаты · ${s.heroes.size} гер.","−"+money(report.payroll),Amber)
     }
    }
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
@@ -68,19 +69,21 @@ private fun signed(v: Int)=(if(v>0)"+" else if(v<0)"−" else "")+kotlin.math.ab
      report.openingSafety?.let{before->val change=c.safety-before;Text("${if(change>0)"+" else ""}${"%.0f".format(java.util.Locale.US,change)} п.п. за смену",color=if(change<0)Amber else Green,fontSize=12.sp)}
     }
    }
-   if(c.debtDays>0)Text("Долг: ${c.debtDays} из 2 дней. Две смены подряд в минусе — потеря контракта.",color=Amber,fontSize=13.sp,lineHeight=19.sp)
+   if(AgencyEngine.funding(s)>0)Text("Развитие агентства: +${AgencyEngine.funding(s)} ALP",color=Cyan,fontSize=14.sp,fontWeight=FontWeight.Bold)
+   if(c.debtDays>0)Text("Долг: ${c.debtDays} из $debtLimit дней. Повторный долг может привести к потере контракта.",color=Amber,fontSize=13.sp,lineHeight=19.sp)
    val injured=c.roster.count{HeroStatus.INJURED in it.statuses};val stressed=c.roster.count{HeroStatus.STRESSED in it.statuses}
-   if(injured+stressed>0)Text("Команда: $injured с травмой · $stressed со стрессом. Подготовьте героев в колоде.",color=Amber,fontSize=13.sp,lineHeight=19.sp)
-   if(c.outcome!=Outcome.PLAYING)Text("Лицензия агентства: ${c.alp} ALP",color=Cyan,fontSize=14.sp)
+   if(injured+stressed>0)Text("Команда: $injured с травмой · $stressed со стрессом. Подготовьте героев в разделе «Команда».",color=Amber,fontSize=13.sp,lineHeight=19.sp)
+   if(!archived && c.outcome==Outcome.PLAYING && onDevelopment!=null)DevelopmentPreview(development,onDevelopment)
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
     OutlinedButton(onClick=onJournal,modifier=Modifier.weight(1f).heightIn(min=48.dp),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Cyan.copy(alpha=.3f)),contentPadding=PaddingValues(8.dp)){Text("Подробный журнал",color=Cyan,fontSize=12.sp)}
     if(onArchive!=null)TextButton(onClick=onArchive,modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text("Все смены",color=PaperDark,fontSize=13.sp)}
    }
   }
-  Box(Modifier.fillMaxWidth().background(Panel).padding(horizontal=20.dp,vertical=12.dp)){
-   Button(onClick=if(archived)onExit else onNext?:onExit,modifier=Modifier.fillMaxWidth().height(54.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=if(archived)Cyan else Green,contentColor=Bg)){
-    Text(if(archived)"К списку смен" else "К игре  →",fontSize=17.sp,fontWeight=FontWeight.Bold)
+  Column(Modifier.fillMaxWidth().background(Panel).padding(horizontal=20.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+   Button(onClick=onExit,modifier=Modifier.fillMaxWidth().height(54.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=if(archived)Cyan else Green,contentColor=Bg)){
+    Text(if(archived)"К списку смен" else if(c.outcome==Outcome.PLAYING)"Прокачать команду"else"В главное меню",fontSize=17.sp,fontWeight=FontWeight.Bold)
    }
+   if(!archived && onNext!=null)OutlinedButton(onClick=onNext,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(12.dp)){Text("Следующий день  →",color=Paper,fontSize=15.sp)}
   }
  }
 }

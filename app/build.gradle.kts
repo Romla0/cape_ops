@@ -2,7 +2,7 @@ plugins { id("org.jetbrains.kotlin.plugin.serialization"); id("com.android.appli
 android {
  namespace = "com.capeops"
  compileSdk = 36
- defaultConfig { applicationId = "com.capeops"; minSdk = 26; targetSdk = 36; versionCode = 27; versionName = "2.4.3"; testInstrumentationRunner = "com.capeops.DebugGestureInstrumentation" }
+ defaultConfig { applicationId = "com.capeops"; minSdk = 26; targetSdk = 36; versionCode = 28; versionName = "2.5.0"; testInstrumentationRunner = "com.capeops.DebugGestureInstrumentation" }
  buildFeatures { compose = true }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }

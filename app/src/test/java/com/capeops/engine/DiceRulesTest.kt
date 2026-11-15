@@ -37,7 +37,7 @@ class DiceRulesTest {
   val stats=Stats.of(5,4,4,4,5)
   val cfg=mission().copy(requirements=Stats.of(5,4,6,3,4),weights=Stats(listOf(.25,.15,.30,.10,.20)),critical=StatAxis.INTELLECT)
   val f=DiceMath.forecast(List(3){neutral("$it",stats)},cfg)
-  assertEquals(0,f.modifier);assertEquals(11,f.dc);assertEquals(50,f.percent);assertEquals(11,f.needed)
+  assertEquals(-2,f.modifier);assertEquals(11,f.dc);assertEquals(40,f.percent);assertEquals(13,f.needed)
  }
  @Test fun enumeratedAdvantageMatchesDistributionAndNaturalsAlwaysMatter(){
   assertEquals(.5,DiceMath.probability(0,11,0),0.0)
@@ -52,7 +52,7 @@ class DiceRulesTest {
   assertEquals(DiceOutcome.CRITICAL_SUCCESS,DiceMath.outcome(16,0,11))
   assertEquals(DiceOutcome.SUCCESS,DiceMath.outcome(11,0,11))
   assertEquals(DiceOutcome.PARTIAL_SUCCESS,DiceMath.outcome(10,0,11))
-  assertEquals(DiceOutcome.PARTIAL_SUCCESS,DiceMath.outcome(7,0,11))
+  assertEquals(DiceOutcome.FAILURE,DiceMath.outcome(7,0,11))
   assertEquals(DiceOutcome.FAILURE,DiceMath.outcome(6,0,11))
  }
  @Test fun loneAdvantageAndCriticalDeficitCancel(){
@@ -90,8 +90,8 @@ class DiceRulesTest {
  @Test fun naturalOneDoublesPenaltyAndInjuresWeakestEndurance(){
   val original=pending(1);val fragile=neutral("fragile",Stats.all(0.0)).copy(deployment=DeploymentState.EXECUTING)
   val s=ShiftSimulator.resolveDice(original.copy(heroes=original.heroes+fragile,missions=original.missions.map{it.copy(squad=it.squad+fragile.id)}))
-  assertEquals(60.0,s.safety,0.0);assertEquals("fragile",s.events.last().injuredHeroId)
-  assertTrue(HeroStatus.INJURED in s.heroes.last().statuses)
+  assertEquals(60.0,s.safety,0.0);assertNull(s.events.last().injuredHeroId)
+  assertFalse(s.heroes.any{HeroStatus.INJURED in it.statuses})
  }
  @Test fun inspirationReplacesResultConsumesExactlyOnceAndHasAWindow(){
   val s=pending(1).copy(random=99,heroes=listOf(neutral(stats=Stats.all(1.0))))
@@ -113,8 +113,8 @@ class DiceRulesTest {
   val original=pending(2,dc=16)
   val s=original.copy(pendingDilemma="dice",pendingDice=original.pendingDice!!.copy(choiceIndex=0),missions=original.missions.map{it.copy(dilemma=d)})
   val next=ShiftSimulator.resolveDice(s)
-  assertNull(next.pendingDilemma);assertEquals(MissionState.FAILED,next.missions[0].state)
-  assertEquals(DeploymentState.BENCHED,next.heroes[0].deployment)
+  assertNull(next.pendingDilemma);assertEquals(MissionState.EXECUTING,next.missions[0].state)
+  assertFalse(HeroStatus.INJURED in next.heroes[0].statuses)
  }
  @Test fun allRollsUseD20FacesAndSeededContinuation(){
   val m=Mission(mission(),0.0,MissionState.EXECUTING,remaining=0.0,squad=listOf("test"),dilemmaChecked=true)

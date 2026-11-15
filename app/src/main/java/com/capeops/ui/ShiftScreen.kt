@@ -31,7 +31,7 @@ fun shiftClock(seconds: Double): String {val value=seconds.coerceAtLeast(0.0).to
  var ending by remember{mutableStateOf(false)}
  var safetyHint by remember{mutableStateOf(false)}
  val waiting=s.missions.filter{it.spawnAt<=s.elapsed && it.state in setOf(MissionState.WAITING,MissionState.STAGE2_WAIT)}.sortedBy{it.remaining}
- val resolved=s.missions.count{it.state in setOf(MissionState.SUCCESS,MissionState.FAILED,MissionState.IGNORED,MissionState.RETURNING)}
+ val resolved=s.missions.count{!it.interception && it.state in setOf(MissionState.SUCCESS,MissionState.FAILED,MissionState.IGNORED,MissionState.RETURNING)}
  val active=s.missions.count{it.state in setOf(MissionState.EN_ROUTE,MissionState.EXECUTING,MissionState.STAGE2_WAIT)}
  val featured=if(waiting.isNotEmpty())waiting.take(2)else s.missions.filter{it.state in setOf(MissionState.EN_ROUTE,MissionState.EXECUTING) && it.spawnAt<=s.elapsed}.sortedBy{it.remaining}.take(1)
  BoxWithConstraints(Modifier.fillMaxSize().opsBackdrop(frame=false).padding(horizontal=10.dp)){
@@ -44,10 +44,7 @@ fun shiftClock(seconds: Double): String {val value=seconds.coerceAtLeast(0.0).to
     TextButton(onClick=onMenu,modifier=Modifier.size(40.dp).semantics{contentDescription="Меню смены"},contentPadding=PaddingValues(0.dp)){Text("☰",color=Paper,fontSize=22.sp)}
     Column(Modifier.weight(1f)){
      Text("День $day${if(s.mode==Mode.CONTRACT)" из 14" else ""}",color=Paper,fontSize=18.sp,fontWeight=FontWeight.Bold)
-     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-      Text("$${s.cash} • ${s.reputation} REP",color=PaperDark,fontSize=12.sp)
-      Text("Город ${s.safety.toInt()}%",color=if(s.safety<30)Red else Cyan,fontSize=12.sp,modifier=Modifier.semantics{contentDescription="Безопасность города"}.clickable{onSpeed(0);safetyHint=true})
-     }
+     Text("Безопасность города ${s.safety.toInt()}%",color=if(s.safety<30)Red else Cyan,fontSize=12.sp,modifier=Modifier.clickable{onSpeed(0);safetyHint=true})
     }
     TextButton(onClick=onJournal,modifier=Modifier.heightIn(min=44.dp).semantics{contentDescription="Статистика смены"}){Text("Журнал",color=Cyan,fontSize=13.sp)}
    }
@@ -61,7 +58,7 @@ fun shiftClock(seconds: Double): String {val value=seconds.coerceAtLeast(0.0).to
    LinearProgressIndicator(progress={(s.elapsed/s.duration).toFloat().coerceIn(0f,1f)},color=if(s.elapsed>=s.intakeEndsAt)Amber else Cyan,trackColor=Bg,modifier=Modifier.fillMaxWidth().height(5.dp))
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
     Text(if(speed==0)"На паузе" else PacingDirector.phase(s),color=if(speed==0)Amber else PaperDark,fontSize=11.sp,modifier=Modifier.weight(1f))
-    Text("$resolved/${s.missions.size} вызовов",color=PaperDark,fontSize=11.sp)
+    Text("$resolved/${s.missions.count{!it.interception}} вызовов",color=PaperDark,fontSize=11.sp)
    }
   }
   Box(Modifier.fillMaxWidth().weight(1f).background(Bg,RoundedCornerShape(14.dp))){
@@ -86,7 +83,7 @@ fun shiftClock(seconds: Double): String {val value=seconds.coerceAtLeast(0.0).to
    }
    TextButton(onClick={onSpeed(0);ending=true},modifier=Modifier.heightIn(min=44.dp),contentPadding=PaddingValues(horizontal=8.dp)){Text("Завершить день",color=PaperDark,fontSize=12.sp)}
   }
-  if(!wide)HeroDock5Slots(s.heroes,onRest,Modifier.fillMaxWidth().height(156.dp),onInspect=onHero)
+  if(!wide)HeroDock5Slots(s.heroes,onRest,Modifier.fillMaxWidth().height(if(compact)132.dp else 160.dp),onInspect=onHero,agency=s.agencyLevels,compact=compact)
  }
  if(wide)Column(Modifier.width(180.dp).fillMaxHeight().background(Panel,RoundedCornerShape(14.dp)).padding(8.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(7.dp)){
   Text("КОМАНДА",color=PaperDark,fontSize=11.sp,fontWeight=FontWeight.Bold)
