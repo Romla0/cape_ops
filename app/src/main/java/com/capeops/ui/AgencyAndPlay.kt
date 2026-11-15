@@ -64,7 +64,7 @@ import com.capeops.engine.model.*
   if(headquarters){
    if(running)Text("Аптечки и расширение доступны после смены",color=Amber,fontSize=12.sp)
    val hqLevel=AgencyEngine.hqLevel(c)
-   HeadquartersScene(hqLevel,Modifier.fillMaxWidth().height(180.dp))
+   HeadquartersScene(hqLevel,Modifier.fillMaxWidth().height(220.dp))
    Text("ШТАБ-КВАРТИРА · $hqLevel/5",color=Paper,fontFamily=condensedFont(),fontSize=22.sp)
    Text(AgencyEngine.hqFeature(hqLevel),color=Cyan,fontSize=14.sp,lineHeight=20.sp)
    AgencyEngine.hqPrice(c)?.let{cost->

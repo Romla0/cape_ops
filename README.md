@@ -137,3 +137,5 @@ Version 2.5.1: operations menu uses illustrated, accent-framed buttons for Void 
 Version 2.5.2 imports the supplied Chancellor Vex portrait unchanged. All nine district bosses now have their own art, with the existing silhouette/reveal rules.
 
 Version 2.5.3 restores fixed bottom tabs Agency | Game | Team. The Play action is only on Game, with no duplicate start action on Agency or Team.
+
+Version 2.5.4 imports all five supplied HQ images unchanged as drawable-nodpi/hq_level_1.png through hq_level_5.png. The Game and Agency headquarters illustrations use the current earned HQ level automatically. docs/HQ_ART_MANIFEST.json records the level mapping and original SHA-256 hashes.

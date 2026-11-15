@@ -38,7 +38,7 @@ import com.capeops.engine.model.*
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text("Цель: 250 REP",color=PaperDark,fontSize=12.sp);Text("Команда ${c.active.size}/5",color=Paper,fontSize=12.sp)}
    }
   }
-  Surface(onClick={vm.screen("agency")},shape=RoundedCornerShape(14.dp),color=Panel){HeadquartersScene(AgencyEngine.hqLevel(c),Modifier.fillMaxWidth().height(145.dp))}
+  Surface(onClick={vm.screen("agency")},shape=RoundedCornerShape(14.dp),color=Panel){HeadquartersScene(AgencyEngine.hqLevel(c),Modifier.fillMaxWidth().height(190.dp))}
   if(u.shift?.finished==true && c.outcome==Outcome.PLAYING)DevelopmentPreview(c,vm::screen)
   Text("РЕЖИМЫ",color=PaperDark,fontFamily=condensedFont(),fontSize=13.sp,letterSpacing=1.sp)
   if(c.outcome==Outcome.PLAYING)Surface(onClick={if(progressed)pendingMode=Mode.CONTRACT else {vm.newGame(Mode.CONTRACT);vm.screen("morning")}},shape=RoundedCornerShape(12.dp),color=Amber.copy(alpha=.11f),border=BorderStroke(1.dp,Amber.copy(alpha=.25f))){
