@@ -29,6 +29,7 @@ object ShiftSimulator {
   val count=if(forecast.advantage==0)1 else 2
   val faces=mutableListOf<Int>()
   if(!automatic)repeat(count){val(next,roll)=random(s);s=next;faces+=1+(roll*20).toInt()}
+  if(m.config.id=="tutorial_02" && choiceIndex==null){faces.clear();faces+=12}
   val face=if(automatic)20 else if(forecast.advantage<0)faces.min()else faces.max()
   return s.copy(pendingDice=DiceCheck(m.config.id,faces,face,forecast.modifier,forecast.dc,forecast.advantage,choiceIndex,automatic,lines=forecast.lines))
  }
@@ -66,7 +67,8 @@ object ShiftSimulator {
    if(m.config.boss!=null)s=if(s.pendingDilemma==null)s.copy(pendingDilemma=m.config.id)else s.copy(dilemmaQueue=s.dilemmaQueue+m.config.id)
    return s
   }
-  return finish(s,m,success,reason=if(success || degree==DiceOutcome.PARTIAL_SUCCESS)null else ResolutionReason.ROLL_FAILED,successPercent=if(check.automatic)100 else DiceMath.probability(check.modifier,check.dc,check.advantage).times(100).roundToInt(),successRoll=if(check.automatic)null else check.face.toDouble(),dice=check)
+  val resolved=finish(s,m,success,reason=if(success || degree==DiceOutcome.PARTIAL_SUCCESS)null else ResolutionReason.ROLL_FAILED,successPercent=if(check.automatic)100 else DiceMath.probability(check.modifier,check.dc,check.advantage).times(100).roundToInt(),successRoll=if(check.automatic)null else check.face.toDouble(),dice=check)
+  return if(m.config.id=="tutorial_01")resolved.copy(missions=resolved.missions.map{if(it.config.id=="tutorial_02")it.copy(spawnAt=minOf(it.spawnAt,resolved.elapsed+2.0))else it})else resolved
  }
  /** Successful phase transitions are informational; surviving crew continues automatically. */
  fun autoContinueStages(state: ShiftState): ShiftState {
@@ -82,7 +84,7 @@ object ShiftSimulator {
  require(c.active.isNotEmpty() && c.active.distinct().size==c.active.size && c.active.size<=5 && c.active.all{id->c.roster.any{it.id==id}}) { "На смену нужно выбрать от 1 до 5 героев" }
  val hs=c.active.map{id->c.roster.first{it.id==id}}.map{it.copy(statuses=it.statuses-HeroStatus.FATIGUED,deployment=if(HeroStatus.INJURED in it.statuses)DeploymentState.BENCHED else DeploymentState.READY,timer=0.0,consecutive=0,signatureUsed=false,signatureUses=0,deploymentsToday=0,fatigue=0,intercepted=false)}
  val plan=PacingDirector.plan(c,hs)
- return ShiftState(hs,plan.calls,duration=plan.duration,intakeEndsAt=plan.intakeEndsAt,pacingVersion=1,defeatedDistrictBosses=c.defeatedDistrictBosses,rulesVersion=3,day=c.day,mode=c.mode,inspiration=DiceMath.configuration.inspirationCharges+c.inspirationBonus,cityReputation=CityProgress.peak(c),opening=ShiftOpening(c.cash,c.reputation,c.safety),cash=c.cash,reputation=c.reputation,safety=c.safety,pairs=c.pairs,reputationFactor=if(c.mode==Mode.ENDLESS)Math.pow(1.5,((c.day-1)/9).toDouble()) else 1.0,random=c.day.toLong()*917,hq=if(AgencyEngine.levels(c).isNotEmpty())"standard" else c.hq,dispatcher=if(AgencyEngine.levels(c).isNotEmpty())c.dispatcher-setOf("helicopters","negotiator")else c.dispatcher,agencyLevels=AgencyEngine.levels(c),agencyFunding=false,economyVersion=2,bossIntel=c.bossIntel,lastInterceptionDay=c.lastInterceptionDay,awaitingBoss=BossFlow.enraged(c),bossRepTargets=c.bossRepTargets,cheatUnlocks=c.cheatUnlocks,cheatZone=c.cheatZone)
+ return ShiftState(hs,plan.calls,duration=plan.duration,intakeEndsAt=plan.intakeEndsAt,pacingVersion=1,defeatedDistrictBosses=c.defeatedDistrictBosses,rulesVersion=3,day=c.day,mode=c.mode,inspiration=DiceMath.configuration.inspirationCharges+c.inspirationBonus,cityReputation=CityProgress.peak(c),opening=ShiftOpening(c.cash,c.reputation,c.safety),cash=c.cash,reputation=c.reputation,safety=c.safety,pairs=c.pairs,reputationFactor=if(c.mode==Mode.ENDLESS)Math.pow(1.5,((c.day-1)/9).toDouble()) else 1.0,random=c.day.toLong()*917,hq=if(AgencyEngine.levels(c).isNotEmpty())"standard" else c.hq,dispatcher=if(AgencyEngine.levels(c).isNotEmpty())c.dispatcher-setOf("helicopters","negotiator")else c.dispatcher,agencyLevels=AgencyEngine.levels(c),agencyFunding=false,economyVersion=2,bossIntel=c.bossIntel,lastInterceptionDay=c.lastInterceptionDay,awaitingBoss=if(c.isDemo)c.day>=3 else BossFlow.enraged(c),bossRepTargets=c.bossRepTargets,cheatUnlocks=c.cheatUnlocks,cheatZone=c.cheatZone,isDemo=c.isDemo,headquartersLevel=AgencyEngine.hqLevel(c))
  }
  fun config(m: Mission)=MissionMath.stage(m.config,m.stage)
  fun dispatch(s: ShiftState,id: String,ids: List<String>): ShiftState {
@@ -239,7 +241,7 @@ object ShiftSimulator {
  if(m.state==MissionState.WAITING && m.remaining==0.0){s=finish(s,m,false,true,ResolutionReason.WAIT_TIMEOUT);continue}
  if(m.state==MissionState.STAGE2_WAIT && m.remaining==0.0){s=finish(s,m,false,reason=ResolutionReason.STAGE2_TIMEOUT);continue}
  if(m.state==MissionState.EN_ROUTE && m.remaining==0.0){s=s.copy(events=s.events+ShiftEvent(s.elapsed,ShiftEventType.ARRIVED,m.config.id,config(m).title,if(m.incomingSquad.isEmpty())m.squad else m.incomingSquad,m.stage));m=m.copy(state=MissionState.EXECUTING,remaining=config(m).execution,incomingSquad=emptyList());s=s.copy(missions=s.missions.map{if(it.config.id==id)m else it})}
- if(m.state==MissionState.EXECUTING && !m.dilemmaChecked && old>config(m).execution*.5 && m.remaining<=config(m).execution*.5){val(rng,roll)=random(s);m=m.copy(dilemmaChecked=true,dilemma=if(roll<.4)SeedDatabase.dilemmaFor(config(m))else m.dilemma);s=rng.copy(missions=rng.missions.map{if(it.config.id==id)m else it},pendingDilemma=if(roll<.4 && rng.pendingDilemma==null)id else rng.pendingDilemma,dilemmaQueue=if(roll<.4 && rng.pendingDilemma!=null)rng.dilemmaQueue+id else rng.dilemmaQueue)}
+ if(m.state==MissionState.EXECUTING && !m.dilemmaChecked && old>config(m).execution*.5 && m.remaining<=config(m).execution*.5){val(rng,roll)=random(s);m=m.copy(dilemmaChecked=true,dilemma=if(m.config.id.startsWith("demo_") || roll<.4)DemoRules.dilemmaFor(m.config)?:SeedDatabase.dilemmaFor(config(m))else m.dilemma);s=rng.copy(missions=rng.missions.map{if(it.config.id==id)m else it},pendingDilemma=if((m.config.id.startsWith("demo_") || roll<.4) && rng.pendingDilemma==null)id else rng.pendingDilemma,dilemmaQueue=if((m.config.id.startsWith("demo_") || roll<.4) && rng.pendingDilemma!=null)rng.dilemmaQueue+id else rng.dilemmaQueue)}
  if(m.state==MissionState.EXECUTING && m.remaining==0.0){
  if(s.rulesVersion>=3){
   if(s.pendingDice==null)s=prepareDice(s,m)
@@ -260,7 +262,7 @@ object ShiftSimulator {
  else if(m.squad.isNotEmpty()) {val dep=when(m.state){MissionState.EN_ROUTE->DeploymentState.EN_ROUTE;MissionState.RETURNING->DeploymentState.RETURNING;else->DeploymentState.EXECUTING};s=s.copy(heroes=s.heroes.map{if(it.id in m.squad)it.copy(deployment=if(dep==DeploymentState.EN_ROUTE && m.incomingSquad.isNotEmpty() && it.id !in m.incomingSquad)DeploymentState.EXECUTING else dep,timer=m.remaining)else it})}
  }
  if(CityProgress.unlocked(s).size>CityProgress.unlocked(state).size)s=s.copy(missions=s.missions.map{m->if(m.config.cityZone!=null && m.spawnAt>s.elapsed && m.state==MissionState.WAITING)CityProgress.assign(listOf(m),CityProgress.peak(s),if(s.rulesVersion>=3)s.defeatedDistrictBosses else null).first()else m})
- return s.copy(finished=!s.awaitingBoss && (s.elapsed>=s.duration || (s.pacingVersion>=1 && s.elapsed>=s.intakeEndsAt)) && s.missions.none{it.state in listOf(MissionState.EN_ROUTE,MissionState.EXECUTING,MissionState.STAGE2_WAIT,MissionState.RETURNING) || (it.state==MissionState.WAITING && it.spawnAt>s.elapsed) || it.state==MissionState.WAITING})
+ return s.copy(finished=!s.awaitingBoss && ((s.isDemo && s.day==0 && s.missions.all{it.state in setOf(MissionState.SUCCESS,MissionState.FAILED,MissionState.IGNORED)}) || s.elapsed>=s.duration || (s.pacingVersion>=1 && s.elapsed>=s.intakeEndsAt)) && s.missions.none{it.state in listOf(MissionState.EN_ROUTE,MissionState.EXECUTING,MissionState.STAGE2_WAIT,MissionState.RETURNING) || (it.state==MissionState.WAITING && it.spawnAt>s.elapsed) || it.state==MissionState.WAITING})
  }
 }
 object CampaignEngine {
@@ -273,6 +275,7 @@ object CampaignEngine {
  fun initial()=CampaignState(territoryVersion=1,roster=SeedDatabase.heroes.take(3),active=SeedDatabase.heroes.take(3).map{it.id})
  fun evening(c: CampaignState,s: ShiftState): CampaignState {
  require(s.finished)
+ if(c.isDemo && c.day==0)return DemoRules.settleTutorial(c,s)
  if(c.archive.any{it.day==c.day && it.mode==c.mode})return c
  val settlement=ReportMath.settlement(c,s)
  val perfect=settlement.perfect
@@ -286,5 +289,5 @@ object CampaignEngine {
  val closed=c.copy(manualClosures=manualClosures,lastInterceptionDay=if(s.interceptionUsed)maxOf(c.lastInterceptionDay,s.day)else c.lastInterceptionDay,bossIntel=BossIntel.merge(c.bossIntel,s.bossIntel),milestoneDay=if(milestone)c.day else c.milestoneDay,bossCooldowns=if(s.endedEarly)c.bossCooldowns else c.bossCooldowns.mapValues{(_,days)->(days-1).coerceAtLeast(0)},defeatedDistrictBosses=c.defeatedDistrictBosses+s.defeatedDistrictBosses,cityReputation=maxOf(c.cityReputation,s.cityReputation,rep),cash=cash+earned,reputation=rep,inspirationBonus=if(perfect)1 else 0,safety=s.safety,debtDays=debt,roster=roster,pairs=s.pairs,outcome=result,alp=c.alp,unlocks=if(milestone)c.unlocks+"endless" else c.unlocks)
  return ArchiveMath.record(closed,s)
  }
- fun next(c: CampaignState)=c.copy(day=c.day+1)
+ fun next(c: CampaignState)=DemoRules.prepareDay(c.copy(day=c.day+1))
 }

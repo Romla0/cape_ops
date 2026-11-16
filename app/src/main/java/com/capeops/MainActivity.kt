@@ -15,12 +15,14 @@ import androidx.compose.ui.input.pointer.*
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.ui.platform.LocalDensity
 import com.capeops.ui.*
+import com.capeops.ui.Text
 import com.capeops.engine.ArchiveMath
 class MainActivity: ComponentActivity(){
  private val vm: GameViewModel by viewModels()
  override fun onResume(){super.onResume();vm.foreground(true)}
- override fun onPause(){vm.foreground(false);super.onPause();vm.pause()}
+ override fun onPause(){UiLocale.dump(this);vm.foreground(false);super.onPause();vm.pause()}
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState)
+ UiLocale.initialize(this)
  window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Bg.toArgb()))
  if(android.os.Build.VERSION.SDK_INT>=28)window.attributes=window.attributes.apply{layoutInDisplayCutoutMode=if(android.os.Build.VERSION.SDK_INT>=30)android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS else android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES}
  window.decorView.setBackgroundColor(Bg.toArgb())
@@ -33,7 +35,7 @@ class MainActivity: ComponentActivity(){
  val density=LocalDensity.current
  var inspectedHero by remember{mutableStateOf<String?>(null)}
  BackHandler(enabled=u.screen in setOf("archive","archive_report","archive_journal")){vm.archiveBack()}
- BackHandler(enabled=u.screen in setOf("districts","quests","agency","morning")){vm.screen("menu")}
+ BackHandler(enabled=u.screen in setOf("districts","quests","agency","morning","settings","demo_end")){vm.screen("menu")}
  BackHandler(enabled=u.screen=="boss_journal"){vm.screen("boss_result")}
  BackHandler(enabled=u.screen=="journal"){vm.screen(if(u.shift?.finished==true)"evening" else "shift")}
  BackHandler(enabled=u.screen=="shift" && u.shift?.pendingDilemma==null){if(u.open!=null)vm.close()else vm.screen("menu")}
@@ -57,6 +59,8 @@ class MainActivity: ComponentActivity(){
  if(u.screen !in setOf("shift","boss"))ResourceHeader(u)
  Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()){
  when(u.screen){
+ "settings"->SettingsScreen{vm.screen("menu")}
+ "demo_end"->DemoEndScreen(u,vm)
  "archive"->ArchiveScreen(u.campaign,vm::openArchived,vm::archiveBack)
  "archive_report"->u.campaign.archive.find{it.day==u.archiveDay}?.let{entry->EveningReportContent(ArchiveMath.view(entry),entry.shift,{vm.screen("archive_journal")},vm::archiveBack,archived=true)}
  "archive_journal"->u.campaign.archive.find{it.day==u.archiveDay}?.let{entry->ShiftJournalScreen(entry.shift,entry.day,vm::archiveBack)}
@@ -69,7 +73,7 @@ class MainActivity: ComponentActivity(){
  "boss"->u.shift?.let{s->BossBattleScreen(s,u.speed,vm::speed,{vm.signature(s.missions.single().config.id,it)},vm::continueBoss,vm::retreatBoss);if(s.pendingDilemma!=null && s.pendingDice==null)DilemmaModal(s,vm::choice,{vm.signature(s.missions.single().config.id,it)})}
  "evening"->EveningReportScreen(u,vm)
  "journal"->u.shift?.let{s->ShiftJournalScreen(s,u.campaign.day){vm.screen(if(s.finished)"evening" else "shift")}}
- "shift"->u.shift?.let{s->ShiftScreen(s,u.campaign.day,u.speed,vm::speed,vm::rest,vm::open,onMenu={vm.screen("menu")},onHero={vm.pause();inspectedHero=it},onEnd=vm::finishDay,onJournal={vm.screen("journal")},campaign=u.campaign);u.open?.let{id->s.missions.find{it.config.id==id}?.let{m->DispatchModal(s,m,vm::close,vm::dispatch,{vm.signature(m.config.id,it)})}};if(u.open=="district_boss")MapBossDialog(u.campaign,s,vm::close,vm::challengeBoss,{vm.close();vm.screen("morning")});if(s.pendingDilemma!=null && s.pendingDice==null)DilemmaModal(s,vm::choice,{hero->s.pendingDilemma?.let{vm.signature(it,hero)}})}
+ "shift"->u.shift?.let{s->ShiftScreen(s,u.campaign.day,u.speed,vm::speed,vm::rest,vm::open,onMenu={vm.screen("menu")},onHero={vm.pause();inspectedHero=it},onEnd=vm::finishDay,onJournal={vm.screen("journal")},campaign=u.campaign,onSkipTutorial=vm::skipTutorial);u.open?.let{id->s.missions.find{it.config.id==id}?.let{m->DispatchModal(s,m,vm::close,vm::dispatch,{vm.signature(m.config.id,it)})}};if(u.open=="district_boss")MapBossDialog(u.campaign,s,vm::close,vm::challengeBoss,{vm.close();vm.screen("morning")});if(s.pendingDilemma!=null && s.pendingDice==null)DilemmaModal(s,vm::choice,{hero->s.pendingDilemma?.let{vm.signature(it,hero)}})}
  else->MainMenuScreen(u,vm)
  }
  }

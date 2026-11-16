@@ -37,7 +37,7 @@ object BaseEngine {
  fun stat(c: CampaignState,id: String,axis: StatAxis)=c.copy(roster=c.roster.map{h->if(h.id==id && h.statPoints>0 && h.stats[axis]<10)h.copy(statPoints=h.statPoints-1,stats=Stats(h.stats.values.mapIndexed{i,v->if(i==axis.ordinal)(v+1).coerceAtMost(10.0)else v}))else h})
  fun perk(c: CampaignState,id: String,perk: String)=c.copy(roster=c.roster.map{h->if(h.id==id && h.perkPoints>0 && perk !in h.perks && SeedDatabase.perks.any{it.id==perk})h.copy(perkPoints=h.perkPoints-1,perks=h.perks+perk)else h})
  fun recruit(c: CampaignState,id: String): CampaignState {
- val h=SeedDatabase.heroes.find{it.id==id}?:return c
+ val h=DemoRules.heroPool(c).find{it.id==id}?:return c
  if((h.rarity.ordinal>=Rarity.LEGENDARY.ordinal && c.reputation<120 && !c.eliteMarketUnlocked) || c.roster.size>=c.capacity || c.cash<h.hire || c.roster.any{it.id==id})return c
  val hired=c.copy(cash=c.cash-h.hire,roster=c.roster+h.copy(deployment=DeploymentState.BENCHED))
  val free=slots(hired).indexOfFirst{it==null}

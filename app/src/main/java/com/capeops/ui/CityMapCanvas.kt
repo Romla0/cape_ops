@@ -9,8 +9,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
 import com.capeops.engine.*
@@ -20,15 +19,14 @@ import kotlin.math.*
 /** One district fills the viewport; ground, buildings, routes and pins share the same projection. */
 @Composable fun CityMapCanvas(s: ShiftState,onMission:(String)->Unit,modifier: Modifier=Modifier,onPreview:()->Unit={}){
  val zone=BossFlow.current(s)
+ val layout=remember(zone){districtMapLayout(zone)}
  val visible=s.missions.filter{MissionMath.visible(it,s.elapsed) && (it.config.cityZone?:zone)==zone}
  val slots=remember(zone){mutableMapOf<String,Int>()}
- val layer=rememberGraphicsLayer()
- val recorded=remember{intArrayOf(0,0,-1)}
  BoxWithConstraints(modifier.clipToBounds().background(Bg)){
   val width=maxWidth;val height=maxHeight
-  fun normalized(u: Float,v: Float): Offset {
-   // Pixel and dp projections are equivalent because the model uses uniform scaling.
-   val p=districtPointInViewport(width.value,height.value,u,v)
+  fun normalized(source: Offset): Offset {
+   // Pixel and dp ratios are equivalent; this mirrors the image's Crop transform.
+   val p=districtArtPointInViewport(width.value,height.value,source)
    return Offset(p.x/width.value.coerceAtLeast(1f),p.y/height.value.coerceAtLeast(1f))
   }
   val ordinary=visible.filter{!it.interception && !it.config.id.startsWith("district_boss:")}
@@ -36,14 +34,16 @@ import kotlin.math.*
   ordinary.forEach{if(it.config.id !in slots){val free=(0..8).firstOrNull{index->index !in used}?:8;slots[it.config.id]=free;used+=free}}
   val positions=visible.associate{m->
    val n=slots[m.config.id]?:0
-   m.config.id to if(m.config.id.startsWith("district_boss:"))normalized(25f,10f)else normalized(10f+(n%3)*15f,23f+(n/3)*18f)
+   val pool=if(m.config.type==MissionType.PATROL)layout.roads else layout.buildings
+   m.config.id to if(m.config.id.startsWith("district_boss:"))normalized(layout.boss)else normalized(pool[n%pool.size])
   }.toMutableMap()
-  val home=normalized(25f,69f)
-  visible.filter{it.interception}.forEach{fight->val target=positions[fight.interceptionTarget]?:normalized(25f,40f);positions[fight.config.id]=Offset((target.x+.18f).coerceIn(.12f,.88f),(target.y+home.y)/2f)}
+  val home=normalized(layout.hq)
+  visible.filter{it.interception}.forEach{fight->
+   val road=layout.roads[Math.floorMod(fight.config.id.hashCode(),layout.roads.size)]
+   positions[fight.config.id]=normalized(road)
+  }
+  Image(gameArtPainter(layout.art),zone.title,Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
   Canvas(Modifier.fillMaxSize()){
-   val w=size.width.toInt();val h=size.height.toInt()
-   if(recorded[0]!=w || recorded[1]!=h || recorded[2]!=zone.ordinal){layer.record{drawDistrict(zone)};recorded[0]=w;recorded[1]=h;recorded[2]=zone.ordinal}
-   drawLayer(layer)
    val hq=Offset(home.x*size.width,home.y*size.height)
    visible.filter{it.state in setOf(MissionState.EN_ROUTE,MissionState.RETURNING)}.forEach{m->
     val point=positions.getValue(m.config.id);val end=Offset(point.x*size.width,point.y*size.height)
@@ -70,11 +70,15 @@ import kotlin.math.*
   visible.forEach{m->val point=positions.getValue(m.config.id);val boss=m.config.id.startsWith("district_boss:")
    Column(Modifier.offset(x=width*point.x-36.dp,y=height*point.y-24.dp).width(72.dp).semantics{contentDescription=m.config.title}.clickable{onMission(m.config.id)},horizontalAlignment=Alignment.CenterHorizontally){
     Box(Modifier.size(48.dp),contentAlignment=Alignment.TopEnd){
-     if(boss)Text(if("bosses" in s.cheatUnlocks || s.reputation>=BossFlow.requiredRep(s,zone))"!"else"🔒",Modifier.background(Panel,RoundedCornerShape(5.dp)).padding(2.dp),color=Amber,fontSize=12.sp)
+     if(boss)Text(if((s.isDemo && s.day>=3) || "bosses" in s.cheatUnlocks || s.reputation>=BossFlow.requiredRep(s,zone))"!" else "🔒",Modifier.background(Panel,RoundedCornerShape(5.dp)).padding(2.dp),color=Amber,fontSize=12.sp)
      else if(m.config.intelTarget!=null)Text("◆",color=Amber,fontSize=14.sp)
     }
-    Text(if(boss)if(s.awaitingBoss)"ЯРОСТЬ"else"Босс"else "${ceil(m.remaining).toInt()} с",Modifier.background(Bg.copy(alpha=.94f),RoundedCornerShape(5.dp)).padding(horizontal=5.dp,vertical=2.dp),color=if(boss)Amber else Paper,fontSize=12.sp,lineHeight=14.sp)
+    Text(if(boss)if(s.awaitingBoss)"ЯРОСТЬ" else "Босс" else  "${ceil(m.remaining).toInt()} с",Modifier.background(Bg.copy(alpha=.94f),RoundedCornerShape(5.dp)).padding(horizontal=5.dp,vertical=2.dp),color=if(boss)Amber else Paper,fontSize=12.sp,lineHeight=14.sp)
    }
+  }
+  if(zone==CityZone.FINANCIAL){
+   val art=when(s.headquartersLevel){1->com.capeops.R.drawable.hq_level_1;2->com.capeops.R.drawable.hq_level_2;3->com.capeops.R.drawable.hq_level_3;4->com.capeops.R.drawable.hq_level_4;else->com.capeops.R.drawable.hq_level_5}
+   Image(gameArtPainter(art),"Штаб уровня ${s.headquartersLevel}",Modifier.offset(x=width*home.x-48.dp,y=height*home.y-48.dp).size(96.dp,76.dp),contentScale=androidx.compose.ui.layout.ContentScale.Fit)
   }
   Text("ШТАБ",Modifier.offset(x=width*home.x-22.dp,y=height*home.y+10.dp).background(Panel,RoundedCornerShape(6.dp)).padding(5.dp),color=Amber,fontSize=11.sp)
  }

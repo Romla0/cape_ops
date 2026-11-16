@@ -1,0 +1,1147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loc_d4bd72131ef8" formatted="false">МЕНЮ РАЗРАБОТЧИКА</string>
+    <string name="loc_003a55bc77ea" formatted="false">Открыть бесконечную смену</string>
+    <string name="loc_5135327f9a61" formatted="false">Добавить $1000 на базу</string>
+    <string name="loc_c71ad1bee3c5" formatted="false">Добавить 50 REP на базу</string>
+    <string name="loc_5d5d86549eba" formatted="false">CLOSE</string>
+    <string name="loc_3648268dbacb" formatted="false">День восстановления завершён. Команда снова готова; деньги и опыт сохранены.</string>
+    <string name="loc_f449d920809d" formatted="false">Пожар</string>
+    <string name="loc_3d61b6095fc5" formatted="false">Утечка</string>
+    <string name="loc_5a6854545517" formatted="false">реагент</string>
+    <string name="loc_79ce37806aaa" formatted="false">сбой</string>
+    <string name="loc_b8a081ffa75f" formatted="false">замыкание</string>
+    <string name="loc_92922b0a93b4" formatted="false">магистрали</string>
+    <string name="loc_5011c5a5aabd" formatted="false">RECOVER TEAM</string>
+    <string name="loc_52fb19722d78" formatted="false">NEW GAME</string>
+    <string name="loc_e4d9ea27861b" formatted="false">▶  PLAY</string>
+    <string name="loc_466839fe5e17" formatted="false">CHOOSE YOUR TEAM</string>
+    <string name="loc_bafc8a3b91c4" formatted="false">All heroes are injured: take a free recovery day</string>
+    <string name="loc_4824d938f93c" formatted="false">Choose healthy heroes in Team</string>
+    <string name="loc_8504a9a28d5b" formatted="false">Start a fresh run</string>
+    <string name="loc_4ba6fb086242" formatted="false">Resume the current shift</string>
+    <string name="loc_822235fd8fa5" formatted="false">Start day %1$s</string>
+    <string name="loc_696162cc78e3" formatted="false">Quests</string>
+    <string name="loc_0f99b4c6606e" formatted="false">Agency</string>
+    <string name="loc_1127b06cb092" formatted="false">Permanent bonuses for your whole team. All department bonuses work together.</string>
+    <string name="loc_abe7913b4148" formatted="false">Medkits and expansion are available between shifts</string>
+    <string name="loc_22c7d5389e77" formatted="false">HEADQUARTERS · %1$s/5</string>
+    <string name="loc_15e6939caf54" formatted="false">Next level: </string>
+    <string name="loc_87a20dec1c4d" formatted="false">Level %1$s · $%2$s</string>
+    <string name="loc_24a0ed736324" formatted="false">MEDKITS · %1$s/3</string>
+    <string name="loc_437697372719" formatted="false">Medkits</string>
+    <string name="loc_cf56bc6fe0d7" formatted="false">One medkit heals one injured hero. Use it in Team or on the hero card.</string>
+    <string name="loc_51ac6a13b078" formatted="false">Buy medkit · $%1$s</string>
+    <string name="loc_f1b699e8631c" formatted="false">Room for more heroes</string>
+    <string name="loc_ff2e90e9b242" formatted="false">HQ expansion</string>
+    <string name="loc_923bf569c3cb" formatted="false">Hired %1$s of %2$s. Reserves can replace tired or injured heroes.</string>
+    <string name="loc_694bb3a73858" formatted="false">%1$s → %2$s slots · $%3$s</string>
+    <string name="loc_5a53edb1e4cf" formatted="false">Upgrade HQ to expand further</string>
+    <string name="loc_83d6b6d3b9f1" formatted="false">Need another $%1$s</string>
+    <string name="loc_a3dae6ce435c" formatted="false">All 15 slots unlocked</string>
+    <string name="loc_5eba0c3d21e5" formatted="false">Purchases are available after squads return</string>
+    <string name="loc_e9c22611fffa" formatted="false">Bonuses apply automatically when a shift starts</string>
+    <string name="loc_f7d55c59a60c" formatted="false">Upgrades cost money. Later districts bring tougher assignments.</string>
+    <string name="loc_3477c1166967" formatted="false">Current: </string>
+    <string name="loc_99c929e3c271" formatted="false">Level %1$s: </string>
+    <string name="loc_a27f5db3d075" formatted="false">Upgrade: %1$s</string>
+    <string name="loc_52ec1e8d39a7" formatted="false">Upgrade to %1$s · $%2$s</string>
+    <string name="loc_bf8556c554f7" formatted="false">Requires HQ level %1$s</string>
+    <string name="loc_af5d44363ffb" formatted="false">Need %1$s more dollars</string>
+    <string name="loc_85722c66271b" formatted="false">✓ Maximum level</string>
+    <string name="loc_651e621c362c" formatted="false">Иллюстрация: %1$s</string>
+    <string name="loc_9c141c86d823" formatted="false">Upgrades</string>
+    <string name="loc_166252be4e64" formatted="false">HQ and medkits</string>
+    <string name="loc_1fd838fccf14" formatted="false">＋ РАЗВИТИЕ</string>
+    <string name="loc_ac1532476fe5" formatted="false">★ СИЛЫ</string>
+    <string name="loc_46a254a6e378" formatted="false">ⓘ ИНФО</string>
+    <string name="loc_afc254fdfb56" formatted="false">ЛИЧНОЕ ДЕЛО / %1$s • %2$s</string>
+    <string name="loc_833929d9adb3" formatted="false">УРОВЕНЬ %1$s / XP %2$s</string>
+    <string name="loc_b99143ff28b0" formatted="false">ГЕРОЙ АГЕНТСТВА</string>
+    <string name="loc_1606018b62b7" formatted="false">$%1$s / ДЕНЬ</string>
+    <string name="loc_7fa6d524d27f" formatted="false">МЕДОТСЕК</string>
+    <string name="loc_93d779d6ae0e" formatted="false">✓ НА СМЕНЕ</string>
+    <string name="loc_c975c40ec21d" formatted="false">+ НА СМЕНУ</string>
+    <string name="loc_71620adcaa0b" formatted="false">РАЗВИТИЕ / %1$s ОЧКОВ</string>
+    <string name="loc_6b91c2d9e31b" formatted="false">СИГНАТУРНАЯ СИЛА</string>
+    <string name="loc_00cafdecc892" formatted="false">ПРОФИЛЬ И СОСТОЯНИЕ</string>
+    <string name="loc_6a6053974a52" formatted="false">Развитие доступно утром на базе. Очков: %1$s.</string>
+    <string name="loc_00a6f28b002a" formatted="false">No unspent points. Gain a level to earn upgrade points.</string>
+    <string name="loc_8e9a9a5444c4" formatted="false">Очков развития: %1$s. Максимум стата — 10.</string>
+    <string name="loc_d1e207653627" formatted="false">ВЫБРАТЬ ПЕРК / %1$s</string>
+    <string name="loc_0899320d7df9" formatted="false">ПРИМЕНЕНИЙ: %1$s/%2$s ЗА СМЕНУ</string>
+    <string name="loc_aec237270016" formatted="false">Применяется в окне назначенной миссии. Усталость и ограничения указаны во вкладке «Инфо».</string>
+    <string name="loc_433fdb2552ec" formatted="false">СТРЕСС: %1$s/3 • УСТАЛОСТЬ: %2$s% • Риск отказа %3$s%</string>
+    <string name="loc_0bc021fd116b" formatted="false">BACKGROUND</string>
+    <string name="loc_c98471c92d1f" formatted="false">PERSONALITY</string>
+    <string name="loc_facf919a7d81" formatted="false">STRENGTHS</string>
+    <string name="loc_dc27e454a85a" formatted="false">УЯЗВИМОСТИ</string>
+    <string name="loc_d9f5058285d2" formatted="false">Базовые статы показаны на радаре. Статусы, темперамент, перки, штаб и состав отряда меняют результат миссии.</string>
+    <string name="loc_91e2bd41064c" formatted="false">ТРЕБУЕТСЯ ЛЕЧЕНИЕ • Назначение на задания заблокировано</string>
+    <string name="loc_ba752b5ba185" formatted="false">Медотсек: допущен к работе</string>
+    <string name="loc_c110e6ec68c5" formatted="false">Усталость: назначьте отдых во время смены.</string>
+    <string name="loc_6a42c142e346" formatted="false">Лечить травму</string>
+    <string name="loc_53437fff8a78" formatted="false">Снять стресс</string>
+    <string name="loc_dd2cc8670ddc" formatted="false">БАЗОВЫЕ ПОКАЗАТЕЛИ</string>
+    <string name="loc_00edc46e7016" formatted="false">OPERATIONS</string>
+    <string name="loc_6d5db41889d2" formatted="false">Endless shift</string>
+    <string name="loc_30b31ea781a0" formatted="false">A new unlimited run</string>
+    <string name="loc_31d702163e18" formatted="false">Unlocks at 250 REP</string>
+    <string name="loc_f7295c6bc402" formatted="false">More stories coming soon</string>
+    <string name="loc_7f17c7c62a7f" formatted="false">Settings</string>
+    <string name="loc_bc5152d7e24f" formatted="false">Language and app version</string>
+    <string name="loc_a08687cef667" formatted="false">Campaign archive</string>
+    <string name="loc_8a6753731560" formatted="false">Completed shifts: %1$s</string>
+    <string name="loc_aab49ee4bbe8" formatted="false">Cheats</string>
+    <string name="loc_f277f36b0b5c" formatted="false">Money, REP and content unlocks</string>
+    <string name="loc_97bf1e38f40c" formatted="false">Reset progress</string>
+    <string name="loc_b17d9552e0dc" formatted="false">Start a new run</string>
+    <string name="loc_44e8ce31adf4" formatted="false">Operations menu</string>
+    <string name="loc_e42f3b181e27" formatted="false">Day %1$s</string>
+    <string name="loc_20a6603ce826" formatted="false">The boss is waiting</string>
+    <string name="loc_ef458cafeb0e" formatted="false">City safety %1$s%</string>
+    <string name="loc_afbdcb94467e" formatted="false">RAGE</string>
+    <string name="loc_74686956903e" formatted="false">Overtime</string>
+    <string name="loc_f4ba80a4e63f" formatted="false">Tutorial · two missions</string>
+    <string name="loc_48790aedd754" formatted="false">Skip tutorial</string>
+    <string name="loc_3bf6344166f1" formatted="false">A legend has joined: Хронос-Прайм. Sand is his weakness.</string>
+    <string name="loc_cf28dff0a92a" formatted="false">PHASE %1$s · %2$s</string>
+    <string name="loc_93f29451cb13" formatted="false">End day</string>
+    <string name="loc_46f724d4fd15" formatted="false">End the day early?</string>
+    <string name="loc_e7718883a4c0" formatted="false">Early closure %1$s/3. The third ends your run. Remaining calls will be missed and active operations will fail. Full salaries will be paid.</string>
+    <string name="loc_aa1450fbae61" formatted="false">END DAY</string>
+    <string name="loc_3ff3eb7395fd" formatted="false">STAY</string>
+    <string name="loc_fb6af71081ec" formatted="false">Drones sweep the arena. The squad changes position.</string>
+    <string name="loc_91fbc84989b0" formatted="false">Цепь срывает укрытие. Герои расходятся по флангам.</string>
+    <string name="loc_34e1088c3719" formatted="false">Отражения скрывают цель. Команда сверяет ориентиры.</string>
+    <string name="loc_42566ca3488a" formatted="false">Удар раскаляет площадку. Отряд отходит от огня.</string>
+    <string name="loc_d32487cda710" formatted="false">Защитные протоколы меняются. Герои ищут обход.</string>
+    <string name="loc_19a08430b744" formatted="false">Споры затягивают проход. Команда держит дистанцию.</string>
+    <string name="loc_9b78607730b7" formatted="false">Сигнал глушится. Отряд переходит на жесты.</string>
+    <string name="loc_6fa88b2eaacc" formatted="false">Опора рушится. Герои прикрывают друг друга.</string>
+    <string name="loc_4fd820737e81" formatted="false">Нокс перекрывает путь. Отряд ищет брешь в защите.</string>
+    <string name="loc_580a60d77897" formatted="false">pushes the flank to distract the enemy</string>
+    <string name="loc_6c4c2c1bb28a" formatted="false">tests the defenses with a quick strike</string>
+    <string name="loc_70c4c58ce916" formatted="false">covers teammates and changes position</string>
+    <string name="loc_3c73e68f11b9" formatted="false">searches for a weak point</string>
+    <string name="loc_f0435abe6682" formatted="false">prepares another attack</string>
+    <string name="loc_e47a7400235c" formatted="false">BREACHING THE DEFENSES</string>
+    <string name="loc_369d74b3c7f7" formatted="false">NEW PHASE · LAST STAND</string>
+    <string name="loc_0733e90336e8" formatted="false">BATTLE LOG</string>
+    <string name="loc_5aa514888e0d" formatted="false">The team holds position.</string>
+    <string name="loc_1c8454bd70d7" formatted="false">I\'ve been intercepted!</string>
+    <string name="loc_0ba7437ae97e" formatted="false">Heading back!</string>
+    <string name="loc_7b21e16d2a1c" formatted="false">Returning to base.</string>
+    <string name="loc_2b6894cee98e" formatted="false">On course for HQ.</string>
+    <string name="loc_e7705ce6ad05" formatted="false">Home soon.</string>
+    <string name="loc_d26b01dea93b" formatted="false">Return route confirmed.</string>
+    <string name="loc_b925cb54d1c9" formatted="false">On my way!</string>
+    <string name="loc_bdfa85c1239d" formatted="false">Call accepted. Moving out.</string>
+    <string name="loc_3284e8a65550" formatted="false">Heading to the target.</string>
+    <string name="loc_c5ca48ea871c" formatted="false">Route confirmed. Let\'s go!</string>
+    <string name="loc_6d645d219aea" formatted="false">On comms. Responding now.</string>
+    <string name="loc_21e81b684fa6" formatted="false">On site.</string>
+    <string name="loc_7ef258dba536" formatted="false">Taking a breather...</string>
+    <string name="loc_d1ae7eeb675e" formatted="false">Ready again!</string>
+    <string name="loc_7d1fade939b4" formatted="false">Need help.</string>
+    <string name="loc_80ad539471cb" formatted="false">%1$s, %2$s, усталость %3$s%</string>
+    <string name="loc_62f907cda9e5" formatted="false">%1$s% · rest</string>
+    <string name="loc_989911f31c5a" formatted="false">Rest</string>
+    <string name="loc_79e4865644f3" formatted="false">Отправить отдыхать: %1$s</string>
+    <string name="loc_20135ac04d09" formatted="false">Injured</string>
+    <string name="loc_f3e10943d5e9" formatted="false">Fighting</string>
+    <string name="loc_97b8648c721d" formatted="false">Ready</string>
+    <string name="loc_d176283db170" formatted="false">%1$s s</string>
+    <string name="loc_2935ac53d4af" formatted="false">Might</string>
+    <string name="loc_f0f36c29f5e4" formatted="false">Agility</string>
+    <string name="loc_a6ea3873281d" formatted="false">Intellect</string>
+    <string name="loc_554c6e989200" formatted="false">Charisma</string>
+    <string name="loc_b06cd14b06b2" formatted="false">Endurance</string>
+    <string name="loc_7d1d5d6440be" formatted="false">STATS · points: %1$s</string>
+    <string name="loc_251010435b76" formatted="false">Respec · $%1$s</string>
+    <string name="loc_dd162561a231" formatted="false">Respec this hero?</string>
+    <string name="loc_39c135235efc" formatted="false">Level and XP are kept. Spent stat and perk points are refunded. Cost: $%1$s.</string>
+    <string name="loc_a44bd0b32717" formatted="false">PAY AND RESET</string>
+    <string name="loc_40fe255834f9" formatted="false">CANCEL</string>
+    <string name="loc_94545d96ec68" formatted="false">HERO REFUSED</string>
+    <string name="loc_5d90808b215a" formatted="false">SQUAD INTERCEPTED</string>
+    <string name="loc_986f6e14091a" formatted="false">SQUAD DISPATCHED</string>
+    <string name="loc_8d47a201b38e" formatted="false">ARRIVED ON SITE</string>
+    <string name="loc_a01b50d76230" formatted="false">DILEMMA RESOLVED</string>
+    <string name="loc_f040cacceadc" formatted="false">PHASE COMPLETED</string>
+    <string name="loc_467658bbc33c" formatted="false">CALL COMPLETED</string>
+    <string name="loc_603366d1d0f9" formatted="false">CALL FAILED</string>
+    <string name="loc_85d734ba0718" formatted="false">CALL MISSED</string>
+    <string name="loc_17d0134a9858" formatted="false">SQUAD RETURNED</string>
+    <string name="loc_c1d5ae97cd78" formatted="false">REST STARTED</string>
+    <string name="loc_3ae854fb8c81" formatted="false">FATIGUE CLEARED</string>
+    <string name="loc_fe1f565706ea" formatted="false">Отряд эвакуирован: герой получил травму.</string>
+    <string name="loc_11c1a0d59f19" formatted="false">День завершён досрочно диспетчером.</string>
+    <string name="loc_b68368c45481" formatted="false">Хронос-Прайм отменил неудачный бросок.</string>
+    <string name="loc_deebb881fb72" formatted="false">Истёк срок назначения отряда.</string>
+    <string name="loc_b66dc0c72858" formatted="false">Очередь заполнена: вызов вытеснен новым.</string>
+    <string name="loc_ae6dc450bb0d" formatted="false">Смена закончилась без назначения отряда.</string>
+    <string name="loc_111da339187f" formatted="false">Истёк срок запуска второго этапа.</string>
+    <string name="loc_bdc6e57d2986" formatted="false">Бросок оказался не ниже шанса успеха.</string>
+    <string name="loc_f0315eb46aca" formatted="false">SHIFT LOG</string>
+    <string name="loc_e9a2743670f9" formatted="false">BACK</string>
+    <string name="loc_239399752de6" formatted="false">Day %1$s · %2$s</string>
+    <string name="loc_964a0862a516" formatted="false">Results</string>
+    <string name="loc_ac57a7a15193" formatted="false">All events</string>
+    <string name="loc_5c67f650cf5a" formatted="false">Dilemmas</string>
+    <string name="loc_7e191e6134b5" formatted="false">В старых сохранениях время, броски и решения дилемм не записаны.</string>
+    <string name="loc_3615243f2727" formatted="false">В старом сохранении решения дилемм не записаны.</string>
+    <string name="loc_c1c2836ab2d7" formatted="false">No dilemma decisions yet.</string>
+    <string name="loc_4662272f46ed" formatted="false">No events in this section yet.</string>
+    <string name="loc_959625886d31" formatted="false">No roll: requirements met</string>
+    <string name="loc_fd04152b77be" formatted="false">d20: %1$s → %2$s • M %3$s • DC %4$s • запас %5$s</string>
+    <string name="loc_7c300456f082" formatted="false">%.1fс</string>
+    <string name="loc_e69631b00cd7" formatted="false">Phase %1$s</string>
+    <string name="loc_69d05a4c4f72" formatted="false">Системное событие: </string>
+    <string name="loc_a96e8a9248fb" formatted="false">Шанс %d%% • Бросок %.2f</string>
+    <string name="loc_62e47ea2afe4" formatted="false">Успех при броске ниже шанса.</string>
+    <string name="loc_cfff2f91e4d3" formatted="false">Check passed</string>
+    <string name="loc_1b333bf16d98" formatted="false">Check failed</string>
+    <string name="loc_50c3ccb606fa" formatted="false"> • %1$s%2$s п.п.</string>
+    <string name="loc_a4fd83526884" formatted="false">Город %+.2f п.п.</string>
+    <string name="loc_49923a68e508" formatted="false">Squad already on site.</string>
+    <string name="loc_2188742553b8" formatted="false">Duration: %1$s</string>
+    <string name="loc_f2cd5c20afe2" formatted="false">Injury: </string>
+    <string name="loc_1b3ccc78856d" formatted="false">эффектных роликов</string>
+    <string name="loc_34b454916d07" formatted="false">старый секундомер дяди</string>
+    <string name="loc_070dcb9bbf6f" formatted="false">академию</string>
+    <string name="loc_e765343fb96b" formatted="false">странном местном обычае</string>
+    <string name="loc_a81352802506" formatted="false">чужие привычки</string>
+    <string name="loc_b84ea68528b8" formatted="false">кухонными инструментами</string>
+    <string name="loc_fe4197b912bf" formatted="false">спорил с наставником</string>
+    <string name="loc_d606eea1380c" formatted="false">красивой позы</string>
+    <string name="loc_5e3a979f3a3a" formatted="false">выигранных грантов</string>
+    <string name="loc_540e291caae8" formatted="false">его охранную систему</string>
+    <string name="loc_ac954df65253" formatted="false">в анкете</string>
+    <string name="loc_dd4160729c2b" formatted="false">коробку писем</string>
+    <string name="loc_78ecf168dd2a" formatted="false">после войны</string>
+    <string name="loc_ab5bdc8efb0a" formatted="false">какая часть воспоминаний</string>
+    <string name="loc_b7f3d7e6881a" formatted="false">целую комнату</string>
+    <string name="loc_f1daf5da4244" formatted="false">слишком многих</string>
+    <string name="loc_4ce4bf9096ed" formatted="false">чужие ошибки</string>
+    <string name="loc_e9eed6b8866b" formatted="false">В его шкафчике</string>
+    <string name="loc_595030d3f5af" formatted="false">расположение сейфа</string>
+    <string name="loc_aa145205e3ad" formatted="false">чужих кошельков</string>
+    <string name="loc_c6272e3b777d" formatted="false">стоимость которой</string>
+    <string name="loc_3c3da3a90024" formatted="false">следующую ракету</string>
+    <string name="loc_51388c547228" formatted="false">против его воли</string>
+    <string name="loc_b31dfd27cd46" formatted="false">любимых парадоксов</string>
+    <string name="loc_6e99360bdaac" formatted="false">Когда-то</string>
+    <string name="loc_f7833244d5ed" formatted="false">профессиональным достижением</string>
+    <string name="loc_ff43ea16e77a" formatted="false">АРХИВ • ЧАСТИЧНО РАССЕКРЕЧЕНО</string>
+    <string name="loc_58cde8ec4bbf" formatted="false">CAMPAIGN ARCHIVE</string>
+    <string name="loc_22136fd50e69" formatted="false">Last %1$s completed shifts. Amounts and roster are snapshots from each report.</string>
+    <string name="loc_478e829124ef" formatted="false">Reports appear after a completed shift.</string>
+    <string name="loc_dd8f44a42047" formatted="false">DAY %1$s · %2$s</string>
+    <string name="loc_1b5eddb8307c" formatted="false">Success %1$s · Failed %2$s · Missed %3$s</string>
+    <string name="loc_0eb69c840b71" formatted="false">$%1$s · %2$s REP · City %3$s%</string>
+    <string name="loc_caa0fe179e09" formatted="false">Income $%1$s · Salaries $%2$s</string>
+    <string name="loc_00694f3e36b3" formatted="false">REPORT AND LOG ›</string>
+    <string name="loc_76005ea46ef0" formatted="false">TUTORIAL COMPLETE</string>
+    <string name="loc_83f92eebee78" formatted="false">That\'s how d20 works. From now on, the dice decide.</string>
+    <string name="loc_bd716d4d38b8" formatted="false">Meet all requirements to succeed without rolling. A missing stat or high fatigue triggers a d20 check. Your squad changes the odds.</string>
+    <string name="loc_3ee93b913e9c" formatted="false">Start day 1</string>
+    <string name="loc_95beac7210bf" formatted="false">DEMO COMPLETE</string>
+    <string name="loc_c81fe4bd8694" formatted="false">You have liberated Zero Quarter.</string>
+    <string name="loc_3846df8e5487" formatted="false">The full game brings eight more districts, more bosses and thirteen heroes.</string>
+    <string name="loc_165165623e06" formatted="false">Play again</string>
+    <string name="loc_eebe10c12f5a" formatted="false">Replay battle without rewards</string>
+    <string name="loc_1f5661b9da25" formatted="false">Main menu</string>
+    <string name="loc_ed3f0e507a5b" formatted="false">Language</string>
+    <string name="loc_5537fc8e69d7" formatted="false">Русский</string>
+    <string name="loc_251da96a0bdc" formatted="false">Version %1$s</string>
+    <string name="loc_8ac3343c83ad" formatted="false">Demo · one district · one boss · four heroes</string>
+    <string name="loc_7f1c9677c8bf" formatted="false">Full prototype</string>
+    <string name="loc_6754ed43f8cc" formatted="false">DEFEAT</string>
+    <string name="loc_ac813f2051a1" formatted="false">You ended three shifts early. This run is over.</string>
+    <string name="loc_dd9033019754" formatted="false">New game</string>
+    <string name="loc_3f86892618ab" formatted="false">Start a new game?</string>
+    <string name="loc_6f41ac57c807" formatted="false">Heroes, XP, agency upgrades and the current archive will be reset.</string>
+    <string name="loc_9f6e2055935a" formatted="false">ARCHIVE · DAY %1$s</string>
+    <string name="loc_5bc21696cc55" formatted="false">DAY %1$s COMPLETE</string>
+    <string name="loc_4c09dad0d57c" formatted="false">Contract complete</string>
+    <string name="loc_d8df9f98b70d" formatted="false">Contract failed</string>
+    <string name="loc_3ea548ed1f0e" formatted="false">Great work!</string>
+    <string name="loc_382ad2072422" formatted="false">Shift results</string>
+    <string name="loc_b5a06cc20d82" formatted="false">Цель выполнена</string>
+    <string name="loc_07c9c7628f03" formatted="false">Цель 250 REP выполнена. Игра продолжается.</string>
+    <string name="loc_0e8922417761" formatted="false">Итог контракта</string>
+    <string name="loc_bd8ff5419e83" formatted="false">Ended early · %1$s of %2$s</string>
+    <string name="loc_72056f25ffd4" formatted="false">Shift duration %1$s</string>
+    <string name="loc_3bc7450169c8" formatted="false">Completed</string>
+    <string name="loc_804e2540c310" formatted="false">Partial</string>
+    <string name="loc_d4832752f085" formatted="false">Failed</string>
+    <string name="loc_3e2a004b4689" formatted="false">Missed</string>
+    <string name="loc_725cb020297a" formatted="false">AGENCY BALANCE</string>
+    <string name="loc_bf744aeeb0e0" formatted="false"> this shift</string>
+    <string name="loc_ab38254a28e3" formatted="false">At shift start</string>
+    <string name="loc_fad361ebbfdc" formatted="false">Earned</string>
+    <string name="loc_60e6a3661773" formatted="false">Bonus</string>
+    <string name="loc_898bdc0f1745" formatted="false">Salaries · %1$s heroes</string>
+    <string name="loc_44ca73a50acb" formatted="false">Reputation</string>
+    <string name="loc_4b7c531d4bda" formatted="false">%1$s this shift</string>
+    <string name="loc_e531fb8e0cd6" formatted="false">City safety</string>
+    <string name="loc_1811aea26340" formatted="false">%1$s%2$s п.п. за смену</string>
+    <string name="loc_a2fd0238c980" formatted="false">Смен с долгом: %1$s. Можно продолжить и восстановить баланс.</string>
+    <string name="loc_9082f2dd61ae" formatted="false">Team: %1$s injured · %2$s stressed. Prepare your heroes in Team.</string>
+    <string name="loc_7251929d0ecb" formatted="false">Detailed log</string>
+    <string name="loc_ceb16a796cf5" formatted="false">All shifts</string>
+    <string name="loc_3cccd3d197e1" formatted="false">Back to shifts</string>
+    <string name="loc_e668564807d5" formatted="false">Upgrade team</string>
+    <string name="loc_1b6596d13aeb" formatted="false">Main menu</string>
+    <string name="loc_692346f04743" formatted="false">Next day →</string>
+    <string name="loc_6143e49ea302" formatted="false">Cannot participate</string>
+    <string name="loc_034dff17f0b4" formatted="false">Environmental advantage</string>
+    <string name="loc_83ea2c774118" formatted="false">Conditions weaken this hero</string>
+    <string name="loc_5001f1d5e5db" formatted="false">AGENCY</string>
+    <string name="loc_2c537af82919" formatted="false">PLAY</string>
+    <string name="loc_bf4d2a843aed" formatted="false">TEAM</string>
+    <string name="loc_22bf6cfcbee0" formatted="false">КВЕСТЫ</string>
+    <string name="loc_67e6e7a26e87" formatted="false">В разработке</string>
+    <string name="loc_041fcf408cbd" formatted="false">Здесь появятся личные истории героев и поручения агентства.</string>
+    <string name="loc_eedb7137e6b3" formatted="false">DILEMMA · AUTO-PAUSED</string>
+    <string name="loc_ede4b62e235e" formatted="false">Stress / Berserker: this peaceful or tactical choice is blocked</string>
+    <string name="loc_8fcedd893a32" formatted="false">Requirements met</string>
+    <string name="loc_85288471f025" formatted="false">Risk of failure</string>
+    <string name="loc_d9a4a61dab11" formatted="false">Telepath recommendation</string>
+    <string name="loc_5f63962f2d46" formatted="false">More paused decisions: %1$s</string>
+    <string name="loc_563e2cac1515" formatted="false">Закрыть карточку</string>
+    <string name="loc_fae731305ef1" formatted="false">%1$s · LV. %2$s</string>
+    <string name="loc_5dbad915f563" formatted="false">$%1$s/day</string>
+    <string name="loc_ee0c2a6397d7" formatted="false">Fatigue %1$s% · Stress %2$s/3</string>
+    <string name="loc_664074e50ab9" formatted="false">Flip the card for history and weaknesses.</string>
+    <string name="loc_2cfa1ae7a219" formatted="false">%1$s (%2$s/%3$s PER SHIFT)</string>
+    <string name="loc_04faadfcf1eb" formatted="false">Passive: </string>
+    <string name="loc_3f882ed17e91" formatted="false">Intellect bonus when paired with a skeptic</string>
+    <string name="loc_330ca8a201e5" formatted="false">handles difficult checks independently</string>
+    <string name="loc_68eb03143a64" formatted="false">leadership bonus for squads of three or more</string>
+    <string name="loc_87ac0c8a7b99" formatted="false">forceful approach; peaceful options restricted</string>
+    <string name="loc_52557f141dfe" formatted="false">USE MEDKIT · %1$s stocked</string>
+    <string name="loc_d294e263056e" formatted="false">BUY AND HEAL · $%1$s</string>
+    <string name="loc_35e7b3a9b867" formatted="false">PERSONNEL FILE</string>
+    <string name="loc_10bb3fac5966" formatted="false">WEAKNESSES</string>
+    <string name="loc_e56b4f66d4f3" formatted="false">INJURED: unavailable for missions</string>
+    <string name="loc_826f37e78dde" formatted="false">HEAL · 1 MEDKIT</string>
+    <string name="loc_33cdfb8bef3d" formatted="false">HEAL · $%1$s</string>
+    <string name="loc_0d7645240249" formatted="false">RELIEVE STRESS · $%1$s</string>
+    <string name="loc_8ce78c8c79c5" formatted="false">Stats</string>
+    <string name="loc_003172d88b11" formatted="false">Dossier</string>
+    <string name="loc_046686f8b177" formatted="false">STATS</string>
+    <string name="loc_be54fcf55405" formatted="false">DOSSIER</string>
+    <string name="loc_cd08f25a3f2d" formatted="false">Предыдущий герой</string>
+    <string name="loc_a3769483278a" formatted="false">Следующий герой</string>
+    <string name="loc_7eac56edcb96" formatted="false">Tutorial boss · one phase · available on day 3</string>
+    <string name="loc_b4a0b109ef84" formatted="false">Бой за %1$s · открыт читом</string>
+    <string name="loc_ccef6af3cef4" formatted="false">Battle for %1$s · %2$s REP</string>
+    <string name="loc_227b09022f20" formatted="false">Choose three or four heroes. Volt\'s electricity suppresses the boss aura.</string>
+    <string name="loc_3a9f01bcc5b7" formatted="false">The boss is enraged. Normal calls will resume after the duel.</string>
+    <string name="loc_c418962e6039" formatted="false">Когда репутации достаточно, босс вызывает команду. Если отложить бой на день после подготовки пятёрки, он придёт в ярость.</string>
+    <string name="loc_8d184a6a158c" formatted="false">Your squad is ready. You can accept the challenge.</string>
+    <string name="loc_896c2a9aeacb" formatted="false">ACCEPT CHALLENGE · %1$s</string>
+    <string name="loc_e66b4ade9bbd" formatted="false">ACCEPT CHALLENGE · 5/5</string>
+    <string name="loc_e0861f31e7e4" formatted="false">ASSEMBLE TEAM</string>
+    <string name="loc_c088215b6131" formatted="false">CRITICAL SUCCESS</string>
+    <string name="loc_01c958e70f7e" formatted="false">SUCCESS</string>
+    <string name="loc_f87138f6dc69" formatted="false">PARTIAL SUCCESS</string>
+    <string name="loc_f31f9ac52932" formatted="false">FAILURE</string>
+    <string name="loc_15befb887b31" formatted="false">CRITICAL FAILURE</string>
+    <string name="loc_4b885e67388e" formatted="false">Squad</string>
+    <string name="loc_255206a946ca" formatted="false">%1$s completed part of the assignment</string>
+    <string name="loc_12c38224b3e1" formatted="false">%1$s completed the assignment</string>
+    <string name="loc_a39e83e9e438" formatted="false">%1$s could not complete the assignment</string>
+    <string name="loc_3b57834e20ae" formatted="false">The plan worked. The squad continues the operation.</string>
+    <string name="loc_caba9cefc9ed" formatted="false">The plan only partly worked. The squad must proceed carefully.</string>
+    <string name="loc_3bda0619707b" formatted="false">The plan failed. The squad is now in a tougher position.</string>
+    <string name="loc_86bca47a6ca3" formatted="false">Dossier fragment acquired: %1$s · %2$s/3</string>
+    <string name="loc_5d9e08a00a36" formatted="false">No intel recovered. Future calls may offer another chance.</string>
+    <string name="loc_f4cb76b9a499" formatted="false">Result: %1$s was injured and needs treatment.</string>
+    <string name="loc_8586d48c2714" formatted="false">GOT IT</string>
+    <string name="loc_c9d959b38d42" formatted="false">CURRENT CAMPAIGN</string>
+    <string name="loc_05968816c3bc" formatted="false">Tutorial day</string>
+    <string name="loc_b5dd8131d06a" formatted="false">Day %1$s/3</string>
+    <string name="loc_accfc71af4ee" formatted="false">Day %1$s · unlimited</string>
+    <string name="loc_533e8d32c633" formatted="false">CONTRACT FAILED</string>
+    <string name="loc_aa09849c3926" formatted="false">Shift in progress</string>
+    <string name="loc_7fb85292c359" formatted="false">Ready for the next day</string>
+    <string name="loc_e03f9af744e2" formatted="false">Your team awaits orders</string>
+    <string name="loc_9f1a39d1f6ee" formatted="false">City secured</string>
+    <string name="loc_c1511116d9d9" formatted="false">Смотритель Ноль · day 3</string>
+    <string name="loc_742618f4f7c7" formatted="false">Next battle: %1$s REP</string>
+    <string name="loc_bda5c36e3fcd" formatted="false">Team %1$s/%2$s</string>
+    <string name="loc_8f4b703b8c4d" formatted="false">Start with two tutorial calls: automatic success and a d20 check.</string>
+    <string name="loc_2d1b458a7b93" formatted="false">A legend has joined your agency: Хронос-Прайм.</string>
+    <string name="loc_d8c52cb37798" formatted="false">Достигните 250 REP, чтобы открыть этот режим. Текущая кампания уже продолжается без ограничения дней.</string>
+    <string name="loc_84ec1bd53161" formatted="false">Reset current progress?</string>
+    <string name="loc_1141cd0c0acd" formatted="false">Start an endless shift?</string>
+    <string name="loc_281d123eeb2f" formatted="false">Heroes, XP, money, reputation, agency upgrades, HQ and this run\'s archive will be reset. You will start with three level-1 heroes.</string>
+    <string name="loc_696c0f4065df" formatted="false">START OVER</string>
+    <string name="loc_25645a82641f" formatted="false">Силуэт: %1$s</string>
+    <string name="loc_2f070fe5c5fd" formatted="false">Portrait unavailable</string>
+    <string name="loc_dc60da849dc4" formatted="false">SIGNATURE POWERS</string>
+    <string name="loc_7ccdee3d8952" formatted="false">COLLAPSE POWERS</string>
+    <string name="loc_3f4d02c197c3" formatted="false">ALL SQUAD POWERS (%1$s)</string>
+    <string name="loc_a996fb2bf810" formatted="false">Cooldown: until next shift</string>
+    <string name="loc_000fd28fff34" formatted="false">Time loop armed</string>
+    <string name="loc_2eb974d52208" formatted="false">MONEY</string>
+    <string name="loc_3848d2d1668d" formatted="false">REPUTATION</string>
+    <string name="loc_01551fa0bd80" formatted="false">Money</string>
+    <string name="loc_0d82a3947a6e" formatted="false">Reputation · REP</string>
+    <string name="loc_c0b0cd324971" formatted="false">Лицензия · ALP</string>
+    <string name="loc_0fd637f4514a" formatted="false">Получайте оплату за выполненные вызовы и победы над боссами. Частичное выполнение приносит часть награды. Идеальная смена даёт премию. Школа переговоров увеличивает доход. Деньги нужны для найма, зарплат, аптечек, улучшения отделов и расширения штаба. Долг не завершает игру.</string>
+    <string name="loc_d2030b08dcd7" formatted="false">Выполняйте вызовы и побеждайте боссов районов. За идеальную смену выдаётся дополнительная репутация. Пропуски и провалы снижают REP. Наберите репутацию для вызова босса текущего района. Победите его всей пятёркой, чтобы перейти в следующий район. Старый район останется под защитой, новых вызовов там не будет.</string>
+    <string name="loc_27b7c0fc2ead" formatted="false">За выполненный вызов: 2 ALP, за частичный успех: 1 ALP. За идеальную смену: ещё 3 ALP. Начисление происходит в итогах смены; достижение 250 REP один раз приносит ещё 100 ALP. ALP расходуются на отделы агентства и уровни штаба и сохраняются между забегами.</string>
+    <string name="loc_bae9220c7778" formatted="false">Штаб уровня %1$s</string>
+    <string name="loc_a1bb4186c016" formatted="false">HQ · LEVEL %1$s</string>
+    <string name="loc_f0f8f66ad780" formatted="false">Смотритель Ноль</string>
+    <string name="loc_ad09133b375a" formatted="false">Лига Пустоты: доступ открыт</string>
+    <string name="loc_44348f128d4e" formatted="false">Лига Пустоты: доступ закрыт</string>
+    <string name="loc_32e663086b4b" formatted="false">VOID LEAGUE</string>
+    <string name="loc_66228c571f34" formatted="false">Defeated %1$s/%2$s</string>
+    <string name="loc_042a45fb4cbf" formatted="false"> · Intel %1$s/3</string>
+    <string name="loc_6e264c634af5" formatted="false"> · All dossiers unlocked</string>
+    <string name="loc_e2f9fa9594b9" formatted="false">AVAILABLE UPGRADES</string>
+    <string name="loc_4071f1b9728f" formatted="false">MGT</string>
+    <string name="loc_9fa60ee7152d" formatted="false">AGI</string>
+    <string name="loc_1e0d861d1345" formatted="false">INT</string>
+    <string name="loc_faf8aa98630c" formatted="false">CHA</string>
+    <string name="loc_1776d00b1662" formatted="false">END</string>
+    <string name="loc_0ec219d53827" formatted="false">Requires: %1$s</string>
+    <string name="loc_e8d5b1315e58" formatted="false">Leader: aura with 3+ heroes</string>
+    <string name="loc_974b160edbaa" formatted="false">Loner: solo bonus, group penalty</string>
+    <string name="loc_9fb3fb24b8b3" formatted="false">Berserker: forceful choices, conflicts with skeptics</string>
+    <string name="loc_a6c2571ae9e0" formatted="false">Skeptic: Intellect bonus in a pair</string>
+    <string name="loc_f6fbd9a7b969" formatted="false">BOSS</string>
+    <string name="loc_0b462913b952" formatted="false">CALL</string>
+    <string name="loc_3c1901254317" formatted="false">URGENT</string>
+    <string name="loc_1588f36502c1" formatted="false">PATROL</string>
+    <string name="loc_c6626614789f" formatted="false">CHAIN</string>
+    <string name="loc_3ec9ba9e91a4" formatted="false">Awaiting squad</string>
+    <string name="loc_f8886a4b0833" formatted="false">Squad en route</string>
+    <string name="loc_eff79c40e210" formatted="false">In progress</string>
+    <string name="loc_3ecda465e1d6" formatted="false">Awaiting phase two</string>
+    <string name="loc_f56a6b153715" formatted="false">Returning</string>
+    <string name="loc_aeadc507f10e" formatted="false">Tap an enemy to open their dossier. Defeat a boss to liberate their district.</string>
+    <string name="loc_cc0d858930c3" formatted="false">Void League</string>
+    <string name="loc_14045e15cceb" formatted="false">✓ Defeated</string>
+    <string name="loc_e8c7486b0290" formatted="false">Finish the current shift</string>
+    <string name="loc_7721053b499a" formatted="false">Void League dossier</string>
+    <string name="loc_4eb3c4319ba7" formatted="false">Портрет и вызов открываются по репутации. Отметка босса всегда есть на карте его района.</string>
+    <string name="loc_ea7863decbb6" formatted="false">INTEL · %1$s/3</string>
+    <string name="loc_36f6b2cba2f3" formatted="false">FRAGMENT %1$s</string>
+    <string name="loc_4c34ec1a633c" formatted="false">Yet to be discovered.</string>
+    <string name="loc_cd6eda9819a0" formatted="false">Yet to be discovered. Defeat this enemy to reveal their story.</string>
+    <string name="loc_1eef3349bb74" formatted="false">COMBAT PROFILE</string>
+    <string name="loc_cf6d92a71bc3" formatted="false">Counterpowers: </string>
+    <string name="loc_7eca9a4e12e7" formatted="false">Start the duel from the boss marker on the district map. This screen contains information only.</string>
+    <string name="loc_bc44234e8f33" formatted="false">VOID LEAGUE / %1$s</string>
+    <string name="loc_e2f60a02b1f2" formatted="false">Aura: -0.5 Intellect. Electricity suppresses it.</string>
+    <string name="loc_0ae4a11c6345" formatted="false">PHASE %1$s/%2$s · %3$s</string>
+    <string name="loc_c7725e09ea0d" formatted="false">WITHDRAW SAFELY</string>
+    <string name="loc_fda31d220080" formatted="false">RETREAT</string>
+    <string name="loc_fc0908fe1bd7" formatted="false">Retreat?</string>
+    <string name="loc_7e862aeca1fb" formatted="false">Early in the battle, your squad can withdraw without injuries or reputation loss.</string>
+    <string name="loc_94a1aa1e9ca5" formatted="false">You will lose the battle. Retreat causes no new injuries.</string>
+    <string name="loc_c2b4237e960f" formatted="false">CONTINUE</string>
+    <string name="loc_dc43d4de156f" formatted="false">VICTORY</string>
+    <string name="loc_19d820929ac5" formatted="false">CHECK FAILED</string>
+    <string name="loc_8780f12d8929" formatted="false">The squad withdrew without reputation loss or new injuries.</string>
+    <string name="loc_df0932eea5ca" formatted="false">Practice battle: no money, reputation or XP is awarded.</string>
+    <string name="loc_1edd4addfdd7" formatted="false">%1$s: boss defeated. The agency controls this district.</string>
+    <string name="loc_23b92cf4fffc" formatted="false">−15 REP. Повторный бой заблокирован до завершения одной полной штрафной смены. Досрочное закрытие не засчитывается.</string>
+    <string name="loc_0984742ae610" formatted="false">Injury: %1$s</string>
+    <string name="loc_1efe3e4efa31" formatted="false">DOSSIER UNLOCKED · READ STORY</string>
+    <string name="loc_b0843ce70004" formatted="false">REPLAY BATTLE · NO REWARDS OR INJURIES</string>
+    <string name="loc_0b28c06fc115" formatted="false">BATTLE REPORT</string>
+    <string name="loc_5b3016baf5a7" formatted="false">TEAM · PREPARE FOR SHIFT</string>
+    <string name="loc_e82094a5b6fd" formatted="false">СРАВНЕНИЕ КАНДИДАТА</string>
+    <string name="loc_b72bf061a11c" formatted="false">Кандидат • %1$s</string>
+    <string name="loc_ce0834d4c27f" formatted="false">Текущий ростер</string>
+    <string name="loc_2e2f09f61f17" formatted="false">Базовые статы • без статусов, темперамента и HQ</string>
+    <string name="loc_37829e9e0a43" formatted="false">У %1$s:</string>
+    <string name="loc_0b6de0e82391" formatted="false">Найм: $%1$s • Зарплата: $%2$s/день</string>
+    <string name="loc_2b75ef14ac7d" formatted="false">Разница зарплат: %1$s$%2$s/день</string>
+    <string name="loc_9c8496991ff3" formatted="false">После найма: $%1$s\nОбщие зарплаты: $%2$s/день</string>
+    <string name="loc_03698d2cdd3c" formatted="false">Штаб заполнен. Расширьте ростер перед наймом.</string>
+    <string name="loc_60104690f80c" formatted="false">НАНЯТЬ $%1$s</string>
+    <string name="loc_6bb39f3d9aa8" formatted="false">монорельс</string>
+    <string name="loc_8fc9245080d5" formatted="false">магистрал</string>
+    <string name="loc_616f89a891eb" formatted="false">каскад</string>
+    <string name="loc_db3838e1d9fb" formatted="false">AURA: </string>
+    <string name="loc_46ed52f73f68" formatted="false">Weakness: </string>
+    <string name="loc_d4a33569acdb" formatted="false">HP • ФАЗА %1$s/2</string>
+    <string name="loc_a5bde19a1e7a" formatted="false">SHADOW</string>
+    <string name="loc_37c64af27223" formatted="false">Связь отряда: +%1$s ко всем статам</string>
+    <string name="loc_97d12ea18010" formatted="false">INTERCEPTION · FIGHT</string>
+    <string name="loc_d534ae383d72" formatted="false">Local bandits</string>
+    <string name="loc_a5e959703841" formatted="false">%1$s занят боем ещё %2$s с. На исходный вызов можно отправить другой отряд.</string>
+    <string name="loc_8f18744e7edf" formatted="false">BACK TO MAP</string>
+    <string name="loc_a97210d12227" formatted="false">%1$s: травма. Перед следующей сменой вылечите героя или оставьте его в резерве на полную смену.</string>
+    <string name="loc_2261240de30e" formatted="false">%1$s is busy · ready in %2$s.</string>
+    <string name="loc_59b1d1e01c54" formatted="false">%1$s / %2$s · %3$s · %4$s · AUTO-PAUSED</string>
+    <string name="loc_3242a06d6a6f" formatted="false">PHASE 2 →</string>
+    <string name="loc_4efd6e85e416" formatted="false">DISPATCH →</string>
+    <string name="loc_ab1464a19db1" formatted="false">01 / FIELD REPORT</string>
+    <string name="loc_ae41527a0f80" formatted="false">All requirements met → success without rolling</string>
+    <string name="loc_9b027d48a8d1" formatted="false">One stat is short. Tutorial check: need 7+, chance 70%.</string>
+    <string name="loc_db2b83036138" formatted="false">РАЗВЕДКА ЛИГИ · фрагмент досье: %1$s</string>
+    <string name="loc_1f5ac869b9ed" formatted="false">Pay $%1$s · %2$s REP</string>
+    <string name="loc_c165f995f9c1" formatted="false">Failure: -%1$s safety</string>
+    <string name="loc_9927bed0ad29" formatted="false">Two phases · same squad</string>
+    <string name="loc_ae2834e7a717" formatted="false">02 / SQUAD ASSEMBLY</string>
+    <string name="loc_6f536ff3d6f4" formatted="false">How checks work</string>
+    <string name="loc_f08e301dc459" formatted="false">There is a risk</string>
+    <string name="loc_d536e6909e52" formatted="false">Choose heroes</string>
+    <string name="loc_0793837cdf5b" formatted="false">Need %1$s+ · %2$s%</string>
+    <string name="loc_26cd1720aeba" formatted="false">Chance %1$s%</string>
+    <string name="loc_ffa7d5bdbd75" formatted="false">━ REQUIREMENTS</string>
+    <string name="loc_aa0af5ca841f" formatted="false">━ SQUAD</string>
+    <string name="loc_2b3228ddeefd" formatted="false">Squad on site</string>
+    <string name="loc_9f4798582c3b" formatted="false">Travel time: %1$s</string>
+    <string name="loc_4f63b3f42137" formatted="false">This squad is larger than needed. A hero could stay available for the next call.</string>
+    <string name="loc_eb46313227f0" formatted="false">Особый риск отряда • подробности ⓘ</string>
+    <string name="loc_6946d95d83c3" formatted="false">Meet all requirements with fatigue below 60% to succeed without rolling. Otherwise, a check is made. Details are saved in the shift log.</string>
+    <string name="loc_0b3a3d720106" formatted="false">Choose heroes to preview the check.</string>
+    <string name="loc_a29cc61ed177" formatted="false">d20 %1$s%2$s / DC %3$s · Need %4$s+ · Chance %5$s%</string>
+    <string name="loc_4fb906294977" formatted="false">Advantage: the better of two d20 rolls</string>
+    <string name="loc_bd3f9c0c4db6" formatted="false">Disadvantage: the worse of two d20 rolls</string>
+    <string name="loc_b7b2e51c35af" formatted="false">One d20</string>
+    <string name="loc_1c5ad7582a88" formatted="false">Conflicting temperaments cause disadvantage and stress.</string>
+    <string name="loc_ddf4213149eb" formatted="false">%1$s: fatigue %2$s% · refusal risk %3$s%</string>
+    <string name="loc_d899fc46b71e" formatted="false">Титан Рекс: 20% риск потери контроля и травмы напарника.</string>
+    <string name="loc_d2f411693bc7" formatted="false"> · key stat</string>
+    <string name="loc_e2d376c2536d" formatted="false">Squad %1$s / Required %2$s</string>
+    <string name="loc_9d4552cb7842" formatted="false">Check weight: %1$s%</string>
+    <string name="loc_c0f1a025bf71" formatted="false">Severe deficit: disadvantage on d20</string>
+    <string name="loc_be8f6baf4b44" formatted="false">%1$s: %2$s personal stat</string>
+    <string name="loc_e6445aeb4c3f" formatted="false">WHO TO ADD</string>
+    <string name="loc_413f939877b5" formatted="false">+ %1$s • %2$s • Шанс ≈ %3$s%</string>
+    <string name="loc_0d8f8292cfc0" formatted="false">DONE</string>
+    <string name="loc_95bfba1b5a9d" formatted="false">Assignment unavailable</string>
+    <string name="loc_40f9d7e3d58c" formatted="false">YOUR TEAM</string>
+    <string name="loc_6d111a2a9de3" formatted="false">Selected %1$s/%2$s</string>
+    <string name="loc_f93021ca052f" formatted="false">SALARIES</string>
+    <string name="loc_e2c7674380ee" formatted="false">День восстановления</string>
+    <string name="loc_3f0f9186d7e1" formatted="false">Слот %1$s: %2$s</string>
+    <string name="loc_94816a2b7e36" formatted="false">Slot %1$s</string>
+    <string name="loc_9c7449bfd16b" formatted="false">Remove</string>
+    <string name="loc_dc53c00cbad3" formatted="false">Change the squad between shifts.</string>
+    <string name="loc_d0bdd8895ef2" formatted="false">Герой: %1$s</string>
+    <string name="loc_2e60aa9a4405" formatted="false">In squad</string>
+    <string name="loc_c5b5188a9da0" formatted="false">Available</string>
+    <string name="loc_bb3858f5cff8" formatted="false">Day 2 · free</string>
+    <string name="loc_d34f1ad23dfb" formatted="false">Нанять: %1$s</string>
+    <string name="loc_bc5d88156f93" formatted="false">Hire</string>
+    <string name="loc_19d4bc413cbd" formatted="false">After shift</string>
+    <string name="loc_5632b84762ef" formatted="false">No room</string>
+    <string name="loc_c733401940c6" formatted="false">Not enough money</string>
+    <string name="loc_3b6e0ae4d5dc" formatted="false">Choose a hero for slot %1$s</string>
+    <string name="loc_593c2e2595d1" formatted="false">AVAILABLE HEROES</string>
+    <string name="loc_b6daae3dbcb7" formatted="false">HIRED · %1$s</string>
+    <string name="loc_5432d0823d7d" formatted="false">Heal · medkit</string>
+    <string name="loc_5f5b22567bbc" formatted="false">Heal · $%1$s</string>
+    <string name="loc_6bd4055cf8f8" formatted="false">NOT HIRED · %1$s</string>
+    <string name="loc_1697cbf07c08" formatted="false">All heroes hired.</string>
+    <string name="loc_cb5552d5ce6f" formatted="false">No unassigned heroes. Hire a hero or remove one from another slot.</string>
+    <string name="loc_cd2b1bbf319e" formatted="false">In team</string>
+    <string name="loc_d89ce1b5408a" formatted="false">Ready for assignment</string>
+    <string name="loc_778b602bbd59" formatted="false">Info</string>
+    <string name="loc_be7b005fd089" formatted="false">Assign</string>
+    <string name="loc_daf8fa0a70a7" formatted="false">CD</string>
+    <string name="loc_23f28c1d8e0c" formatted="false">INJURED</string>
+    <string name="loc_b4176b2eabcb" formatted="false">RECOVERING</string>
+    <string name="loc_aab9aca7c2b2" formatted="false">RETURNING</string>
+    <string name="loc_f9b09de9e001" formatted="false">EN ROUTE</string>
+    <string name="loc_5e3c61e67742" formatted="false">ON MISSION</string>
+    <string name="loc_438c2d9f1bc7" formatted="false">STRESS</string>
+    <string name="loc_5eae19c9ecac" formatted="false">FATIGUE</string>
+    <string name="loc_536d4dbbe729" formatted="false">УТРО / ДЕНЬ %1$s</string>
+    <string name="loc_dd84efabeec8" formatted="false">$%1$s • %2$s REP • %3$s% безопасность</string>
+    <string name="loc_7a12630bf7d9" formatted="false">Кризис %1$s: %2$s%3$s%4$s</string>
+    <string name="loc_7e317faddd2c" formatted="false">Зарплаты: $%1$s/день • После зарплат: $%2$s</string>
+    <string name="loc_4bb2011b6b8e" formatted="false">ЮРИСДИКЦИЯ: %1$s/9 районов</string>
+    <string name="loc_b474e6dc09bf" formatted="false"> • Следующий рубеж: %1$s REP</string>
+    <string name="loc_2bde185e5074" formatted="false"> • Весь город открыт</string>
+    <string name="loc_40c6a2425832" formatted="false">НА СМЕНУ: %1$s/5 • РОСТЕР %2$s/%3$s</string>
+    <string name="loc_d3c7fe950fa3" formatted="false">В медотсеке есть герои: травмированных нельзя отправить. Вылечите их или переведите в резерв.</string>
+    <string name="loc_21c29f4fddcd" formatted="false">РЫНОК НАЙМА</string>
+    <string name="loc_580b9bc1687e" formatted="false">Все доступные герои уже в агентстве.</string>
+    <string name="loc_2275ee869c07" formatted="false">Осталось кандидатов: %1$s. Все показаны бесплатно.</string>
+    <string name="loc_16ec35d5cf95" formatted="false">Штаб заполнен: расширьте ростер, чтобы нанять героя.</string>
+    <string name="loc_9df956b7186f" formatted="false">Реролл $100</string>
+    <string name="loc_4b501b781c68" formatted="false">Скаут $300</string>
+    <string name="loc_f4e2ef16943f" formatted="false">%1$s • $%2$s/день</string>
+    <string name="loc_b772492b920c" formatted="false">СИЛ / ЛОВ / ИНТ / ХАР / СТО</string>
+    <string name="loc_ec0aef93516d" formatted="false">СРАВНИТЬ</string>
+    <string name="loc_0f8ef637a655" formatted="false">Элитный поиск $500 • Легенды</string>
+    <string name="loc_093b36029a35" formatted="false">Легенды: от 120 REP или после элитного поиска.</string>
+    <string name="loc_ad4909695c6d" formatted="false">Расширить штаб %1$s → %2$s: $%3$s</string>
+    <string name="loc_003778cb0cb3" formatted="false">Герои в резерве восстанавливают травму и стресс за полный день.</string>
+    <string name="loc_4ddae41e7eb9" formatted="false">НАЧАТЬ СМЕНУ • %1$s/5 ГЕРОЕВ</string>
+    <string name="loc_cc68160397d7" formatted="false">ГЛАВНОЕ МЕНЮ</string>
+    <string name="loc_917c7c4e4409" formatted="false">Перк уровня 3 / 6 / 9</string>
+    <string name="loc_4ae50d30739d" formatted="false">Close</string>
+    <string name="loc_01c4168cbc55" formatted="false">Target stat</string>
+    <string name="loc_39c9d06d7907" formatted="false">Титан Рекс</string>
+    <string name="loc_f5c5dfc77d3d" formatted="false">отказывается</string>
+    <string name="loc_3696f8fd016a" formatted="false">перехватил</string>
+    <string name="loc_9561d922bf3d" formatted="false">Assistant message</string>
+    <string name="loc_460956a9204f" formatted="false">Системное событие</string>
+    <string name="loc_74bcce86b5d5" formatted="false">ACCEPT</string>
+    <string name="loc_ac1c1108ea91" formatted="false">COMMON</string>
+    <string name="loc_1e0df47209d3" formatted="false">RARE</string>
+    <string name="loc_33480d66e145" formatted="false">EPIC</string>
+    <string name="loc_6d2bd810f0bb" formatted="false">LEGENDARY</string>
+    <string name="loc_54287b41f114" formatted="false">MYTHIC</string>
+    <string name="loc_a4e252a2618a" formatted="false">ELECTRICITY</string>
+    <string name="loc_4c382d14c0db" formatted="false">SEISMIC</string>
+    <string name="loc_e9eab295a503" formatted="false">PSIONIC</string>
+    <string name="loc_30383e05d5c2" formatted="false">SOLAR FIRE</string>
+    <string name="loc_d426b1ea3010" formatted="false">CYBER HACKING</string>
+    <string name="loc_93c98a75b58b" formatted="false">PHOTON SHIELD</string>
+    <string name="loc_8fbdf50a01dc" formatted="false">GRAVITY</string>
+    <string name="loc_097031f225d1" formatted="false">CRYO</string>
+    <string name="loc_aa002ac479aa" formatted="false">TIME</string>
+    <string name="loc_03e5fc2f705b" formatted="false">Boss</string>
+    <string name="loc_e2cedb6d09b2" formatted="false">HQ</string>
+    <string name="loc_38f48af9c32b" formatted="false">ЧИТЫ</string>
+    <string name="loc_eead72c71cfd" formatted="false">Все герои</string>
+    <string name="loc_71abea1bbb78" formatted="false">Все злодеи</string>
+    <string name="loc_6bdb4d4ff81f" formatted="false">Все районы</string>
+    <string name="loc_919b665f157d" formatted="false">Открыть всё</string>
+    <string name="loc_2243c03573db" formatted="false">Выбор района доступен после текущей смены.</string>
+    <string name="loc_1e358ad9c2a3" formatted="false">Район следующей смены</string>
+    <string name="loc_0bd24e05d841" formatted="false">Когда-то Вольт использовал скорость ради медалей и эффектных роликов. Убийство дяди и тёти оставило в его квартире две нетронутые кружки и вопрос, от которого нельзя убежать. Теперь он первым приходит туда, где помощь опаздывает. На каждый выезд берёт старый секундомер дяди — тот давно не работает, но выбросить его Вольт не может.</string>
+    <string name="loc_b7be32178b3e" formatted="false">Поспешный, совестливый и ужасно нетерпеливый в очередях. Шутит, когда боится, и болезненно переживает чужие потери. Ему трудно признать, что даже самый быстрый человек не обязан успевать всюду.</string>
+    <string name="loc_c59a01ab0712" formatted="false">Сверхскорость на сухой поверхности. Рывок сокращает дорогу отряду.</string>
+    <string name="loc_bdc95e628be3" formatted="false">На мокрых и скользких покрытиях теряет скоростное преимущество; рывок недоступен.</string>
+    <string name="loc_d980dcce3af3" formatted="false">Я уже бегу. Только скажите, что пол сухой.</string>
+    <string name="loc_154d705f63f6" formatted="false">На родной планете Гранит был исследователем, а не бойцом. Земная атмосфера превратила его научный защитный покров в почти непробиваемый панцирь. Он прибыл изучать людей, но вместо лаборатории получил город, где кого-нибудь ежедневно приходится вынимать из-под обломков. Отчёты в академию теперь состоят из схем спасения и заметок о странном местном обычае обнимать спасателей.</string>
+    <string name="loc_91e792f691ee" formatted="false">Вежливый педант с сухим чувством юмора. Перед ударом уточняет физические параметры стены. Кошек считает младшими коллегами: они тоже наблюдают за людьми и ничего не объясняют.</string>
+    <string name="loc_68ac7d8fcd7a" formatted="false">Каменное тело защищено от травм. Бастион прикрывает весь отряд.</string>
+    <string name="loc_96939dd568df" formatted="false">Боится воды: не выходит на задания с затоплением и погружением.</string>
+    <string name="loc_34c5357197e4" formatted="false">Уточните: «по колено» — по чьё именно колено?</string>
+    <string name="loc_04dfff7715ad" formatted="false">Шепот не получил дар от молнии, пришельца или секретной сыворотки. Он годами собирал доказательства против людей, которых город предпочитал не замечать. Его оружие — подготовка, чужие привычки и знание запасных выходов. В маске он кажется сверхъестественным, но под ней обычный человек, который после выезда прикладывает лёд к рёбрам и чинит снаряжение кухонными инструментами.</string>
+    <string name="loc_231ee8bc9fcc" formatted="false">Немногословный, наблюдательный и упрямо самостоятельный. Помнит имена свидетелей лучше собственных дней рождения. Заботу выражает проверенным замком на двери, а не речью о дружбе.</string>
+    <string name="loc_050b0b91ee10" formatted="false">Детективная подготовка и ловкость. Один раз находит рабочий план для дилеммы.</string>
+    <string name="loc_a40e4c890bf3" formatted="false">Обычная человеческая прочность: против вооружённых людей всё ещё можно получить травму.</string>
+    <string name="loc_676b8993371e" formatted="false">План А хороший. Поэтому у меня ещё четыре.</string>
+    <string name="loc_a4bd52705c78" formatted="false">В клане Кулака его считали самым неудачным учеником: он путал стойки, спорил с наставником и слишком громко крался. Из всей техники ему покорились два сокрушительных удара в сутки. Третий не появляется от крика или красивой позы — после двух вспышек остаются обыкновенные кулаки. Из клана он ушёл с обидой, которую до сих пор выдаёт за стремление к независимости.</string>
+    <string name="loc_1bfedb4335b9" formatted="false">Вспыльчивый позёр с удивительно крепким чувством стыда. Хочет выглядеть легендой, но чаще спасает положение готовностью вернуться и исправить собственную ошибку.</string>
+    <string name="loc_3fea82505a45" formatted="false">Два мощных заряда за смену: на текущем задании резко усиливают удар и ускоряют выполнение.</string>
+    <string name="loc_0e284d9841c1" formatted="false">После двух ударов — обычный человек. Не может бесконечно поддерживать сверхсилу.</string>
+    <string name="loc_c555bbec7593" formatted="false">Это не промах. Это был предупредительный первый удар.</string>
+    <string name="loc_7381e7334c51" formatted="false">Днём Кибер-Сова — школьник, который слишком быстро решает задачи и слишком медленно сдаёт сочинения. Ночью — пилот костюма, собранного из выигранных грантов, списанного оборудования и вещей, которые дома считают давно выброшенными. Он начал патрулировать район после того, как его охранную систему взломали ради обычного грабежа. Теперь делает обновления быстрее, чем успевает объяснять родителям двойки за прогулы.</string>
+    <string name="loc_e204fb71f5c9" formatted="false">Умный, язвительный и очень старается звучать взрослее. Боится разочаровать команду. Любую неловкость пытается исправить техническим улучшением, даже если достаточно извиниться.</string>
+    <string name="loc_ad20989cc24c" formatted="false">Костюм, анализ и взлом. Перехват протокола останавливает таймеры ожидающих вызовов.</string>
+    <string name="loc_0af055d54ea3" formatted="false">Без работающего питания или при запрете снаряжения костюм бесполезен; без него не выходит в бой.</string>
+    <string name="loc_e208661ccfb9" formatted="false">Батарея есть. План есть. Родителям пока не звоните.</string>
+    <string name="loc_2a25e5b546a8" formatted="false">Люкс согласился на эксперимент, потому что в анкете обещали возможность помогать при катастрофах. Правительству нужен был символ, а получился человек, который после спасения автобуса остаётся менять пассажирам колесо. Сверхсила и полёт не сделали его важнее остальных — по крайней мере, он искренне так считает. В агентстве хранит коробку писем и знает, кто из спасённых недавно научился ходить заново.</string>
+    <string name="loc_3b84cd809722" formatted="false">Добряк и жизнелюб. Любит уличную еду, плохие праздничные гирлянды и людей, которые ещё способны удивляться. Разоружает конфликты настолько искренне, что циники раздражаются первыми.</string>
+    <string name="loc_2c372eee83ac" formatted="false">Сверхсила, полёт и поддержка команды. Свет Эгиды снимает стресс и усталость отряда.</string>
+    <string name="loc_5c489f902c95" formatted="false">Гроза и сильные электрические поля запрещают полёт: приходится добираться наземным путём.</string>
+    <string name="loc_e58925dac724" formatted="false">Спасти мир успеем. Человека подождать нельзя.</string>
+    <string name="loc_34a9db8aa37e" formatted="false">Крио-Валькирию разморозили через тысячу лет после войны, которую она помнит обрывками. Когда-то её имя означало победу; теперь большинство прежних даров утрачено. Тело сохранило огромную силу, а криосон повредил память и обработку информации. Она может удержать рушащуюся конструкцию, но растеряться перед турникетом. Самое трудное для неё — не признать слабость, а понять, какая часть воспоминаний действительно принадлежит ей.</string>
+    <string name="loc_9473d869e416" formatted="false">Прямая, гордая и честная до неловкости. Современные намёки понимает буквально. Очень ценит людей, которые объясняют без снисхождения, и никогда не смеётся над чужой беспомощностью.</string>
+    <string name="loc_684a0fa0f5c0" formatted="false">Древняя боевая выучка и мощное тело. Память мышц усиливает физические проверки.</string>
+    <string name="loc_6b2cb262d379" formatted="false">Ледяная магия утрачена; сложные интеллектуальные и технические задачи даются тяжело.</string>
+    <string name="loc_d447e481e998" formatted="false">Объясни ещё раз. Медленно — не значит свысока.</string>
+    <string name="loc_2269b21b8220" formatted="false">Фантом Зеро охотился за преступниками задолго до того, как город обзавёлся эффектными сверхлюдьми. Стрельбу довёл до сухой точности, работу катаной — до экономии каждого движения. Он способен обезвредить целую комнату обычных бандитов и всё равно отойти при появлении одного человека, который неуязвим для пуль. Не считает это трусостью: слишком многих похоронил после фразы «я справлюсь».</string>
+    <string name="loc_c1728a41f89f" formatted="false">Холодный профессионал, который скрывает тревогу за аккуратностью. Не любит громкие обещания. Верность проявляет тем, что всегда прикрывает отход, даже когда уже приказал всем уходить.</string>
+    <string name="loc_a8a93e9a3565" formatted="false">Меткая стрельба, катана и одиночные операции. Точный заход улучшает проверку миссии.</string>
+    <string name="loc_1f805593d1fc" formatted="false">Сверхсильные противники ломают привычную тактику: против них теряет боевую эффективность.</string>
+    <string name="loc_603c1973cd75" formatted="false">Обычных оставьте мне. С необычными сначала договоримся о плане.</string>
+    <string name="loc_6542e0219b45" formatted="false">До превращения Рекс работал там, где чужие ошибки закрывали собственной спиной. Теперь его тело стало огромным, а накопленная ярость — буквальной угрозой окружающим. В бою он может потерять контроль и ударить напарника. После возвращения помнит произошедшее клочками, как после тяжёлого провала памяти. В его шкафчике лежит стопка заранее купленных открыток с извинениями; ни одна не кажется ему достаточно хорошей.</string>
+    <string name="loc_0f8c638ad622" formatted="false">В спокойствии застенчивый и заботливый. Проверяет, не сломал ли стул, и запоминает любимые напитки команды. Больше любого злодея боится однажды не суметь остановиться.</string>
+    <string name="loc_bbd688067ebe" formatted="false">Чудовищная сила. Удар титана помогает закрывать физические требования.</string>
+    <string name="loc_436fb98139bf" formatted="false">В командном выезде есть риск срыва и атаки на союзника. Диспетчер видит предупреждение заранее.</string>
+    <string name="loc_c6b1ef0a6bf5" formatted="false">Если я сорвался… скажите кому. Я сам извинюсь.</string>
+    <string name="loc_9da89c1555db" formatted="false">Сирена начинала с чужих кошельков и квартир, в которых заранее видела расположение сейфа. Способность смотреть сквозь стены долго казалась ей идеальным оправданием: раз можешь взять незаметно, значит, заслужила. Однажды за стеной оказались не ценности, а человек, которому никто не собирался помогать. С тех пор она возвращает украденное сложнее и заметнее, чем когда-то забирала, и делает вид, что ей просто надоело скрываться.</string>
+    <string name="loc_dbcdf9a76040" formatted="false">Ловкая, насмешливая и невероятно чуткая к опасности. Не любит допросы о прошлом, зато легко узнаёт страх у других. Любой пафос проверяет шуткой, а любую дружбу — делом.</string>
+    <string name="loc_15ea931993ef" formatted="false">Видит сквозь стены и помогает разведкой. Сквозной взгляд усиливает тактическую проверку.</string>
+    <string name="loc_4af6d75fb2fa" formatted="false">Свинец закрывает обзор. В прямом бою остаётся обычным человеком.</string>
+    <string name="loc_078e771f34d9" formatted="false">За стеной трое. И, если честно, очень некрасивый сейф.</string>
+    <string name="loc_b55a755363a8" formatted="false">Эгида Прайм — правительственный агент в броне, стоимость которой печатают в отчётах мелким шрифтом. Он мог бы вооружиться до уровня маленькой армии, но всякий раз представляет людей, чьи налоги оплатили следующую ракету. Поэтому бережёт боекомплект, чинит узлы и ограничивает число боевых выездов тремя за день. Его представление о справедливости начинается с простого правила: граждане не должны платить за чужую любовь к эффектным взрывам.</string>
+    <string name="loc_d7e77cbfa8d9" formatted="false">Дисциплинированный, суховатый и порядочный. Ведёт учёт с почти комической серьёзностью. За канцелярскими формулировками скрывает настоящую заботу и неудобную привычку отвечать за последствия.</string>
+    <string name="loc_5c366979c2c7" formatted="false">Суперброня и тактика. Авангард усиливает бросок и даёт преимущество.</string>
+    <string name="loc_0ec64fb3499b" formatted="false">Не более трёх назначений на миссии за день; второй этап той же операции не считается новым выездом.</string>
+    <string name="loc_dd3259ba2817" formatted="false">Граждане оплатили три выезда. Потратим их с умом.</string>
+    <string name="loc_710b692ff36e" formatted="false">Хронос-Прайм живёт так, будто мир всё время перематывают против его воли. Двигается назад, раньше замечает последствия и только потом подбирает слова для причин. Один раз в день способен полностью остановить время, а в бою замедляет чужие движения. При всей этой невозможной силе горсть песка или земли выводит его из сознания. Он носит закрытый шлем не ради величия, а потому что городские песочницы объективно опаснее его любимых парадоксов.</string>
+    <string name="loc_19c92b32ffb1" formatted="false">Терпеливый, рассеянный и неожиданно нежный к чужому настоящему. Часто начинает разговор с ответа. Не любит обещаний «навсегда» и очень любит чай, который ещё не остыл.</string>
+    <string name="loc_d146483d2ba6" formatted="false">Замедление противников и одна остановка времени за день.</string>
+    <string name="loc_54d213ab6f77" formatted="false">Атаки песком и землёй лишают сознания: на такие задания не выходит.</string>
+    <string name="loc_c10dc338127d" formatted="false">Спасибо, что дождались. Для меня это было впереди.</string>
+    <string name="loc_33bfead17ebf" formatted="false">Арахнид-Стелс разменял пятый десяток и уже знает цену словам «да я быстро». Он бегает по стенам, выбирает маршруты там, где остальные видят фасад, и всё ещё обладает сверхсилой. Старая травма спины не позволяет поднимать тяжести, а дыхание заканчивается раньше, чем хотелось бы признавать. Когда-то он мечтал работать незаметно. Теперь главным профессиональным достижением считает то, что команда возвращается без необходимости изображать бессмертных.</string>
+    <string name="loc_469759012a53" formatted="false">Ироничный, практичный и по-отечески внимательный. Ворчит на молодёжь, но первым проверяет её страховку. Не стыдится отступить, зато долго учился не стыдиться попросить помощь.</string>
+    <string name="loc_593680bdcc89" formatted="false">Хождение по стенам и скрытное проникновение. Вертикальный маршрут снимает требование Ловкости на текущей операции.</string>
+    <string name="loc_fd8a314096c9" formatted="false">Быстро накапливает усталость. Из-за спины не выполняет подъём тяжестей.</string>
+    <string name="loc_151796f19d97" formatted="false">На стену — пожалуйста. Рояль несите без меня.</string>
+    <string name="loc_301bdd052cf0" formatted="false">Вольт-Раннер</string>
+    <string name="loc_b51405341016" formatted="false">Pulse Discharge</string>
+    <string name="loc_939719d6bcf2" formatted="false">Instantly delivers an en-route squad to its destination.</string>
+    <string name="loc_7f9e0b4bd2a8" formatted="false">Гранит</string>
+    <string name="loc_08df501812c5" formatted="false">Stone Bastion</string>
+    <string name="loc_e76d4b7001ad" formatted="false">The squad suffers no injuries or safety penalty if the current mission fails.</string>
+    <string name="loc_d76abdc7cf68" formatted="false">Шепот</string>
+    <string name="loc_2ad33cd6cb04" formatted="false">Plan in the Shadows</string>
+    <string name="loc_ad7228baa83b" formatted="false">Instantly passes the current dilemma regardless of the check.</string>
+    <string name="loc_424217fb675a" formatted="false">Пылающий Кулак</string>
+    <string name="loc_105ce5be99ff" formatted="false">Сверхновая</string>
+    <string name="loc_e0c944d769a0" formatted="false">Выполнение вдвое быстрее; +3 Сила отряду на текущей миссии.</string>
+    <string name="loc_1aab324774bf" formatted="false">Кибер-Сова</string>
+    <string name="loc_80c63128bcee" formatted="false">Перехват Протокола</string>
+    <string name="loc_57cef84a9298" formatted="false">Замораживает ожидание всех текущих вызовов на 15 секунд.</string>
+    <string name="loc_c67c6a7fc2fa" formatted="false">Паладин Люкс</string>
+    <string name="loc_6883e0d8be3d" formatted="false">Свет Эгиды</string>
+    <string name="loc_bf6f897d8eb9" formatted="false">Снимает усталость и стресс со всего отряда.</string>
+    <string name="loc_28e94ae25b5c" formatted="false">Крио-Валькирия</string>
+    <string name="loc_fa94304fc3bc" formatted="false">Память мышц</string>
+    <string name="loc_d3d008b635f0" formatted="false">Древняя боевая выучка обнуляет требование Стойкости на текущей миссии.</string>
+    <string name="loc_a03702d84f8f" formatted="false">Фантом Зеро</string>
+    <string name="loc_5d9cefffd6a3" formatted="false">Точный заход</string>
+    <string name="loc_26200020f3e7" formatted="false">В одиночку получает +3 к командному броску: точная стрельба и работа катаной.</string>
+    <string name="loc_efee5db1eb59" formatted="false">Гравитационный Удар</string>
+    <string name="loc_5fb9ce42b948" formatted="false">Компенсирует недостающие статы своей эффективной Силой.</string>
+    <string name="loc_275a2d8ab097" formatted="false">Сирена Нова</string>
+    <string name="loc_b74ddb2aeb52" formatted="false">Рентген-разведка</string>
+    <string name="loc_a11362d6ba2f" formatted="false">Видит скрытую угрозу: +3 Интеллекта отряду на текущей миссии. Свинец блокирует способность.</string>
+    <string name="loc_61ac062e0938" formatted="false">Эгида Прайм</string>
+    <string name="loc_5f80deaf3847" formatted="false">Небесный Авангард</string>
+    <string name="loc_c23ca5e86188" formatted="false">+4 к командному броску и преимущество на текущей миссии. Помеха может погасить преимущество.</string>
+    <string name="loc_06c0e50ff543" formatted="false">Хронос-Прайм</string>
+    <string name="loc_2a13ddc686d0" formatted="false">Time Stop</string>
+    <string name="loc_096ecaf2f824" formatted="false">Once per shift, instantly completes the squad\'s work on site. Meeting the requirements guarantees success; otherwise a check is made.</string>
+    <string name="loc_fda998740fad" formatted="false">Арахнид-Стелс</string>
+    <string name="loc_a199f2ed9dff" formatted="false">Вертикальный маршрут</string>
+    <string name="loc_b58012fffaa3" formatted="false">Хождение по стенам обнуляет требование Ловкости на текущей операции.</string>
+    <string name="loc_655921482e68" formatted="false">Доктор Оверклок</string>
+    <string name="loc_b42baa7d52b7" formatted="false">Рой глушилок: −1.5 Ловкость / Интеллект</string>
+    <string name="loc_fc95be7577be" formatted="false">Магма-Колосс</string>
+    <string name="loc_7a188fae8b04" formatted="false">Пекло 2000°C: −2 Сила / Стойкость</string>
+    <string name="loc_676e05c9acb6" formatted="false">Архитектор Кошмаров</string>
+    <string name="loc_63deee28f107" formatted="false">Массовая Иллюзия: −2 Харизма / Интеллект</string>
+    <string name="loc_a6bc0bccc26c" formatted="false">Император Пустоты ОМЕГА</string>
+    <string name="loc_5c44888722e1" formatted="false">Сингулярность: −1.5 ко всем статам</string>
+    <string name="loc_a33181fdf8f3" formatted="false">УГРОЗА ОМЕГА: %1$s</string>
+    <string name="loc_cc2271abd188" formatted="false">Ярость: %1$s</string>
+    <string name="loc_ce42153bb9fc" formatted="false">Двухфазный рейд. Подавите ауру подходящей силой и подготовьтесь к дилемме второй фазы.</string>
+    <string name="loc_63750e3c822f" formatted="false">Сбить концентрацию злодея</string>
+    <string name="loc_0d2bd7a93f5e" formatted="false">Принять удар и открыть брешь</string>
+    <string name="loc_de3b7b7b30db" formatted="false">Разобрать схему защиты</string>
+    <string name="loc_dc87a1b1e4c9" formatted="false">Первая защита разрушена. Злодей меняет тактику: решение определит шансы второй фазы.</string>
+    <string name="loc_91ad21f0a70a" formatted="false">Сверхскорость: полёт −40%</string>
+    <string name="loc_2c1fcd855987" formatted="false">Телепатия: +2 Харизма, подсказки</string>
+    <string name="loc_713ec9911374" formatted="false">Неуязвимость: иммунитет к травмам</string>
+    <string name="loc_ff344ac11560" formatted="false">Регенерация: отдых 22.5с</string>
+    <string name="loc_097ef15573ac" formatted="false">Статический щит: +1 Сила, +1.5 Стойкость</string>
+    <string name="loc_a142e5710fd9" formatted="false">Командный рывок: +1.5 Ловкость, быстрый полёт от 2 героев</string>
+    <string name="loc_e9b369b115b5" formatted="false">Пик одиночки: +1.5 ко всему в одиночку</string>
+    <string name="loc_55f7635844e8" formatted="false">Тактический гений: +2 Интеллект, снимает его кап</string>
+    <string name="loc_bb61666c513f" formatted="false">Хладнокровие: иммунитет к стрессу и конфликту</string>
+    <string name="loc_9b17c6387cc3" formatted="false">Hostages at the bank</string>
+    <string name="loc_fd012ee22c9f" formatted="false">Short circuit</string>
+    <string name="loc_765433e5a674" formatted="false">Warehouse patrol</string>
+    <string name="loc_59e15925a6b6" formatted="false">След контрабанды</string>
+    <string name="loc_1fbd444cf56f" formatted="false">Обрушение перехода</string>
+    <string name="loc_3e9b17a33b92" formatted="false">Пожар в доках</string>
+    <string name="loc_9ebadb12ed3b" formatted="false">Поиск пропавшего</string>
+    <string name="loc_eace6eab8adb" formatted="false">Перехват конвоя</string>
+    <string name="loc_8100e6eb42dd" formatted="false">Захват лаборатории</string>
+    <string name="loc_9ed05858fd0d" formatted="false">Авария магистрали</string>
+    <string name="loc_2e6bb404385d" formatted="false">Ночное наблюдение</string>
+    <string name="loc_cc265e91ef92" formatted="false">Чёрный передатчик</string>
+    <string name="loc_3c6dddfa59e0" formatted="false">Эвакуация стадиона</string>
+    <string name="loc_81e2a1f31280" formatted="false">Утечка реагента</string>
+    <string name="loc_1773cf7933ee" formatted="false">Охрана свидетеля</string>
+    <string name="loc_bd71b7678312" formatted="false">Операция «Шлюз»</string>
+    <string name="loc_0e99530451b8" formatted="false">Штурм небоскрёба</string>
+    <string name="loc_2ba31305fb2f" formatted="false">Каскадный сбой</string>
+    <string name="loc_0b743e8cf1cd" formatted="false">Периметр угрозы</string>
+    <string name="loc_8cd9d5d388df" formatted="false">Последний сигнал</string>
+    <string name="loc_bc2c340b3670" formatted="false">Evacuate the visitors while security holds the bank entrance.</string>
+    <string name="loc_5b7717da5fba" formatted="false">Disconnect the damaged power grid before another discharge.</string>
+    <string name="loc_b604eca8d9ed" formatted="false">Check the warehouses and find the source of the alarms. A failed patrol causes no injuries.</string>
+    <string name="loc_0efee996cf39" formatted="false">Найдите тайник; затем перехватите организатора на второй точке.</string>
+    <string name="loc_e825ac4915e1" formatted="false">Укрепите переход и освободите людей под завалом.</string>
+    <string name="loc_b342a28015f1" formatted="false">Огонь приближается к топливным резервуарам. Счёт идёт на секунды.</string>
+    <string name="loc_8db26875970e" formatted="false">Осмотрите район и установите местонахождение пропавшего связного.</string>
+    <string name="loc_8921c267499e" formatted="false">Остановите транспорт; затем обезвредьте опасный груз.</string>
+    <string name="loc_152ec4e8ab9e" formatted="false">Проникните в лабораторию и освободите сотрудников.</string>
+    <string name="loc_45f28dc80457" formatted="false">Восстановите управление магистралью, не допустив столкновения.</string>
+    <string name="loc_f423dbaf7a8d" formatted="false">Проследите за подозреваемыми, сохраняя дистанцию.</string>
+    <string name="loc_761293b31552" formatted="false">Найдите передатчик; затем взломайте защиту узла связи.</string>
+    <string name="loc_6b1111bc7536" formatted="false">Организуйте безопасный выход зрителей и сдержите панику.</string>
+    <string name="loc_06bc3993d152" formatted="false">Изолируйте утечку до заражения жилого квартала.</string>
+    <string name="loc_f12276fe7b14" formatted="false">Защитите свидетеля во время прохода через людную площадь.</string>
+    <string name="loc_6a1c14996aac" formatted="false">Возьмите шлюз под контроль; затем восстановите автоматику.</string>
+    <string name="loc_62b4a910bd2f" formatted="false">Освободите верхние этажи захваченной башни.</string>
+    <string name="loc_4db7114d802d" formatted="false">Несколько городских систем отказали одновременно. Локализуйте первичный сбой.</string>
+    <string name="loc_edb328299933" formatted="false">Удерживайте периметр, пока специалисты исследуют источник угрозы.</string>
+    <string name="loc_b1883fc67648" formatted="false">Найдите источник сигнала; затем остановите запуск устройства.</string>
+    <string name="loc_29cdeff8f869" formatted="false"> • Развязка</string>
+    <string name="loc_6ea694d98a16" formatted="false">Гражданские на линии огня</string>
+    <string name="loc_331f9a603479" formatted="false">Уговорить людей покинуть укрытие</string>
+    <string name="loc_8096d36bcc2a" formatted="false">Прикрыть эвакуацию силовым щитом</string>
+    <string name="loc_e071b921a9a6" formatted="false">Вывести группу по служебному коридору</string>
+    <string name="loc_bdec5dbf5a54" formatted="false">В проходе остались гражданские. Прямой штурм подвергнет их опасности.</string>
+    <string name="loc_01bf88041bc1" formatted="false">Закрытый шлюз</string>
+    <string name="loc_0a8a98d69f80" formatted="false">Запросить аварийный код</string>
+    <string name="loc_70bbc40b0b48" formatted="false">Разжать створки вручную</string>
+    <string name="loc_0279f992d64e" formatted="false">Пробраться через сервисную шахту</string>
+    <string name="loc_71a06558a89c" formatted="false">Автоматика заблокировала проход. За створками остаётся основная цель.</string>
+    <string name="loc_b49841bc20d1" formatted="false">Нестабильный источник</string>
+    <string name="loc_41854ed96de8" formatted="false">Рассчитать безопасное отключение</string>
+    <string name="loc_452cb5c5bf7f" formatted="false">Удержать перегрузку на себе</string>
+    <string name="loc_979b35322a5c" formatted="false">Увести людей за защитный контур</string>
+    <string name="loc_63d10f6e8380" formatted="false">Источник энергии нестабилен. Ошибка усилит угрозу для отряда.</string>
+    <string name="loc_17b273520e5c" formatted="false">Ложный сигнал</string>
+    <string name="loc_25e8f1752968" formatted="false">Сопоставить записи камер</string>
+    <string name="loc_8f2756edaf34" formatted="false">Перехватить убегающего наблюдателя</string>
+    <string name="loc_2f1e60c5f46d" formatted="false">Опрашивать очевидцев без нажима</string>
+    <string name="loc_b783bced8004" formatted="false">Сигнал отвлекал патруль от настоящей цели. Нужно быстро восстановить картину.</string>
+    <string name="loc_a031471fe949" formatted="false">Переговоры сорваны</string>
+    <string name="loc_4356cae266bf" formatted="false">Найти аргумент для лидера группы</string>
+    <string name="loc_2680088b71f1" formatted="false">Провести короткий силовой захват</string>
+    <string name="loc_01e1df02087e" formatted="false">Предложить поэтапный обмен</string>
+    <string name="loc_d6660fbd51a3" formatted="false">Противник требует немедленного ответа. Отряд должен выбрать единый подход.</string>
+    <string name="loc_43a8a173a8cb" formatted="false">Опасный груз</string>
+    <string name="loc_1b072fbc5ce8" formatted="false">Разобрать схему транспортного контейнера</string>
+    <string name="loc_097b658798d5" formatted="false">Изолировать контейнер под нагрузкой</string>
+    <string name="loc_1a61c1f1dfe6" formatted="false">Синхронно перенести груз в безопасную зону</string>
+    <string name="loc_ee5873821c60" formatted="false">Внутри груза активен неизвестный механизм. Обычная транспортировка опасна.</string>
+    <string name="loc_f15273cb2237" formatted="false">Заблокированный выход</string>
+    <string name="loc_1732ac41218d" formatted="false">Найти путь по технической схеме</string>
+    <string name="loc_0f80711c0292" formatted="false">Пробить проход через завал</string>
+    <string name="loc_aed677ee9604" formatted="false">Быстро проложить спасательную линию</string>
+    <string name="loc_935a985de740" formatted="false">Основной выход перекрыт. Задержка даст противнику время перегруппироваться.</string>
+    <string name="loc_b5c8bacec0ab" formatted="false">Неизвестный противник</string>
+    <string name="loc_69315b665a88" formatted="false">Изучить характер его атак</string>
+    <string name="loc_6c3fbb57605c" formatted="false">Выдержать первый удар и контратаковать</string>
+    <string name="loc_5ce7e14ec031" formatted="false">Отвлечь противника и разделить его силы</string>
+    <string name="loc_ee4a1e42bd65" formatted="false">Способности противника не опознаны. Выбранный подход определит исход столкновения.</string>
+    <string name="loc_601c65eb0b0b" formatted="false">Договориться</string>
+    <string name="loc_d9d3b2766499" formatted="false">Применить силу</string>
+    <string name="loc_a846c936bbba" formatted="false">Тактический обход</string>
+    <string name="loc_c5849707c82e" formatted="false">Дроны наблюдения и захват городских терминалов</string>
+    <string name="loc_fd3ffc5194c6" formatted="false">Серый квартальный контролёр</string>
+    <string name="loc_4296535ac399" formatted="false">Бывший диспетчер муниципальной сети. Лига дала ему доступ к городским камерам, и он решил, что живой город — неисправная система, которую нужно дисциплинировать. Он перекрывает перекрёстки и обесточивает чужие убежища, называя это техническим обслуживанием.</string>
+    <string name="loc_cdca91312a49" formatted="false">Спокоен до жути, говорит номерами протоколов. Искренне считает, что защищает людей от их собственной непредсказуемости.</string>
+    <string name="loc_01ef68261010" formatted="false">Дроны наблюдения и захват городских терминалов. Во второй фазе запускает аварийный протокол и прячет настоящий узел среди ложных.</string>
+    <string name="loc_bebf722c2307" formatted="false">Сине-серый инженерный плащ, гладкая прямоугольная маска, один вертикальный янтарный объектив, связка механических ключей. Силуэт узкий и прямой; никаких корон и тяжёлой брони.</string>
+    <string name="loc_93ecaef2e3e2" formatted="false">Адмирал Ржавчина</string>
+    <string name="loc_051e25efdc09" formatted="false">Магнитные цепи и экзоскелет из судового металла</string>
+    <string name="loc_44b53cae16c7" formatted="false">Сборщик долгов Доков</string>
+    <string name="loc_182becfaf3ba" formatted="false">Когда порт закрыли, начальник аварийной команды остался среди брошенных судов. Лига купила его долги, а он превратил спасательное оборудование в оружие. Теперь каждый груз платит ему пошлину, иначе исчезает в доках.</string>
+    <string name="loc_e8ea4bc94a68" formatted="false">Грубый хозяйственник, уважает труд и презирает кабинеты. Свою жестокость оправдывает тем, что его люди хотя бы получают зарплату.</string>
+    <string name="loc_c4b74a6b59ec" formatted="false">Магнитные цепи и экзоскелет из судового металла. После разрушения защиты срывает швартовые и заполняет арену скользким паром; бой идёт на сухом пирсе, погружение не требуется.</string>
+    <string name="loc_ba5a0ba34fa8" formatted="false">Очень широкий силуэт, ржаво-оранжевая водолазная броня, круглый латунный иллюминатор вместо лица, якорная цепь через плечо, бирюзовое свечение в швах. Без капитанской треуголки.</string>
+    <string name="loc_9278303f6749" formatted="false">Неон-Мираж</string>
+    <string name="loc_ef72f5bedb3f" formatted="false">Проекции двойников и ложные цели</string>
+    <string name="loc_a12d07b4951a" formatted="false">Хозяйка Неон-стрит</string>
+    <string name="loc_d0644663484f" formatted="false">Звезда подпольных иммерсивных шоу продавала зрителям чужие воспоминания. После сделки с Лигой её сцена разрослась до целого района. Жители узнают улицы по рекламе, но уже не уверены, какие люди вокруг настоящие.</string>
+    <string name="loc_abc76d8c529b" formatted="false">Обаятельна, язвительна и болезненно зависима от внимания. Каждую угрозу произносит как приглашение на премьеру.</string>
+    <string name="loc_870c74263af1" formatted="false">Проекции двойников и ложные цели. Свинцовые перегородки скрывают генераторы от рентген-зрения; во второй фазе гаснут вывески и остаются только отражения.</string>
+    <string name="loc_8d435257716d" formatted="false">Стройная женщина в асимметричном чёрном плаще, лицо закрывает многогранный зеркальный веер, один глаз пурпурный, другой циановый; вокруг три тонких голографических осколка.</string>
+    <string name="loc_41057aa68f61" formatted="false">Горн</string>
+    <string name="loc_11659ff47280" formatted="false">Раскалённые захваты и подвижные перегородки литейной</string>
+    <string name="loc_6eaef948f70f" formatted="false">Кузнец Котла</string>
+    <string name="loc_0669ea585180" formatted="false">Промышленный мастер десятилетиями латал завод, который владельцы собирались списать. Лига прислала новый реактор вместе с обещанием вечной работы. Теперь он плавит имущество непокорных кварталов и отливает из него машины войны.</string>
+    <string name="loc_fa2d6061f288" formatted="false">Немногословен, упрям и по-своему горд мастерством. Хорошо сделанную деталь уважает больше человеческой жизни.</string>
+    <string name="loc_67c441e4052a" formatted="false">Раскалённые захваты и подвижные перегородки литейной. Во второй фазе снимает теплоизоляцию и превращает броню в перегретую печь.</string>
+    <string name="loc_bfd002e003e1" formatted="false">Квадратный тяжёлый торс, чёрный жаростойкий фартук поверх литейной брони, голова в форме закрытого кузнечного горна, бело-оранжевый свет из горизонтальной щели, клещи вместо левой кисти.</string>
+    <string name="loc_79387d7b61cc" formatted="false">Канцлер Векс</string>
+    <string name="loc_1309685a5936" formatted="false">Псионические контракты ломают координацию и переговоры команды</string>
+    <string name="loc_4b4a5a959892" formatted="false">Директор Корп-Плазы</string>
+    <string name="loc_d4ffe9b80e20" formatted="false">Юрист, который однажды нашёл способ продавать городу его же будущее. Лига стала идеальным клиентом: бесконечные ресурсы, никакой общественной отчётности. Векс захватывает кварталы договорами, а вооружённые исполнители лишь обеспечивают подписи.</string>
+    <string name="loc_76a5b938cf8c" formatted="false">Безупречно вежлив, никогда не повышает голос. Уверен, что мораль — плохо составленная оговорка мелким шрифтом.</string>
+    <string name="loc_2110f6cc2883" formatted="false">Псионические контракты ломают координацию и переговоры команды. Во второй фазе он объявляет героев нарушителями условий и перенаправляет их приказы.</string>
+    <string name="loc_a324563b997e" formatted="false">Высокий худой мужчина в безупречном бордовом костюме, белая фарфоровая маска с золотым швом вместо рта, вокруг плавают чёрные страницы с золотыми печатями; оружия в руках нет.</string>
+    <string name="loc_4ffdd9dfccd2" formatted="false">Матрона Спор</string>
+    <string name="loc_f9a2e779a7f5" formatted="false">Споровый туман и корни, растущие через бетон</string>
+    <string name="loc_ad2d403752d7" formatted="false">Хранительница Био-Эдема</string>
+    <string name="loc_4bb3f1453091" formatted="false">Ботаник пыталась вырастить сад, очищающий воздух. Субстрат Лиги оказался разумной колонией, которая научилась говорить её голосом. Она всё ещё видит себя хранительницей природы, хотя теперь использует жителей как переносчиков спор.</string>
+    <string name="loc_bed1a32216bc" formatted="false">Говорит мягко, по-матерински. Ласкова к любым растениям и пугающе равнодушна к отдельному человеку: для неё он лишь часть удобрения будущего.</string>
+    <string name="loc_45d21d3b4288" formatted="false">Споровый туман и корни, растущие через бетон. Во второй фазе раскрывает колонию под почвой и атакует земляными потоками; Хронос здесь особенно уязвим.</string>
+    <string name="loc_0aa3a93bde42" formatted="false">Женская фигура в мантийных слоях из тёмно-зелёных листьев, огромный веерный грибной воротник, бледное спокойное лицо, янтарные споровые мешочки и светящиеся корневые нити. Не сексуализированный лесной дух.</string>
+    <string name="loc_fdee3490ac7c" formatted="false">Барон Обрыв</string>
+    <string name="loc_faa8fce5b428" formatted="false">Меняет направление силы тяжести и отрывает платформы от зданий</string>
+    <string name="loc_80d02944d09e" formatted="false">Палач Вест-Хайтс</string>
+    <string name="loc_461180f450e1" formatted="false">Элитный спасатель с высотных объектов пережил катастрофу, в которой начальство назначило виновным его самого. Лига предложила ему гравитационный каркас. Теперь он судит город с крыш и считает падение единственным честным приговором.</string>
+    <string name="loc_4d98b8c1ab5b" formatted="false">Театрален, горд и мстителен. С презрением относится к тем, кто прячется за чужими спинами, но постоянно использует заложников как страховку.</string>
+    <string name="loc_2062f29dcf45" formatted="false">Меняет направление силы тяжести и отрывает платформы от зданий. Во второй фазе поднимает арену над улицей, требуя от команды точного движения и взаимной страховки.</string>
+    <string name="loc_7bdf87545ff5" formatted="false">Высокий угловатый рыцарь в бело-чёрной броне, длинный раздвоенный плащ как линии отвеса, чёрные камни левитируют вместо наплечников, вертикальный алый визор; ноги едва касаются земли.</string>
+    <string name="loc_2d0b59a70cc8" formatted="false">Архонт Глушитель</string>
+    <string name="loc_8f978ae32132" formatted="false">Электромагнитные зоны без питания и атаки без предупреждающих сигналов</string>
+    <string name="loc_f62a6c654f87" formatted="false">Голос Шпиля</string>
+    <string name="loc_aaa2951d7893" formatted="false">Инженер связи мечтал о городе без лжи и шума. Нокс дал ему возможность выключить саму связь. Архонт обрывает каналы, блокирует электронику и оставляет противников один на один с тишиной, в которой слышен только его приказ.</string>
+    <string name="loc_23689589a031" formatted="false">Аскетичен и фанатичен. Ненавидит споры, потому что считает сам факт несогласия поломкой сети.</string>
+    <string name="loc_635a33c6650a" formatted="false">Электромагнитные зоны без питания и атаки без предупреждающих сигналов. Во второй фазе отключает резервную сеть: Кибер-Сова не допускается в операцию без работающего костюма.</string>
+    <string name="loc_f4669d25d22c" formatted="false">Очень тонкая почти монашеская фигура в серебряной мантии, вместо головы три парящих разомкнутых кольца-антенны вокруг чёрной пустоты, холодный белый свет; никакого лица и глаз.</string>
+    <string name="loc_c7367dfe0f41" formatted="false">Император Нокс</string>
+    <string name="loc_5ff82cae4252" formatted="false">Сингулярность подавляет все характеристики</string>
+    <string name="loc_932990760cf4" formatted="false">Первый из Пустоты</string>
+    <string name="loc_81efbebfea74" formatted="false">Нокс возник из закрытого проекта, который должен был предсказывать крах города. Его модель научилась приближать предсказанное. Он собрал Лигу Пустоты, распределил районы между специалистами и превратил чужие страхи в систему власти. Для него финальная победа — город, который добровольно перестанет сопротивляться.</string>
+    <string name="loc_2213945d171b" formatted="false">Терпелив, убедителен и почти никогда не угрожает. Обращается к героям по именам и предлагает каждому именно то, чего тот тайно стыдится хотеть.</string>
+    <string name="loc_2cdbca5bd65a" formatted="false">Сингулярность подавляет все характеристики. Во второй фазе рушит границы арены и соединяет давление восьми подчинённых в один удар. Победа требует сильной пятёрки и сохранённых ресурсов.</string>
+    <string name="loc_a5f8f81f525d" formatted="false">Монументальная человеческая фигура в чёрной обсидиановой мантии-броне, парящая разорванная корона, внутри лица — глубокая чёрная сфера с тонким белым кольцом затмения, один длинный белый плащ, редкие золотые трещины. Он не скелет и не копия предыдущих боссов.</string>
+    <string name="loc_a5893cacfb28" formatted="false">Лига Пустоты: %1$s</string>
+    <string name="loc_2dab557c8036" formatted="false">%1$s. %2$s В бой одновременно входят все пять выбранных героев.</string>
+    <string name="loc_105c6230ebb7" formatted="false">Последний рубеж: %1$s</string>
+    <string name="loc_84267d270875" formatted="false">All hostages were evacuated. The response team handed the criminals over to police.</string>
+    <string name="loc_16a15288c54c" formatted="false">Some hostages were evacuated. Others remain inside while police continue negotiations.</string>
+    <string name="loc_32708f4b6924" formatted="false">The evacuation failed. Hostages remain inside while police hold the perimeter.</string>
+    <string name="loc_d74549fe12c4" formatted="false">The damaged section is isolated. Another discharge was prevented and service restored.</string>
+    <string name="loc_51f5da36d154" formatted="false">The dangerous section is isolated, but part of the district has no power. City crews will finish repairs.</string>
+    <string name="loc_0a9aba6e1793" formatted="false">The damage was not isolated. Further discharges halted traffic, forcing a district-wide shutdown.</string>
+    <string name="loc_4ba41fa1cd64" formatted="false">The source of the alarms was found. An illegal passage is sealed and the warehouses are secure.</string>
+    <string name="loc_b2b056b75ed3" formatted="false">Some warehouses were checked. A suspicious trail was found, but not the source of every alarm.</string>
+    <string name="loc_effcffa29c5f" formatted="false">The alarm source was not found. Suspects escaped and the warehouses remain under watch.</string>
+    <string name="loc_52315fe82628" formatted="false">Контрабанда изъята, организатор задержан на второй точке. Канал поставок перекрыт.</string>
+    <string name="loc_a0a2a9425ea6" formatted="false">Часть груза изъята, но организатор успел скрыться. Улики переданы следствию.</string>
+    <string name="loc_e74ef29253ed" formatted="false">Организатор ушёл вместе с грузом. Канал контрабанды продолжает работать.</string>
+    <string name="loc_7608b58c2f1b" formatted="false">Тайник найден. Команда получила координаты организатора — нужен второй выезд.</string>
+    <string name="loc_57d3b7946342" formatted="false">Найден только след груза. Координаты второй точки неполные, продолжение будет сложнее.</string>
+    <string name="loc_970bd11997d6" formatted="false">Переход укреплён. Все люди из-под завала переданы спасателям.</string>
+    <string name="loc_1a3fded726c5" formatted="false">Часть людей освобождена, но конструкция всё ещё нестабильна. Спасатели продолжают работу.</string>
+    <string name="loc_c53ed4e71843" formatted="false">Подступиться к завалу не удалось. Переход закрыт, спасателям требуется дополнительная техника.</string>
+    <string name="loc_65764ef0c909" formatted="false">Огонь остановлен до топливных резервуаров. Работники выведены из опасной зоны.</string>
+    <string name="loc_3bd148deba51" formatted="false">Работники эвакуированы, но огонь повредил часть складов. Резервуары продолжают охлаждать.</string>
+    <string name="loc_c242a016a385" formatted="false">Пожар не локализован. Доки оцеплены, огонь угрожает топливным резервуарам.</string>
+    <string name="loc_9e03103eae04" formatted="false">Связной найден и доставлен в безопасное место. Его показания получены.</string>
+    <string name="loc_8062c86d203b" formatted="false">Маршрут связного установлен, но безопасно вывести его пока не удалось. Поиск продолжает полиция.</string>
+    <string name="loc_671c4e27cfe4" formatted="false">Связной не найден. Время потеряно, его последнее местоположение больше не подтверждается.</string>
+    <string name="loc_c16eb95aad37" formatted="false">Конвой остановлен, опасный груз обезврежен и передан специалистам.</string>
+    <string name="loc_4c9bc828706f" formatted="false">Конвой остановлен, но часть опасного груза не удалось обезвредить. Участок остаётся оцепленным.</string>
+    <string name="loc_fbad2792d30f" formatted="false">Конвой прорвался. Опасный груз остаётся у противника.</string>
+    <string name="loc_929460ade51d" formatted="false">Конвой остановлен. Теперь нужно обезвредить опасный груз.</string>
+    <string name="loc_6ca00d209e99" formatted="false">Конвой задержан, но груз повреждён. На втором этапе потребуется дополнительная осторожность.</string>
+    <string name="loc_e3f731303b7b" formatted="false">Сотрудники освобождены, лаборатория возвращена под контроль охраны.</string>
+    <string name="loc_77cd15726090" formatted="false">Часть сотрудников выведена. Захватчики удерживают один из лабораторных блоков.</string>
+    <string name="loc_5c1639d1e761" formatted="false">Сотрудников вывести не удалось. Захватчики продолжают удерживать лабораторию.</string>
+    <string name="loc_bcba5301463e" formatted="false">Управление восстановлено. Столкновение предотвращено, движение постепенно возобновляется.</string>
+    <string name="loc_aa9b304a2f87" formatted="false">Транспорт остановлен до столкновения, но автоматика не восстановлена. Линия закрыта для ремонта.</string>
+    <string name="loc_8f239911be6f" formatted="false">Управление не восстановлено. Линия аварийно остановлена, участок серьёзно повреждён.</string>
+    <string name="loc_955dfebbd38d" formatted="false">Подозреваемые прослежены до тайника. Доказательства получены без раскрытия наблюдения.</string>
+    <string name="loc_86bcdce9ecd5" formatted="false">Часть маршрута установлена, но наблюдение заметили. Следствие получило неполные сведения.</string>
+    <string name="loc_fb0420d1bd02" formatted="false">Наблюдение раскрыто. Подозреваемые ушли и сменили маршрут.</string>
+    <string name="loc_cad6dfd03316" formatted="false">Узел связи взломан, передатчик отключён. Преступная сеть лишилась координации.</string>
+    <string name="loc_34aeb3134413" formatted="false">Передатчик заглушён ненадолго. Резервный канал противника продолжает работать.</string>
+    <string name="loc_3311512fcc96" formatted="false">Защита узла устояла. Передатчик продолжает координировать атаки.</string>
+    <string name="loc_ab92d8cf351f" formatted="false">Передатчик найден. Остаётся взломать защиту узла.</string>
+    <string name="loc_9513f9baf568" formatted="false">Место передатчика установлено, но охрана предупреждена. Взлом будет сложнее.</string>
+    <string name="loc_a61ecbb2f2f4" formatted="false">Все зрители выведены через безопасные выходы. Паника остановлена.</string>
+    <string name="loc_e37890849417" formatted="false">Основную часть зрителей вывели. В одном секторе ещё остаются люди, им помогают городские службы.</string>
+    <string name="loc_c6567552fce2" formatted="false">Поток зрителей не удалось организовать. Проходы заблокированы, эвакуацию продолжают спасатели.</string>
+    <string name="loc_93ac5801714e" formatted="false">Утечка изолирована до жилых домов. Зону передали специалистам по очистке.</string>
+    <string name="loc_42a4d3f650c8" formatted="false">Главный поток реагента перекрыт, но часть улиц загрязнена. Жителей временно эвакуируют.</string>
+    <string name="loc_1bc7cfb1afbe" formatted="false">Утечка не изолирована. Реагент достиг жилой зоны, объявлена расширенная эвакуация.</string>
+    <string name="loc_2787a1480e72" formatted="false">Свидетель доставлен в укрытие. Нападение отражено, показания сохранены.</string>
+    <string name="loc_f3d6a72c9e52" formatted="false">Свидетель в безопасности, но нападавшие скрылись и раскрыли часть маршрута охраны.</string>
+    <string name="loc_62360fd72f8f" formatted="false">Маршрут охраны сорван. Свидетеля пришлось укрыть на месте; безопасная доставка не состоялась.</string>
+    <string name="loc_317aee29d379" formatted="false">Шлюз под контролем, автоматика восстановлена. Угроза затопления снята.</string>
+    <string name="loc_0f5642535952" formatted="false">Шлюз удержан вручную, но автоматика ещё не работает. Инженеры продолжают ремонт.</string>
+    <string name="loc_b10ac176b650" formatted="false">Управление шлюзом потеряно. Вода продолжает поступать, опасную зону эвакуируют.</string>
+    <string name="loc_ec572b7dcb32" formatted="false">Шлюз взят под контроль. Теперь нужно восстановить автоматику.</string>
+    <string name="loc_7d38717fcd8c" formatted="false">Шлюз удержан лишь частично. Автоматику придётся чинить под давлением воды.</string>
+    <string name="loc_069d3933301f" formatted="false">Верхние этажи освобождены. Захватчики обезврежены, люди спускаются в сопровождении спасателей.</string>
+    <string name="loc_bcfd415b80d3" formatted="false">Часть этажей освобождена. Противник всё ещё удерживает верхний блок здания.</string>
+    <string name="loc_e0cac7187cc7" formatted="false">Прорыв не состоялся. Верхние этажи остаются под контролем захватчиков.</string>
+    <string name="loc_e7110c7281c6" formatted="false">Первичный сбой устранён. Городские системы восстановлены без дальнейшего отключения.</string>
+    <string name="loc_8e619ed21f34" formatted="false">Распространение сбоя остановлено, но часть систем остаётся недоступной. Службы продолжают восстановление.</string>
+    <string name="loc_2c0251cced96" formatted="false">Источник сбоя не устранён. Отключения распространились на соседние городские системы.</string>
+    <string name="loc_dfadb9d74967" formatted="false">Периметр удержан до конца исследования. Источник угрозы изолирован специалистами.</string>
+    <string name="loc_28622a6d4e5b" formatted="false">Главные подходы удержаны, но угроза вышла за часть ограждений. Периметр расширяют.</string>
+    <string name="loc_2b99bc4b54ca" formatted="false">Периметр прорван. Специалисты отступили, угроза распространяется по кварталу.</string>
+    <string name="loc_676939bcbdb9" formatted="false">Устройство обнаружено и отключено до запуска. Сигнал больше не представляет угрозы.</string>
+    <string name="loc_24ac06cebd2e" formatted="false">Основной запуск сорван, но часть устройства сработала. Зону проверяют специалисты.</string>
+    <string name="loc_4f3106ebb66d" formatted="false">Остановить запуск не удалось. Район оцеплен, службы ликвидируют последствия.</string>
+    <string name="loc_fe006029e8e4" formatted="false">Источник сигнала найден. Остаётся сорвать запуск устройства.</string>
+    <string name="loc_f6439f6aed6b" formatted="false">Источник найден слишком поздно. Запуск уже начался, второй этап будет опаснее.</string>
+    <string name="loc_8759590717f7" formatted="false">Первая оборона противника сломлена. Бой продолжается во второй фазе.</string>
+    <string name="loc_ea9a51c11d83" formatted="false">The enemy is defeated. Their hold over the district is broken.</string>
+    <string name="loc_74831b62527f" formatted="false">The enemy withdrew but still controls the district. Only a full victory can liberate it.</string>
+    <string name="loc_9953f8d2c94c" formatted="false">The enemy held their position. The team could not liberate the district.</string>
+    <string name="loc_e154ad3d7c2f" formatted="false">The team completed its objective.</string>
+    <string name="loc_45a8e5ebe0fa" formatted="false">The team completed only part of its objective. The threat is not fully contained.</string>
+    <string name="loc_259ae9e22ebe" formatted="false">The team could not complete the objective. City services must continue the operation.</string>
+    <string name="loc_3fd0f427c289" formatted="false">Training patrol</string>
+    <string name="loc_9dfd80d41607" formatted="false">All requirements are met: no roll is needed. Choose any hero and send them on patrol.</string>
+    <string name="loc_2df53c3a882c" formatted="false">Training d20 check</string>
+    <string name="loc_19bcc9d4aa37" formatted="false">Might is short. Need 7+, chance 70%. This tutorial roll is guaranteed to succeed; later rolls are random.</string>
+    <string name="loc_b17a8d3e873c" formatted="false">Sand collapse</string>
+    <string name="loc_1e894391e1ad" formatted="false">Free the people trapped in a sand-filled walkway. Chronos cannot work in sand: choose other heroes.</string>
+    <string name="loc_9bd6053bd876" formatted="false">Panic at the exit</string>
+    <string name="loc_0acfd8d2c2d0" formatted="false">Calm people down and lead them out one by one</string>
+    <string name="loc_32ba6930c4ff" formatted="false">Find a safe route around</string>
+    <string name="loc_3bc8ac2c906c" formatted="false">A crowd blocks the passage. Choose a plan: one squad stat will be checked.</string>
+    <string name="loc_f78a9a18db33" formatted="false">Falling support</string>
+    <string name="loc_c9f23e797c52" formatted="false">Hold the support</string>
+    <string name="loc_2c22dfc2f6e8" formatted="false">Find the weak joint</string>
+    <string name="loc_e4e710d798e3" formatted="false">A support is falling across the exit. Invulnerability can hold it; Intellect can reveal another solution.</string>
+    <string name="loc_8baaa9b435a4" formatted="false">Aura: -0.5 Intellect; electricity suppresses it</string>
+    <string name="loc_166e283530ab" formatted="false">One phase. One dilemma. The aura reduces Intellect by 0.5, but Volt\'s electricity suppresses it.</string>
+    <string name="loc_fde8d8eb1e83" formatted="false">This district is available in the full game</string>
+    <string name="loc_f591c747ddef" formatted="false">Sentinel Zero will appear on day three</string>
+    <string name="loc_98e4458481a1" formatted="false">Choose three or four heroes</string>
+    <string name="loc_2e2b38c2403b" formatted="false">Heal your heroes before the battle</string>
+    <string name="loc_fd4069dcb58f" formatted="false">Вернитесь на карту смены</string>
+    <string name="loc_77c5f5848914" formatted="false">Дождитесь возвращения всех участников отряда</string>
+    <string name="loc_269f8be74470" formatted="false">Для поединка должны быть готовы все 5 героев</string>
+    <string name="loc_8cdeb128bff7" formatted="false">Ассистент: Титан Рекс потерял контроль и травмировал %1$s. Пострадавший эвакуирован. Рекс просит прощения; оставшиеся продолжают операцию.</string>
+    <string name="loc_dbc821556314" formatted="false">На смену нужно выбрать от 1 до 5 героев</string>
+    <string name="loc_61990116c265" formatted="false">%1$s отказывается от выезда: усталость %2$s%. Герой отправлен отдыхать на 45 секунд. Остальной отряд не отправлен.</string>
+    <string name="loc_4b94108c7470" formatted="false">Герой вырвался из схватки</string>
+    <string name="loc_6e1276cb7d06" formatted="false">Схватка: %1$s</string>
+    <string name="loc_a0879cd588bf" formatted="false">Отряд удерживает противника. Исходный вызов ждёт замену.</string>
+    <string name="loc_b23f81abf560" formatted="false">%1$s: перехвачен весь отряд — %2$s. На карте появилась отдельная схватка. Все участники заняты на 45 секунд. Исходный вызов доступен: отправьте другой отряд.</string>
+    <string name="loc_63d95bc6b503" formatted="false">Петля Времени</string>
+    <string name="loc_e222b79c16a3" formatted="false">Характеристики героев: %1$s очк. развития</string>
+    <string name="loc_be824a49f7e4" formatted="false">Способности героев: %1$s очк. перков</string>
+    <string name="loc_6616a3988250" formatted="false">Можно нанять героев: %1$s</string>
+    <string name="loc_2831ca7fc247" formatted="false">Доступны улучшения отделов: %1$s</string>
+    <string name="loc_c971a42af0aa" formatted="false">Можно повысить уровень штаб-квартиры</string>
+    <string name="loc_040ea2f869ae" formatted="false">Можно вылечить травмированных героев</string>
+    <string name="loc_0ac378fa8a41" formatted="false">Доступно снятие стресса</string>
+    <string name="loc_f018b74f3872" formatted="false">Агентство: бонусы характеристик учтены • Связь +%1$s</string>
+    <string name="loc_f2c96959632b" formatted="false">По каждой характеристике работает лучший показатель в отряде</string>
+    <string name="loc_f4ce58605a76" formatted="false">Отряд T: %1$s • Требование R: %2$s</string>
+    <string name="loc_b34ba3bbcf6c" formatted="false">Характеристики: %1$s • Численность: +%2$s • Лидер: +%3$s</string>
+    <string name="loc_101188f281a6" formatted="false">Синергия: %1$s • Телепатия: +%2$s</string>
+    <string name="loc_3b03f7d63094" formatted="false">Стресс: −%1$s • Усталость: −%2$s • Контрсила: +%3$s • Способность: +%4$s</string>
+    <string name="loc_0e1c6c008561" formatted="false">Помеха: ключевой стат закрыт менее чем наполовину</string>
+    <string name="loc_8ba2cf048566" formatted="false">Помеха: конфликт темпераментов</string>
+    <string name="loc_7b17d8b2850f" formatted="false">Помеха: неудачная дилемма</string>
+    <string name="loc_5de3c07574c7" formatted="false">Помеха: крайняя усталость</string>
+    <string name="loc_5b8637e24fc1" formatted="false">Преимущество и помеха взаимно погашены</string>
+    <string name="loc_0eb2e37277a0" formatted="false">Tutorial roll: the result is fixed</string>
+    <string name="loc_35f11a8d7607" formatted="false">Лучший герой: %1$s • Модификатор: %2$s</string>
+    <string name="loc_5a6edd3006fe" formatted="false">Все герои уже в агентстве. Деньги не списаны.</string>
+    <string name="loc_045db5d7962e" formatted="false">Показаны все оставшиеся кандидаты — бесплатно.</string>
+    <string name="loc_fed5fe87262d" formatted="false">Недостаточно денег: требуется $%1$s.</string>
+    <string name="loc_3cf65dd1ede1" formatted="false">Лучшие по выбранному стату уже в предложении. Деньги не списаны.</string>
+    <string name="loc_a10953862ede" formatted="false">Целевой поиск выполнен. Расход $300.</string>
+    <string name="loc_8d14caf5c028" formatted="false">Новый набор кандидатов. Расход $100.</string>
+    <string name="loc_acb53c75fd6f" formatted="false">Для элитного поиска нужно $500.</string>
+    <string name="loc_201863431a1f" formatted="false">Все легенды уже в агентстве. Деньги не списаны.</string>
+    <string name="loc_84922449351a" formatted="false">Легенды уже открыты элитным поиском. Деньги не списаны.</string>
+    <string name="loc_375c7adf9afe" formatted="false">Элитный поиск: легенды доступны для найма. Расход $500.</string>
+    <string name="loc_392493d236cd" formatted="false">Кандидат отсутствует в текущем предложении.</string>
+    <string name="loc_72d2d7780169" formatted="false">Штаб заполнен. Сначала расширьте ростер.</string>
+    <string name="loc_e88bbea75304" formatted="false">Найм недоступен: проверьте баланс.</string>
+    <string name="loc_8451b33b7e86" formatted="false">Герой принят. Зарплаты: $%1$s в день.</string>
+    <string name="loc_f8890c7175fa" formatted="false">Квартальные терминалы передают записи в один наблюдательный узел.</string>
+    <string name="loc_06a0604bcc4a" formatted="false">Дроны контролёра связаны общей сетью. Кибервзлом или электричество нарушат её работу.</string>
+    <string name="loc_feb629c97891" formatted="false">Найден серый узел в Нулевом квартале. Вход открывает путь к Смотрителю Ноль.</string>
+    <string name="loc_c6e95f4a92a1" formatted="false">В доках пропадают цепи и детали судовых механизмов. След ведёт к старому сухому доку.</string>
+    <string name="loc_f94520696f0f" formatted="false">Экзоскелет противника использует магнитные лебёдки. Подойдут электричество и кибервзлом.</string>
+    <string name="loc_6fa170126f56" formatted="false">Расписание портовых кранов расшифровано. Адмирал Ржавчина появится в сухом доке.</string>
+    <string name="loc_ea23b4e627bb" formatted="false">Свидетели описывают разных подозреваемых в одной и той же неоновой маске.</string>
+    <string name="loc_f8fe03979e2e" formatted="false">Иллюзии зависят от света и связи. Часть отражений не отбрасывает правильную тень.</string>
+    <string name="loc_da57c58d220d" formatted="false">Найден настоящий маршрут хозяйки Неон-стрит. Можно выйти на Неон-Мираж.</string>
+    <string name="loc_217ad151044e" formatted="false">Из цехов Котла вывозят заготовки с эмблемой разорванного круга.</string>
+    <string name="loc_0521cb5ed7ce" formatted="false">В промышленном комплексе накапливается жар. Нужна команда для работы под давлением.</string>
+    <string name="loc_8393ba44cd86" formatted="false">Установлено время переплавки. Горн будет у центральной печи.</string>
+    <string name="loc_de4769098065" formatted="false">Подставные фирмы скупают кварталы Корп-Плазы через одинаковые договоры.</string>
+    <string name="loc_830c7335b842" formatted="false">В документах скрыты псионические команды. Обычные переговоры здесь опасны.</string>
+    <string name="loc_b1b6177cc753" formatted="false">Разобран последний контракт. Найден кабинет и защищённый маршрут Канцлера Векса.</string>
+    <string name="loc_3a24c488d754" formatted="false">В Био-Эдеме обнаружены корни, повторяющие контур подземных коммуникаций.</string>
+    <string name="loc_a059ff79fc17" formatted="false">Споры передают сигналы между очагами. Для входа понадобится защита команды.</string>
+    <string name="loc_041f8ba2770f" formatted="false">Найдено центральное споровое гнездо. След ведёт к Матроне Спор.</string>
+    <string name="loc_b026d4a38446" formatted="false">В Вест-Хайтс люди слышат команды, но записи содержат лишь тишину.</string>
+    <string name="loc_995e634264e5" formatted="false">Сигнал подавления идёт от резонансных колец. Бой потребует устойчивой координации.</string>
+    <string name="loc_56a4ca2655f0" formatted="false">Найден изолированный зал Архонта Глушителя. Частота доступа расшифрована.</string>
+    <string name="loc_d456423ec329" formatted="false">У Шпиля обнаружены обломки, зависшие над землёй без видимой опоры.</string>
+    <string name="loc_c3da5fe0982e" formatted="false">Гравитационные импульсы идут волнами. Тяжёлая команда может потерять манёвренность.</string>
+    <string name="loc_62173fdac013" formatted="false">Вычислено окно между импульсами. Можно добраться до Барона Обрыва.</string>
+    <string name="loc_fa061ee5c0b0" formatted="false">Приказы всем ячейкам Лиги сходятся к одному зашифрованному источнику.</string>
+    <string name="loc_df385c8518c3" formatted="false">Символ разорванного круга оказался частью протокола Пустоты, а не просто эмблемой.</string>
+    <string name="loc_745cc9a06b8e" formatted="false">Раскрыт последний канал связи. Путь к Императору Ноксу открыт.</string>
+    <string name="loc_d52cfb2c8eb0" formatted="false">Босс уже побеждён</string>
+    <string name="loc_65b74c22a98f" formatted="false">Пройдите одну полную штрафную смену. Досрочное завершение не снимает блокировку.</string>
+    <string name="loc_00694aa764f4" formatted="false">Сначала освободите район «%1$s»</string>
+    <string name="loc_8d8e8c174b3b" formatted="false">Requires %1$s REP. Current: %2$s REP.</string>
+    <string name="loc_64dd6f80b6da" formatted="false">Текущий контракт завершён</string>
+    <string name="loc_c9f8c7afe43f" formatted="false">Выберите всех 5 героев в команде</string>
+    <string name="loc_b75116706272" formatted="false">Нужно нанять и выбрать пятерых героев</string>
+    <string name="loc_9f0097ac5f34" formatted="false">Вылечите травмированных героев выбранной пятёрки</string>
+    <string name="loc_0917ee7a0e27" formatted="false">Слабость одного из выбранных героев несовместима с условиями этого босса. Откройте описание и замените героя.</string>
+    <string name="loc_f66535ac72ea" formatted="false">Тренировочный зал</string>
+    <string name="loc_5db9eb8a8901" formatted="false">Физические задания и спасательные операции</string>
+    <string name="loc_8274a1881af5" formatted="false">Аналитический центр</string>
+    <string name="loc_f9029f9cbf30" formatted="false">Взлом, расследования и технические задачи</string>
+    <string name="loc_23c459192a18" formatted="false">Школа переговоров</string>
+    <string name="loc_3bb7fc9f1947" formatted="false">Дипломатия и дополнительная оплата вызовов</string>
+    <string name="loc_ecec16d08e54" formatted="false">Транспортный отдел</string>
+    <string name="loc_a1c7c43f9b02" formatted="false">Ловкость и быстрый путь к месту вызова</string>
+    <string name="loc_030aa45f281c" formatted="false">Тактическая связь</string>
+    <string name="loc_726289093c7c" formatted="false">Помощь в сложных проверках и защита города</string>
+    <string name="loc_580b47d7e195" formatted="false">СВЯЗЬ</string>
+    <string name="loc_269db1ebff28" formatted="false">Центр восстановления</string>
+    <string name="loc_ee920f8b1bdf" formatted="false">Меньше усталости и быстрее отдых</string>
+    <string name="loc_fc9b663b23d8" formatted="false">ОТДЫХ</string>
+    <string name="loc_f1db1d6834b6" formatted="false">Тренировочный зал и восстановление I • до 6 мест</string>
+    <string name="loc_ba55956560d8" formatted="false">Аналитика и переговоры • базовые отделы до II • до 9 мест</string>
+    <string name="loc_6cc2f5d1342e" formatted="false">Транспорт • аналитика и переговоры до II • до 12 мест</string>
+    <string name="loc_36a9ed7c24d5" formatted="false">Тактическая связь • физподготовка и восстановление до III • до 15 мест</string>
+    <string name="loc_56447898b05b" formatted="false">Все отделы до III • аптечки за $50</string>
+    <string name="loc_43983abc9438" formatted="false">Не улучшено</string>
+    <string name="loc_6c5a86ee3a35" formatted="false">+%1$s к Силе и Стойкости каждого героя</string>
+    <string name="loc_ca823d95018d" formatted="false">+%1$s к Интеллекту каждого героя</string>
+    <string name="loc_f3886281b3d9" formatted="false">+%1$s к Харизме • +%2$s% оплаты вызовов</string>
+    <string name="loc_3755ddaae6dd" formatted="false">+%1$s к Ловкости • путь короче на %2$s%</string>
+    <string name="loc_391ccff68de1" formatted="false">+%1$s к скрытой проверке • штраф городу меньше на %2$s%</string>
+    <string name="loc_8bd7dfbcf961" formatted="false">−%1$s усталости за этап • отдых быстрее на %2$s%</string>
+    <string name="loc_17ef60078c98" formatted="false">Пси-Сканер</string>
+    <string name="loc_fc7ce693578d" formatted="false">Автоматически выигрывает дилемму.</string>
+    <string name="loc_10d54cf581c2" formatted="false">Лимит Эгиды: три миссии за смену</string>
+    <string name="loc_098de379c8bb" formatted="false">Гранит не выходит на задания с погружением в воду</string>
+    <string name="loc_8e028ef3c3a9" formatted="false">Без электропитания костюм Кибер-Совы не работает</string>
+    <string name="loc_c66c6475243b" formatted="false">Sand and dirt incapacitate Chronos</string>
+    <string name="loc_04ce56468b35" formatted="false">Травма спины Арахнида: подъём тяжестей противопоказан</string>
+    <string name="loc_4febdd3a4bd5" formatted="false">Гроза: Люкс не может летать</string>
+    <string name="loc_54f03b6a82ad" formatted="false">Electrical fields: Lux cannot fly</string>
+    <string name="loc_35c0d8fda540" formatted="false">Мокрое покрытие: Вольт теряет сверхскорость</string>
+    <string name="loc_5aef7950483c" formatted="false">Затопление: Гранит не выходит на задание</string>
+    <string name="loc_fea68d382c51" formatted="false">Нет электричества: костюм Кибер-Совы отключён</string>
+    <string name="loc_43e1342e7456" formatted="false">Свинцовая защита: зрение Сирены не работает</string>
+    <string name="loc_2bf87ad50c16" formatted="false">Подъём тяжестей: Арахнид не допускается</string>
+    <string name="loc_258369acd1d8" formatted="false">Сверхлюди: Фантом уступает в силе</string>
+    <string name="loc_83c2db39209e" formatted="false">Атаки землёй: Хронос не допускается</string>
+    <string name="loc_a349dd49e87e" formatted="false">Скрытное проникновение: преимущество Арахнида и Шепота</string>
+    <string name="loc_8db148227c70" formatted="false">Дорабатываем последний вызов</string>
+    <string name="loc_09afecf634a4" formatted="false">Возвращаем команду</string>
+    <string name="loc_a93cef1bcd93" formatted="false">Новых вызовов не будет</string>
+    <string name="loc_48463445824d" formatted="false">Последние вызовы</string>
+    <string name="loc_3660863bfd46" formatted="false">Начало смены</string>
+    <string name="loc_f729cc3fa698" formatted="false">Середина смены</string>
+    <string name="loc_78bd6f2c6dd0" formatted="false">Скоро закрытие</string>
+    <string name="loc_b06a0803072a" formatted="false">Zero Quarter</string>
+    <string name="loc_ffcd6c38dd11" formatted="false">Доки</string>
+    <string name="loc_3a170f093cc9" formatted="false">Неон-стрит</string>
+    <string name="loc_3d99919c7743" formatted="false">Котёл</string>
+    <string name="loc_4b416082745e" formatted="false">Корп-Плаза</string>
+    <string name="loc_6f2cb7007405" formatted="false">Био-Эдем</string>
+    <string name="loc_86529aa18348" formatted="false">Вест-Хайтс</string>
+    <string name="loc_c0aa2beb5d3e" formatted="false">Шпиль</string>
+    <string name="loc_da62f7d7fc7c" formatted="false">Колизей</string>
+    <string name="loc_599d8324e1bc" formatted="false">Team %1$s/5</string>
+    <string name="loc_f9470214a039" formatted="false">Defeated %1$s/9</string>
+    <string name="loc_811835fe667a" formatted="false">Selected %1$s/5</string>
+    <string name="loc_f9261a34909d" formatted="false">ZERO QUARTER</string>
+    <string name="loc_4c8c4fdef188" formatted="false">Skeptic</string>
+    <string name="loc_3b53a1b16f0e" formatted="false">Leader</string>
+    <string name="loc_ea23133a5d3a" formatted="false">Loner</string>
+    <string name="loc_1c77e8b1dc9e" formatted="false">Berserker</string>
+    <string name="loc_18b078d2a294" formatted="false">PULSE DISCHARGE</string>
+    <string name="loc_3aff34017e75" formatted="false">STONE BASTION</string>
+    <string name="loc_7ac24b9034ba" formatted="false">PLAN IN THE SHADOWS</string>
+    <string name="loc_7ddacbb8e94c" formatted="false">TIME STOP</string>
+    <string name="loc_64e3b1affd4f" formatted="false">PULSE DISCHARGE (%1$s/%2$s PER SHIFT)</string>
+    <string name="loc_008763f4c213" formatted="false">Sand: Chronos loses consciousness</string>
+    <string name="loc_bf94b403310c" formatted="false">SQUAD NEEDED</string>
+    <string name="loc_18af7b7c7ec1" formatted="false">Start tutorial</string>
+</resources>

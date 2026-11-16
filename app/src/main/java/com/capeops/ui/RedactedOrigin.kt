@@ -1,6 +1,5 @@
 package com.capeops.ui
 import androidx.compose.runtime.Composable
-import androidx.compose.material3.Text
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.*
 import androidx.compose.ui.unit.sp
@@ -31,5 +30,5 @@ private val classified = mapOf(
   append(origin.substring(cursor))
  }
  Text("АРХИВ • ЧАСТИЧНО РАССЕКРЕЧЕНО",color=MutedInk,fontSize=9.sp)
- Text(text,color=Ink,fontSize=14.sp,lineHeight=21.sp)
+ androidx.compose.material3.Text(text,color=Ink,fontSize=14.sp,lineHeight=21.sp)
 }

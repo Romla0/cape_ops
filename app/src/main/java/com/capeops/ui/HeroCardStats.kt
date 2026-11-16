@@ -1,5 +1,5 @@
 package com.capeops.ui
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.*
 import com.capeops.engine.*
 import com.capeops.engine.model.*
 @Composable fun HeroCardStats(c: CampaignState,hero: Hero,onCampaign:(((CampaignState)->CampaignState)->Unit)?){
+ var resetting by remember(hero.id){mutableStateOf(false)}
  val labels=listOf("Сила","Ловкость","Интеллект","Харизма","Стойкость")
  Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(3.dp)){
   Text("ХАРАКТЕРИСТИКИ · очков: ${hero.statPoints}",color=Ink,fontSize=11.sp,fontWeight=FontWeight.Bold,modifier=Modifier.height(18.dp))
@@ -22,5 +23,7 @@ import com.capeops.engine.model.*
     Button(onClick={onCampaign?.invoke{BaseEngine.stat(it,hero.id,axis)}},enabled=available,modifier=Modifier.size(44.dp),shape=RoundedCornerShape(9.dp),contentPadding=PaddingValues(0.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1C9761),contentColor=Color.White,disabledContainerColor=Color(0xFF1C9761).copy(alpha=.22f),disabledContentColor=Ink.copy(alpha=.4f))){Text("+",fontSize=25.sp)}
    }
   }
+  if(onCampaign!=null)OutlinedButton(onClick={resetting=true},enabled=RespecEngine.spent(hero)>0 && c.cash>=RespecEngine.price(hero),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(10.dp)){Text("Перераспределить · $${RespecEngine.price(hero)}",color=Ink,fontSize=12.sp)}
  }
+ if(resetting)AlertDialog(onDismissRequest={resetting=false},title={Text("Перераспределить героя?")},text={Text("Уровень и опыт сохранятся. Потраченные очки характеристик и навыков вернутся. Стоимость: $${RespecEngine.price(hero)}.")},confirmButton={TextButton(onClick={onCampaign?.invoke{RespecEngine.reset(it,hero.id)};resetting=false}){Text("СБРОСИТЬ ЗА ДЕНЬГИ")}},dismissButton={TextButton(onClick={resetting=false}){Text("ОТМЕНА")}})
 }

@@ -28,8 +28,8 @@ object EventStories {
  fun description(m: Mission,outcome: DiceOutcome): String {
   val success=outcome in setOf(DiceOutcome.SUCCESS,DiceOutcome.CRITICAL_SUCCESS)
   val partial=outcome==DiceOutcome.PARTIAL_SUCCESS
-  if(m.config.boss!=null)return if(success)if(m.stage==1)"Первая оборона противника сломлена. Бой продолжается во второй фазе."else"Противник побеждён. Его влияние на район сломлено."else if(partial)"Противник отступил, но сохранил контроль над районом. Для освобождения нужна полная победа."else"Противник удержал позиции. Команда не смогла освободить район."
-  val story=get(m)?:return if(success)"Команда выполнила поставленную задачу."else if(partial)"Команда выполнила только часть задачи. Угроза полностью не устранена."else"Команда не выполнила задачу. Городским службам потребуется продолжить операцию."
+  if(m.config.boss!=null)return if(success)if(m.stage==1)"Первая оборона противника сломлена. Бой продолжается во второй фазе." else "Противник побеждён. Его влияние на район сломлено." else  if(partial)"Противник отступил, но сохранил контроль над районом. Для освобождения нужна полная победа." else "Противник удержал позиции. Команда не смогла освободить район."
+  val story=get(m)?:return if(success)"Команда выполнила поставленную задачу." else  if(partial)"Команда выполнила только часть задачи. Угроза полностью не устранена." else "Команда не выполнила задачу. Городским службам потребуется продолжить операцию."
   return if(m.stage==1 && m.config.chain!=null && success && story.phaseSuccess.isNotEmpty())story.phaseSuccess else if(m.stage==1 && m.config.chain!=null && partial && story.phasePartial.isNotEmpty())story.phasePartial else if(success)story.success else if(partial)story.partial else story.failure
  }
 }

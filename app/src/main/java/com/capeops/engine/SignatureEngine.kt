@@ -13,7 +13,7 @@ object SignatureEngine {
             SignatureKind.TELEPORT->m.state==MissionState.EN_ROUTE
             SignatureKind.PSI_SCAN->s.pendingDilemma==m.config.id
             SignatureKind.SHADOW_DOUBLE->m.squad.size==1 && m.state in setOf(MissionState.EN_ROUTE,MissionState.EXECUTING,MissionState.STAGE2_WAIT)
-            SignatureKind.TIME_LOOP->!m.config.powers.rewindArmed && m.state in setOf(MissionState.EN_ROUTE,MissionState.EXECUTING,MissionState.STAGE2_WAIT)
+            SignatureKind.TIME_LOOP->!(s.isDemo && m.config.boss!=null && !m.dilemmaChecked) && !m.config.powers.rewindArmed && m.state in setOf(MissionState.EN_ROUTE,MissionState.EXECUTING,MissionState.STAGE2_WAIT)
             else->m.state in setOf(MissionState.EN_ROUTE,MissionState.EXECUTING,MissionState.STAGE2_WAIT)
         }
     }

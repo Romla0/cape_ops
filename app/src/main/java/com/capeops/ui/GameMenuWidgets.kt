@@ -21,7 +21,7 @@ import com.capeops.data.VoidLeague
  val c=u.campaign;val live=u.shift?.takeIf{!it.finished}
  val cash=live?.cash?:c.cash;val rep=live?.reputation?:c.reputation
  Row(Modifier.fillMaxWidth().background(Bg).padding(horizontal=12.dp,vertical=10.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-  listOf(Triple("ДЕНЬГИ",(if(cash<0)"−"else"")+"$"+kotlin.math.abs(cash.toLong()),if(cash<0)Red else Paper),Triple("РЕПУТАЦИЯ","$rep REP",Cyan)).forEachIndexed{index,(label,value,color)->
+  listOf(Triple("ДЕНЬГИ",(if(cash<0)"−" else "")+"$"+kotlin.math.abs(cash.toLong()),if(cash<0)Red else Paper),Triple("РЕПУТАЦИЯ","$rep REP",Cyan)).forEachIndexed{index,(label,value,color)->
    Column(Modifier.weight(1f).heightIn(min=48.dp).clip(RoundedCornerShape(10.dp)).clickable{currency=index},horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)){
     Text(label,color=PaperDark,fontSize=9.sp,letterSpacing=.5.sp,maxLines=1)
     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
@@ -83,11 +83,11 @@ import com.capeops.data.VoidLeague
  val next=CityZone.entries.firstOrNull{it !in c.defeatedDistrictBosses}
  Surface(onClick=onClick,modifier=modifier.fillMaxWidth(),shape=RoundedCornerShape(13.dp),color=Color(0xFF182735),border=BorderStroke(1.dp,Purple.copy(alpha=.35f))){
   Column(Modifier.padding(10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-   SystemArtImage(if(revealed)"villains"else"villains_dark",if(revealed)"Лига Пустоты: доступ открыт"else"Лига Пустоты: доступ закрыт")
+   if(c.isDemo)BossPortrait("league_sentinel_zero","Смотритель Ноль",revealed,Modifier.fillMaxWidth().height(150.dp))else SystemArtImage(if(revealed)"villains" else "villains_dark",if(revealed)"Лига Пустоты: доступ открыт" else "Лига Пустоты: доступ закрыт")
    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
      Text("ЛИГА ПУСТОТЫ",fontFamily=condensedFont(),color=Paper,fontSize=19.sp,fontWeight=FontWeight.Bold)
-     Text("Побеждено ${c.defeatedDistrictBosses.size}/9"+if(next!=null)" · Разведданные ${BossIntel.count(c,next)}/3"else" · Все досье раскрыты",color=PaperDark,fontSize=12.sp)
+     Text("Побеждено ${c.defeatedDistrictBosses.size}/${if(c.isDemo)1 else 9}"+if(next!=null)" · Разведданные ${BossIntel.count(c,next)}/3" else " · Все досье раскрыты",color=PaperDark,fontSize=12.sp)
     }
     Text("›",color=Purple,fontSize=30.sp)
    }

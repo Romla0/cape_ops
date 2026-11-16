@@ -1,9 +1,10 @@
 plugins { id("org.jetbrains.kotlin.plugin.serialization"); id("com.android.application"); id("org.jetbrains.kotlin.android"); id("org.jetbrains.kotlin.plugin.compose") }
-val cheatsEnabled = providers.gradleProperty("enableCheats").map { it.toBooleanStrict() }.orElse(true)
+val demoEnabled = providers.gradleProperty("demo").map { it.toBooleanStrict() }.orElse(false)
+val cheatsEnabled = providers.gradleProperty("enableCheats").map { it.toBooleanStrict() }.orElse(!demoEnabled.get())
 android {
  namespace = "com.capeops"
  compileSdk = 36
- defaultConfig { applicationId = "com.capeops"; minSdk = 26; targetSdk = 36; versionCode = 37; versionName = "2.7.3"; buildConfigField("boolean", "ENABLE_CHEATS", cheatsEnabled.get().toString()); testInstrumentationRunner = "com.capeops.DebugGestureInstrumentation" }
+ defaultConfig { applicationId = "com.capeops"; minSdk = 26; targetSdk = 36; versionCode = 38; versionName = if(demoEnabled.get())"0.8-demo" else "2.8.0"; if(demoEnabled.get())applicationIdSuffix = ".demo"; resValue("string", "app_name", if(demoEnabled.get())"CAPE OPS Demo" else "CAPE OPS"); buildConfigField("boolean", "IS_DEMO", demoEnabled.get().toString()); buildConfigField("boolean", "ENABLE_CHEATS", cheatsEnabled.get().toString()); testInstrumentationRunner = "com.capeops.DebugGestureInstrumentation" }
  buildFeatures { compose = true; buildConfig = true }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }

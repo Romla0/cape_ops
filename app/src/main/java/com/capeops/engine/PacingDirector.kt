@@ -7,6 +7,7 @@ object PacingDirector {
  fun duration(day: Int)=when(day){1->90.0;2->105.0;else->120.0}
  fun quota(day: Int)=when{day==1->4;day==2->5;day<7->6;else->7}
  fun plan(c: CampaignState,heroes: List<Hero>): ShiftPlan {
+  if(c.isDemo)return DemoRules.plan(c)
   if(BossFlow.enraged(c))return ShiftPlan(120.0,100.0,emptyList())
   val duration=duration(c.day);val intake=duration-20.0;val count=quota(c.day)
   val tiers=when{c.day==1->setOf("D");CityProgress.unlocked(c).size<3->setOf("D","C");CityProgress.unlocked(c).size<6->setOf("C","B");else->setOf("B","A")}

@@ -7,7 +7,7 @@ import kotlin.random.Random
 data class MarketRefresh(val campaign: CampaignState,val offers: List<String>,val seed: Int,val note: String)
 
 object MarketEngine {
-    fun available(c: CampaignState)=SeedDatabase.heroes.filter{h->c.roster.none{it.id==h.id} && (h.rarity.ordinal<Rarity.LEGENDARY.ordinal || c.reputation>=120 || c.eliteMarketUnlocked)}
+    fun available(c: CampaignState)=DemoRules.heroPool(c).filter{h->c.roster.none{it.id==h.id} && (h.rarity.ordinal<Rarity.LEGENDARY.ordinal || c.reputation>=120 || c.eliteMarketUnlocked)}
 
     fun refresh(c: CampaignState,offers: List<String>,seed: Int,reroll: Boolean=false,axis: StatAxis?=null): MarketRefresh {
         val pool=available(c)

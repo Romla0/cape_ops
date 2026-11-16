@@ -39,6 +39,7 @@ import kotlin.math.roundToInt
                         modifier=Modifier.fillMaxWidth().clickable(enabled=!check.locked){onChoice(i)}){
                         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
                             Text((if(check.locked)"🔒 " else "")+c.title,color=if(check.locked)Red else if(recommended)Green else Ink,fontSize=14.sp,lineHeight=17.sp)
+                            c.axis?.let{axis->Text("${axis.label()}: ${decimal(dice?.first?.team?.get(axis)?:check.statValue?:0.0)} / ${decimal(c.threshold)}",color=Ink,fontSize=12.sp)}
                             if(check.locked){
                                 Text("Стресс / Берсерк: мирный или тактический выбор заблокирован",color=Red,fontSize=11.sp,lineHeight=14.sp)
                             }else{

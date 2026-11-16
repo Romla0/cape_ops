@@ -23,15 +23,15 @@ import com.capeops.engine.model.*
  val actions=listOf("давит с фланга, отвлекая противника","проверяет защиту короткой атакой","прикрывает напарников и меняет позицию","ищет уязвимый узел защиты","готовит следующий заход")
  val art=eventArtResource(m)
  Box(Modifier.fillMaxWidth().height(210.dp).background(Bg,RoundedCornerShape(14.dp))){
-  if(art!=0)Image(gameArtPainter(art),boss.villain.name,Modifier.fillMaxSize().graphicsLayer{translationX=shake},contentScale=androidx.compose.ui.layout.ContentScale.Crop)
+  if(art!=0)Image(gameArtPainter(art),boss.villain.name,Modifier.fillMaxSize().graphicsLayer{translationX=shake},contentScale=androidx.compose.ui.layout.ContentScale.Fit)
   else BossPortrait(boss.villain.id,boss.villain.name,true,Modifier.fillMaxSize().graphicsLayer{translationX=shake})
-  Text(if(m.stage==1)"ПРОРЫВ ОБОРОНЫ"else"НОВАЯ ФАЗА · ПОСЛЕДНИЙ РУБЕЖ",color=Paper,fontSize=12.sp,fontWeight=FontWeight.Bold,modifier=Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Bg.copy(alpha=.86f)).padding(10.dp))
+  Text(if(m.stage==1)"ПРОРЫВ ОБОРОНЫ" else "НОВАЯ ФАЗА · ПОСЛЕДНИЙ РУБЕЖ",color=Paper,fontSize=12.sp,fontWeight=FontWeight.Bold,modifier=Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Bg.copy(alpha=.86f)).padding(10.dp))
  }
  LinearProgressIndicator(progress={(elapsed/cfg.execution).toFloat().coerceIn(0f,1f)},color=if(m.stage==2)Amber else Cyan,trackColor=Bg,modifier=Modifier.fillMaxWidth().height(4.dp))
  Text("ХОД СХВАТКИ",color=PaperDark,fontSize=11.sp,fontWeight=FontWeight.Bold)
  Column(Modifier.fillMaxWidth().background(Bg,RoundedCornerShape(12.dp)).padding(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
   ((beat-2).coerceAtLeast(0)..beat).forEach{i->
-   val text=if(i%3==2)responses[zone.ordinal]else if(crew.isEmpty())"Команда удерживает позиции."else "${crew[i%crew.size].name} ${actions[(i+m.stage-1)%actions.size]}."
+   val text=if(i%3==2)responses[zone.ordinal]else if(crew.isEmpty())"Команда удерживает позиции." else  "${crew[i%crew.size].name} ${actions[(i+m.stage-1)%actions.size]}."
    Text(text,color=if(i==beat)Paper else PaperDark.copy(alpha=.7f),fontSize=14.sp,lineHeight=19.sp,fontWeight=if(i==beat)FontWeight.Bold else FontWeight.Normal)
   }
  }

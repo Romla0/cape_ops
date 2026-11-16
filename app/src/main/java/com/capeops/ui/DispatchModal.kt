@@ -56,6 +56,7 @@ import com.capeops.engine.model.*
  var selected by remember(m.config.id){mutableStateOf(m.squad.filter{id->s.heroes.any{it.id==id && HeroStatus.INJURED !in it.statuses}})}
  var showMath by remember{mutableStateOf(false)}
  var axisInfo by remember{mutableStateOf<StatAxis?>(null)}
+ LaunchedEffect(s.heroes.map{it.id to it.deployment}){selected=selected.filter{id->id in m.squad || s.heroes.any{it.id==id && HeroRules.deployable(it)}}}
  val squad=s.heroes.filter{it.id in selected}
  val previewSquad=DispatchAdvice.squad(s,m,selected)
  val config=ShiftSimulator.config(m)
@@ -64,6 +65,7 @@ import com.capeops.engine.model.*
  val team=dice?.team?:radar?.team?:Stats.all(0.0)
  val editable=m.state in listOf(MissionState.WAITING,MissionState.STAGE2_WAIT)
  fun toggle(h: Hero){
+  if(h.id in selected && h.id !in m.squad){selected=selected-h.id;return}
   if(HeroStatus.INJURED in h.statuses){notice="${h.name}: травма. Перед следующей сменой вылечите героя или оставьте его в резерве на полную смену.";return}
   HeroMissionRules.blocked(h,m.config)?.let{notice=it;return}
   if(h.id in m.squad)return
@@ -89,6 +91,7 @@ import com.capeops.engine.model.*
     Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
      val scene: @Composable (Modifier)->Unit={mod->MissionPanel("01 / СВОДКА С МЕСТА",mod){
       MissionSceneBanner(m,squad=squad)
+      if(s.isDemo && config.id.startsWith("tutorial_"))Text(if(config.id=="tutorial_01")"Все требования закрыты → миссия пройдёт без броска" else "Не хватает одной характеристики. Учебная проверка: нужно 7+, шанс 70%.",color=Cyan,fontSize=14.sp)
       config.intelTarget?.let{Text("РАЗВЕДКА ЛИГИ · фрагмент досье: ${com.capeops.data.VoidLeague.get(it).villain.name}",color=Purple,fontSize=12.sp)}
       Text(config.briefing.ifEmpty{config.title},color=Paper,fontSize=12.sp,lineHeight=17.sp)
       Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text("Оплата $${config.cash} • ${config.reputation} REP",color=Green,fontSize=11.sp);Text("Провал: −${config.safetyFail.toInt()} п.п.",color=Red,fontSize=10.sp)}
@@ -97,13 +100,14 @@ import com.capeops.engine.model.*
      val graph: @Composable (Modifier)->Unit={mod->MissionPanel("02 / ПОДБОР ОТРЯДА",mod,action={IconButton(onClick={showMath=true},modifier=Modifier.size(30.dp).semantics{contentDescription="Как считается бросок"}){Text("ⓘ",color=Cyan,fontSize=23.sp)}}){
       Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
        Text(dice?.let{if(it.guaranteed)"Требования выполнены" else "Есть риск"}?:"Выберите героев",color=Amber,fontSize=14.sp,fontWeight=FontWeight.Bold)
-       Text("Шанс ${dice?.percentText?:radar?.percent?.toString()?:"0"}%",color=Cyan,fontSize=14.sp,fontWeight=FontWeight.Bold)
+       Text(if(s.isDemo && dice!=null && !dice.guaranteed)"Нужно ${dice.needed}+ · ${dice.percentText}%"else"Шанс ${dice?.percentText?:radar?.percent?.toString()?:"0"}%",color=Cyan,fontSize=14.sp,fontWeight=FontWeight.Bold)
       }
       DualRadarChart(config.requirements,team,null,config.critical,Modifier.fillMaxWidth().height(if(wide)260.dp else 286.dp),onAxisTap={axisInfo=it})
       Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text("━ ТРЕБОВАНИЯ",color=Amber,fontSize=9.sp);Text("━ ОТРЯД",color=Cyan,fontSize=9.sp)}
       SquadSlotsRow(squad,config.maxSlots,s.pairs,{id->if(editable && id !in m.squad)selected=selected-id},s.rulesVersion<3 && config.powers.shadowBonus>0,showSynergy=false,config=config)
       val arrivals=squad.filter{it.id !in m.squad}
       if(squad.isNotEmpty())Text(if(!editable)m.state.label()+" • "+clock(m.remaining) else if(arrivals.isEmpty())"Отряд на месте" else "В пути: ${clock(TravelMath.duration(arrivals,config.district,s.hq,s.dispatcher,config,s.agencyLevels))}",color=PaperDark,fontSize=10.sp)
+      if(previewSquad.size>1 && previewSquad.any{candidate->DiceMath.forecast(previewSquad.filter{it.id!=candidate.id},config,s.pairs,s.hq,agency=s.agencyLevels).guaranteed})Text("Отряда больше, чем нужно: один из героев может остаться на следующий вызов.",color=Amber,fontSize=12.sp)
       if(squad.size>1 && squad.any{it.id=="hero_titan_rex"})Text("Особый риск отряда • подробности ⓘ",color=Amber,fontSize=10.sp)
      }}
      if(wide)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.Top){scene(Modifier.weight(1f));graph(Modifier.weight(1.4f))}
@@ -111,7 +115,7 @@ import com.capeops.engine.model.*
      if(m.squad.isNotEmpty())Column(Modifier.fillMaxWidth().background(Panel).padding(10.dp)){SignatureControls(s,m,onSignature)}
     }
     Row(Modifier.fillMaxWidth().height(if(wide)87.dp else 112.dp),horizontalArrangement=Arrangement.spacedBy(5.dp),verticalAlignment=Alignment.Top){
-     repeat(5){i->val h=s.heroes.getOrNull(i)
+     repeat(if(s.isDemo)4 else 5){i->val h=s.heroes.getOrNull(i)
       Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)){
        if(h==null){Box(Modifier.size(48.dp).border(1.dp,Frame.copy(alpha=.35f),androidx.compose.foundation.shape.CircleShape));return@Column}
        val ready=HeroRules.deployable(h);val picked=h.id in selected

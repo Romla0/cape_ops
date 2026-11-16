@@ -34,7 +34,7 @@ import com.capeops.engine.model.*
   Box(Modifier.fillMaxWidth().height(if(u.screen=="menu")66.dp else 54.dp).background(if(enabled)Color(0xFF035940)else Panel,RoundedCornerShape(13.dp)).padding(bottom=if(pressed)1.dp else 5.dp)){
    Button(onClick={if(ended){vm.newGame(Mode.CONTRACT);vm.screen("morning")}else if(restDay)vm.recoverTeam()else vm.playGame()},enabled=enabled,interactionSource=interaction,shape=RoundedCornerShape(12.dp),colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent,disabledContainerColor=Panel,contentColor=Color(0xFF042D22)),contentPadding=PaddingValues(0.dp),modifier=Modifier.fillMaxSize()){
     Box(Modifier.fillMaxSize().background(if(enabled)Brush.verticalGradient(listOf(Color(0xFF32E6AC),Color(0xFF00AE7D)))else Brush.verticalGradient(listOf(Panel,Panel))).border(1.dp,if(enabled)Color(0xFF7AF1CA).copy(alpha=.5f)else Color.Transparent,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){
-     Text(if(restDay)"ДЕНЬ ВОССТАНОВЛЕНИЯ"else if(ended)"НОВАЯ ИГРА"else if(enabled)"▶  ИГРАТЬ"else"ВЫБЕРИТЕ КОМАНДУ",fontFamily=condensedFont(),fontSize=if(u.screen=="menu")23.sp else 18.sp,fontWeight=FontWeight.Bold)
+     Text(if(restDay)"ДЕНЬ ВОССТАНОВЛЕНИЯ" else  if(ended)"НОВАЯ ИГРА" else  if(enabled)"▶  ИГРАТЬ" else "ВЫБЕРИТЕ КОМАНДУ",fontFamily=condensedFont(),fontSize=if(u.screen=="menu")23.sp else 18.sp,fontWeight=FontWeight.Bold)
     }
    }
   }
@@ -75,10 +75,10 @@ import com.capeops.engine.model.*
    }
    Surface(color=Panel,shape=RoundedCornerShape(14.dp)){
     Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-     Text("АПТЕЧКИ · ${c.medkits} шт.",color=Green,fontSize=18.sp,fontWeight=FontWeight.Bold)
+     Text("АПТЕЧКИ · ${c.medkits}/3",color=Green,fontSize=18.sp,fontWeight=FontWeight.Bold)
      AgencyArtPanel("medkits","Аптечки")
      Text("Одна аптечка снимает травму одного героя. Применение — в разделе «Команда» или досье.",color=PaperDark,fontSize=13.sp,lineHeight=19.sp)
-     Button(onClick={vm.campaign{MedicineEngine.buy(it)}},enabled=!running && c.cash>=MedicineEngine.price(c),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(10.dp)){Text("Купить аптечку · $${MedicineEngine.price(c)}")}
+     Button(onClick={vm.campaign{MedicineEngine.buy(it)}},enabled=!running && c.medkits<3 && c.cash>=MedicineEngine.price(c),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(10.dp)){Text("Купить аптечку · $${MedicineEngine.price(c)}")}
     }
    }
    Surface(color=Panel,shape=RoundedCornerShape(16.dp)){

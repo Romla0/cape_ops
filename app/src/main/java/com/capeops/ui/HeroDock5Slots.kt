@@ -19,7 +19,7 @@ import com.capeops.engine.AgencyEngine
 import com.capeops.engine.model.*
 import kotlinx.coroutines.delay
 
-private fun actionSpeech(h: Hero,variant: Int=0)=if(h.intercepted)"Меня перехватили!"else when(h.deployment){
+private fun actionSpeech(h: Hero,variant: Int=0)=if(h.intercepted)"Меня перехватили!" else  when(h.deployment){
  DeploymentState.RETURNING->listOf("Возвращаюсь!","Еду на базу.","Держу курс на штаб.","Скоро буду дома.","Обратный маршрут принят.")[variant.mod(5)]
  DeploymentState.EN_ROUTE->listOf("Уже в пути!","Вызов принят. Выдвигаюсь.","Направляюсь к цели.","Маршрут вижу. Поехали!","На связи. Иду на вызов.")[variant.mod(5)]
  DeploymentState.EXECUTING->"На месте."
@@ -27,7 +27,7 @@ private fun actionSpeech(h: Hero,variant: Int=0)=if(h.intercepted)"Меня пе
  DeploymentState.READY->"Снова готов!"
  DeploymentState.BENCHED->"Нужна помощь."
 }
-@Composable fun HeroDock5Slots(heroes: List<Hero>,onRest:(String)->Unit,modifier:Modifier=Modifier,onInspect:(String)->Unit={},agency: Map<String,Int> = emptyMap(),compact: Boolean=false){
+@Composable fun HeroDock5Slots(heroes: List<Hero>,onRest:(String)->Unit,modifier:Modifier=Modifier,onInspect:(String)->Unit={},agency: Map<String,Int> = emptyMap(),compact: Boolean=false,slots: Int=5){
  val previous=remember{mutableMapOf<String,DeploymentState>()}
  var speechHero by remember{mutableStateOf<String?>(null)}
  var speech by remember{mutableStateOf("")}
@@ -42,10 +42,10 @@ private fun actionSpeech(h: Hero,variant: Int=0)=if(h.intercepted)"Меня пе
  val transition=rememberInfiniteTransition(label="hero activity")
  val phase by transition.animateFloat(0f,1f,infiniteRepeatable(tween(2200,easing=LinearEasing)),label="activity ring")
  Row(modifier.background(Bg).padding(horizontal=4.dp),horizontalArrangement=Arrangement.spacedBy(5.dp)){
-  repeat(5){i->val h=heroes.getOrNull(i)
+  repeat(slots){i->val h=heroes.getOrNull(i)
    Column(Modifier.weight(1f).fillMaxHeight(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)){
-    if(!compact)Box(Modifier.fillMaxWidth().height(20.dp),contentAlignment=Alignment.BottomCenter){
-     if(h!=null && speechHero==h.id)Text(speech,color=Ink,fontSize=9.sp,lineHeight=11.sp,maxLines=2,modifier=Modifier.background(Paper,RoundedCornerShape(8.dp)).padding(horizontal=5.dp,vertical=2.dp))
+    if(!compact)Box(Modifier.fillMaxWidth().height(36.dp),contentAlignment=Alignment.BottomCenter){
+     if(h!=null && speechHero==h.id)Text(speech,color=Ink,fontSize=9.sp,lineHeight=10.sp,maxLines=3,modifier=Modifier.background(Paper,RoundedCornerShape(8.dp)).padding(horizontal=5.dp,vertical=2.dp))
     }
     if(h==null){Box(Modifier.size(58.dp).border(1.dp,Frame.copy(alpha=.3f),CircleShape),contentAlignment=Alignment.Center){Text("—",color=Frame)};return@Column}
     val ready=HeroRules.deployable(h)

@@ -66,6 +66,7 @@ object DiceMath {
    if(squad.any{it.fatigue>=80})add("Помеха: крайняя усталость")
    if(adv && dis)add("Преимущество и помеха взаимно погашены")
   }
+  if(m.id=="tutorial_02")return DiceForecast(team,0,7,0,listOf("Учебный бросок: результат зафиксирован"),guaranteed=false)
   return DiceForecast(team,total,dc,advantage,lines,guaranteed=!requiresRoll(squad,team,m))
  }
  fun dilemma(squad: List<Hero>,m: MissionConfig,c: DilemmaChoice,hq: String,agency: Map<String,Int> = emptyMap()): Pair<DiceForecast,Boolean>{

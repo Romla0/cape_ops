@@ -22,8 +22,9 @@ import androidx.compose.ui.unit.*
     Box(Modifier.size(5.dp).background(Cyan,CircleShape))
     Text("ОПЕРАЦИИ",color=PaperDark,fontSize=10.sp,letterSpacing=2.sp,fontWeight=FontWeight.Bold)
    }
-   OperationMenuButton("Бесконечная смена",if(endless)"Новый забег без ограничения"else"Откроется при 250 REP","endless",if(endless)Cyan else PaperDark){onDismiss();onOpen(if(endless)"endless"else"endless_locked")}
-   OperationMenuButton("Квесты","Скоро новые истории","quest",Cyan){onDismiss();onOpen("quests")}
+   if(!com.capeops.BuildConfig.IS_DEMO)OperationMenuButton("Бесконечная смена",if(endless)"Новый забег без ограничения" else "Откроется при 250 REP","endless",if(endless)Cyan else PaperDark){onDismiss();onOpen(if(endless)"endless" else "endless_locked")}
+   if(!com.capeops.BuildConfig.IS_DEMO)OperationMenuButton("Квесты","Скоро новые истории","quest",Cyan){onDismiss();onOpen("quests")}
+   OperationMenuButton("Настройки","Язык и версия приложения","settings",Cyan){onDismiss();onOpen("settings")}
    OperationMenuButton("Архив кампании","Завершённых смен: $archiveCount","archive",Amber){onDismiss();onOpen("archive")}
    if(com.capeops.BuildConfig.ENABLE_CHEATS)OperationMenuButton("Читы","Деньги, REP и открытие контента","cheat",Green){onDismiss();onOpen("cheats")}
    OperationMenuButton("Сбросить прогресс","Начать новый контракт","reset",Red){onDismiss();onOpen("reset")}

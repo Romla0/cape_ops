@@ -23,6 +23,7 @@ private fun signed(v: Int)=(if(v>0)"+" else if(v<0)"−" else "")+kotlin.math.ab
     var reset by remember{mutableStateOf(false)}
     val s=u.shift?:return
     val c=u.campaign.archive.find{it.day==u.campaign.day && it.mode==u.campaign.mode}?.let{ArchiveMath.view(it).copy(outcome=u.campaign.outcome)}?:u.campaign
+    if(u.campaign.isDemo && u.campaign.day==0){TutorialDoneScreen{vm.playGame()};return}
     if(c.outcome==Outcome.DEFEAT){
      Column(Modifier.fillMaxSize().background(Bg).padding(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp),horizontalAlignment=Alignment.CenterHorizontally){
       Spacer(Modifier.weight(1f));Text("ПОРАЖЕНИЕ",color=Red,fontSize=30.sp,fontWeight=FontWeight.Bold)
@@ -46,7 +47,7 @@ private fun signed(v: Int)=(if(v>0)"+" else if(v<0)"−" else "")+kotlin.math.ab
    Text(if(archived)"АРХИВ • ДЕНЬ ${c.day}" else "ДЕНЬ ${c.day} ЗАВЕРШЁН",color=Cyan,fontSize=12.sp,fontWeight=FontWeight.Bold)
    Text(when{c.outcome==Outcome.VICTORY->"Контракт выполнен";c.outcome==Outcome.DEFEAT->"Контракт провален";report.perfect->"Отличная работа!";else->"Итоги смены"},color=Paper,fontSize=28.sp,fontWeight=FontWeight.Bold)
    if(!archived && development.milestoneDay==c.day){SystemArtImage("system_contract_completed","Цель выполнена");Text("Цель 250 REP выполнена. Игра продолжается.",color=Green,fontSize=14.sp)}
-   if(c.outcome!=Outcome.PLAYING)SystemArtImage(if(c.outcome==Outcome.VICTORY)"system_contract_completed"else"system_contract_failed","Итог контракта")
+   if(c.outcome!=Outcome.PLAYING)SystemArtImage(if(c.outcome==Outcome.VICTORY)"system_contract_completed" else "system_contract_failed","Итог контракта")
    Text(if(s.endedEarly)"Закрыли досрочно • ${shiftClock(s.elapsed)} из ${shiftClock(s.duration)}" else "Смена длилась ${shiftClock(s.elapsed)}",color=PaperDark,fontSize=13.sp)
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
     val counts=buildList{add(Triple("Выполнено",s.successes,Green));if(s.partials>0)add(Triple("Частично",s.partials,Amber));add(Triple("Провалено",failed,Red));add(Triple("Пропущено",ignored,Amber))}
@@ -92,7 +93,7 @@ private fun signed(v: Int)=(if(v>0)"+" else if(v<0)"−" else "")+kotlin.math.ab
   }
   Column(Modifier.fillMaxWidth().background(Panel).padding(horizontal=20.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
    Button(onClick=onExit,modifier=Modifier.fillMaxWidth().height(54.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=if(archived)Cyan else Green,contentColor=Bg)){
-    Text(if(archived)"К списку смен" else if(c.outcome==Outcome.PLAYING)"Прокачать команду"else"В главное меню",fontSize=17.sp,fontWeight=FontWeight.Bold)
+    Text(if(archived)"К списку смен" else if(c.outcome==Outcome.PLAYING)"Прокачать команду" else "В главное меню",fontSize=17.sp,fontWeight=FontWeight.Bold)
    }
    if(!archived && onNext!=null)OutlinedButton(onClick=onNext,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(12.dp)){Text("Следующий день  →",color=Paper,fontSize=15.sp)}
   }

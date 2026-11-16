@@ -20,6 +20,7 @@ import com.capeops.engine.model.*
  Column(modifier.background(Brush.verticalGradient(listOf(Color(0xFFF0DEB9),Color(0xFFD2B383))),RoundedCornerShape(9.dp)).border(1.dp,Color(0xFF85633E),RoundedCornerShape(9.dp)).padding(10.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)
 }
 @Composable fun HeroCardDialog(c: CampaignState,heroId: String,onClose:()->Unit,onCampaign:(((CampaignState)->CampaignState)->Unit)?=null,onHeal:(()->Unit)?=null){
+ var powerInfo by remember{mutableStateOf(false)}
  var selected by remember(heroId){mutableStateOf(heroId)}
  var flipped by remember(selected){mutableStateOf(false)}
  val hero=c.roster.firstOrNull{it.id==selected}?:c.roster.firstOrNull()?:return
@@ -38,7 +39,7 @@ import com.capeops.engine.model.*
    }
    Row(Modifier.fillMaxWidth().weight(1f).widthIn(max=560.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)){
     Box(Modifier.weight(1f).fillMaxHeight().graphicsLayer{rotationY=angle;cameraDistance=14*density}.background(Brush.linearGradient(listOf(Color(0xFF96A7AA),Color(0xFF233139),Color(0xFF85979A))),RoundedCornerShape(19.dp)).border(2.dp,frame,RoundedCornerShape(19.dp)).padding(7.dp)){
-     Column(Modifier.fillMaxSize().graphicsLayer{rotationY=if(back)180f else 0f}.background(Panel,RoundedCornerShape(13.dp)).border(2.dp,Color(0xFF795439),RoundedCornerShape(13.dp)).padding(5.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
+     Column(Modifier.fillMaxSize().graphicsLayer{rotationY=if(back)180f else 0f}.background(Panel,RoundedCornerShape(13.dp)).border(2.dp,Color(0xFF795439),RoundedCornerShape(13.dp)).padding(5.dp).then(if(!back && !wide)Modifier.verticalScroll(rememberScrollState())else Modifier),verticalArrangement=Arrangement.spacedBy(5.dp)){
       CardPaper(Modifier.fillMaxWidth()){
        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
         Box(Modifier.size(42.dp).background(Brush.radialGradient(if(hero.rarity==Rarity.MYTHIC)listOf(frame,Color(0xFF175635))else listOf(Amber,Color(0xFF7C4B16))),CircleShape).border(2.dp,frame,CircleShape),contentAlignment=Alignment.Center){Text(hero.rank,color=Ink,fontSize=27.sp,fontWeight=FontWeight.Black)}
@@ -51,7 +52,7 @@ import com.capeops.engine.model.*
       if(!back && wide){
        Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(7.dp)){
         Box(Modifier.weight(.30f).fillMaxHeight().border(1.dp,Frame,RoundedCornerShape(12.dp))){
-         HeroPortraitPlate(hero,Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)))
+         HeroMotionPlate(hero,Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)))
          Text("$${hero.salary}/день",Modifier.align(Alignment.BottomCenter).background(Panel.copy(alpha=.9f)).padding(4.dp),color=Paper,fontSize=12.sp)
         }
         CardPaper(Modifier.weight(.40f).fillMaxHeight().verticalScroll(rememberScrollState())){
@@ -59,6 +60,7 @@ import com.capeops.engine.model.*
          HeroRules.signature(hero)?.let{power->
           Text("${power.name} • ${HeroMissionRules.remaining(hero)}/${HeroMissionRules.maxUses(hero)}",color=Ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
           Text(power.description,color=Ink,fontSize=12.sp,lineHeight=17.sp)
+         TextButton(onClick={powerInfo=true}){Text("Подробнее о способности",color=Ink,fontSize=12.sp)}
          }
          Text("Усталость ${hero.fatigue}% • Стресс ${HeroMissionRules.stress(hero)}/3",color=MutedInk,fontSize=11.sp)
          Text("Переверните карточку для истории и слабостей.",color=MutedInk,fontSize=10.sp,lineHeight=14.sp)
@@ -66,8 +68,8 @@ import com.capeops.engine.model.*
         CardPaper(Modifier.weight(.40f).fillMaxHeight().verticalScroll(rememberScrollState())){HeroCardStats(c,hero,onCampaign)}
        }
       }else if(!back){
-       Box(Modifier.fillMaxWidth().weight(1f).border(2.dp,Frame,RoundedCornerShape(topStart=60.dp,topEnd=60.dp))){
-        HeroPortraitPlate(hero,Modifier.fillMaxSize().clip(RoundedCornerShape(topStart=60.dp,topEnd=60.dp)))
+       Box(Modifier.fillMaxWidth().height(240.dp).border(2.dp,Frame,RoundedCornerShape(topStart=60.dp,topEnd=60.dp))){
+        HeroMotionPlate(hero,Modifier.fillMaxSize().clip(RoundedCornerShape(topStart=60.dp,topEnd=60.dp)))
         Text("$${hero.salary}/день",Modifier.align(Alignment.TopEnd).background(Color(0xFF426446),RoundedCornerShape(5.dp)).padding(6.dp),color=Paper,fontSize=14.sp,fontWeight=FontWeight.Bold)
        }
        CardPaper(Modifier.fillMaxWidth()){
@@ -75,11 +77,12 @@ import com.capeops.engine.model.*
         HeroRules.signature(hero)?.let{power->
          Text("${power.name.uppercase()} (${HeroMissionRules.remaining(hero)}/${HeroMissionRules.maxUses(hero)} ЗА СМЕНУ)",color=Ink,fontSize=12.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold)
          Text(power.description,color=Ink,fontSize=12.sp,lineHeight=16.sp)
+         TextButton(onClick={powerInfo=true},contentPadding=PaddingValues(0.dp)){Text("Подробнее о способности",color=Ink,fontSize=12.sp)}
         }
         Text("Пассивно: "+when(hero.temperament){Temperament.SKEPTIC->"бонус Интеллекта в паре со скептиком";Temperament.LONER->"самостоятельно ведёт сложную проверку";Temperament.TEAM_PLAYER->"лидерский бонус отряду от трёх героев";Temperament.BERSERKER->"силовой подход; мирные решения ограничены"},color=MutedInk,fontSize=10.sp,lineHeight=13.sp)
        }
        CardPaper(Modifier.fillMaxWidth()){
-        if(HeroStatus.INJURED in hero.statuses && (onHeal!=null || onCampaign!=null))Button(onClick={if(onHeal!=null)onHeal()else onCampaign?.invoke{MedicineEngine.heal(it,hero.id)}},enabled=c.medkits>0 || c.cash>=MedicineEngine.price(c),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),colors=ButtonDefaults.buttonColors(containerColor=Green,contentColor=Bg)){Text(if(c.medkits>0)"ПРИМЕНИТЬ АПТЕЧКУ · ${c.medkits} шт."else"КУПИТЬ И ЛЕЧИТЬ · $${MedicineEngine.price(c)}",fontSize=12.sp)}
+        if(HeroStatus.INJURED in hero.statuses && (onHeal!=null || onCampaign!=null))Button(onClick={if(onHeal!=null)onHeal()else onCampaign?.invoke{MedicineEngine.heal(it,hero.id)}},enabled=c.medkits>0 || c.cash>=MedicineEngine.price(c),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),colors=ButtonDefaults.buttonColors(containerColor=Green,contentColor=Bg)){Text(if(c.medkits>0)"ПРИМЕНИТЬ АПТЕЧКУ · ${c.medkits} шт." else "КУПИТЬ И ЛЕЧИТЬ · $${MedicineEngine.price(c)}",fontSize=12.sp)}
         HeroCardStats(c,hero,onCampaign)
        }
       }else{
@@ -95,7 +98,7 @@ import com.capeops.engine.model.*
          }
          if(HeroStatus.INJURED in hero.statuses){
           Text("ТРАВМА: на задания не допускается",color=Color(0xFF96372D),fontSize=14.sp)
-          if(onCampaign!=null)OutlinedButton(onClick={onCampaign{MedicineEngine.heal(it,hero.id)}},enabled=c.medkits>0 || c.cash>=MedicineEngine.price(c)){Text(if(c.medkits>0)"ЛЕЧИТЬ • 1 АПТЕЧКА"else"ЛЕЧИТЬ • $${MedicineEngine.price(c)}",color=Ink)}
+          if(onCampaign!=null)OutlinedButton(onClick={onCampaign{MedicineEngine.heal(it,hero.id)}},enabled=c.medkits>0 || c.cash>=MedicineEngine.price(c)){Text(if(c.medkits>0)"ЛЕЧИТЬ • 1 АПТЕЧКА" else "ЛЕЧИТЬ • $${MedicineEngine.price(c)}",color=Ink)}
          }
          if(HeroMissionRules.stress(hero)>0 && onCampaign!=null)OutlinedButton(onClick={onCampaign{BaseEngine.treat(it,hero.id,HeroStatus.STRESSED)}},enabled=c.cash>=BaseEngine.treatmentCost(c)){Text("СНЯТЬ СТРЕСС • $${BaseEngine.treatmentCost(c)}",color=Ink)}
          hero.perks.forEach{Text(perkLabel(it),color=Ink,fontSize=12.sp,lineHeight=17.sp)}
@@ -116,4 +119,6 @@ import com.capeops.engine.model.*
    }
   }
  }
+ if(powerInfo)AlertDialog(onDismissRequest={powerInfo=false},containerColor=Panel,title={Text(HeroRules.signature(hero)?.name?:hero.name,color=Paper)},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){PowerArt(hero.id);Text(HeroRules.signature(hero)?.description?:"",color=PaperDark,fontSize=14.sp,lineHeight=20.sp)}},confirmButton={TextButton(onClick={powerInfo=false}){Text("ЗАКРЫТЬ")}})
+
 }

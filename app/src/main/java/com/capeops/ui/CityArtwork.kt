@@ -3,8 +3,61 @@ package com.capeops.ui
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
+import com.capeops.R
 import com.capeops.engine.model.*
 import kotlin.math.*
+
+/**
+ * Hand-authored anchors for the portrait district paintings.
+ *
+ * `buildings` always land on a roof, forecourt or industrial lot. `roads` always
+ * land on traversable asphalt. Keeping the two sets separate prevents generated
+ * mission pins from drifting into decorative empty space as calls are reordered.
+ */
+data class DistrictMapLayout(
+ val art: Int,
+ val boss: Offset,
+ val hq: Offset,
+ val buildings: List<Offset>,
+ val roads: List<Offset>
+)
+
+fun districtMapLayout(zone: CityZone): DistrictMapLayout=when(zone){
+ CityZone.FINANCIAL->DistrictMapLayout(R.drawable.district_01_zero_quarter,Offset(.53f,.18f),Offset(.45f,.86f),
+  listOf(Offset(.53f,.18f),Offset(.76f,.33f),Offset(.21f,.25f),Offset(.75f,.57f),Offset(.25f,.72f),Offset(.45f,.86f)),
+  listOf(Offset(.50f,.40f),Offset(.31f,.40f),Offset(.67f,.41f),Offset(.50f,.52f),Offset(.30f,.64f),Offset(.69f,.66f),Offset(.50f,.75f)))
+ CityZone.GREENWICH->DistrictMapLayout(R.drawable.district_02_docks,Offset(.51f,.20f),Offset(.50f,.80f),
+  listOf(Offset(.51f,.20f),Offset(.14f,.17f),Offset(.84f,.19f),Offset(.24f,.44f),Offset(.51f,.55f),Offset(.80f,.63f),Offset(.50f,.79f),Offset(.16f,.79f)),
+  listOf(Offset(.38f,.33f),Offset(.65f,.33f),Offset(.38f,.65f),Offset(.64f,.65f),Offset(.37f,.87f),Offset(.65f,.87f)))
+ CityZone.CHINATOWN->DistrictMapLayout(R.drawable.district_03_neon_strip,Offset(.51f,.22f),Offset(.50f,.83f),
+  listOf(Offset(.51f,.22f),Offset(.22f,.31f),Offset(.78f,.31f),Offset(.27f,.49f),Offset(.73f,.50f),Offset(.25f,.69f),Offset(.68f,.69f),Offset(.50f,.83f)),
+  listOf(Offset(.50f,.34f),Offset(.50f,.57f),Offset(.50f,.75f),Offset(.13f,.44f),Offset(.86f,.45f),Offset(.35f,.60f),Offset(.67f,.60f)))
+ CityZone.HELLS_KITCHEN->DistrictMapLayout(R.drawable.district_04_furnace,Offset(.50f,.19f),Offset(.49f,.80f),
+  listOf(Offset(.50f,.19f),Offset(.17f,.25f),Offset(.80f,.27f),Offset(.26f,.46f),Offset(.70f,.44f),Offset(.24f,.62f),Offset(.73f,.62f),Offset(.49f,.80f)),
+  listOf(Offset(.50f,.32f),Offset(.35f,.39f),Offset(.65f,.39f),Offset(.50f,.56f),Offset(.33f,.72f),Offset(.67f,.72f)))
+ CityZone.MIDTOWN->DistrictMapLayout(R.drawable.district_05_civic_center,Offset(.50f,.17f),Offset(.50f,.81f),
+  listOf(Offset(.50f,.17f),Offset(.25f,.35f),Offset(.74f,.35f),Offset(.33f,.60f),Offset(.67f,.60f),Offset(.50f,.81f)),
+  listOf(Offset(.50f,.30f),Offset(.50f,.48f),Offset(.18f,.49f),Offset(.82f,.49f),Offset(.50f,.70f),Offset(.23f,.75f),Offset(.77f,.75f)))
+ CityZone.PARK->DistrictMapLayout(R.drawable.district_06_spore_gardens,Offset(.52f,.20f),Offset(.50f,.81f),
+  listOf(Offset(.52f,.20f),Offset(.20f,.25f),Offset(.24f,.47f),Offset(.70f,.41f),Offset(.22f,.63f),Offset(.68f,.60f),Offset(.50f,.81f)),
+  listOf(Offset(.50f,.33f),Offset(.50f,.52f),Offset(.50f,.70f),Offset(.10f,.38f),Offset(.88f,.39f),Offset(.35f,.74f),Offset(.68f,.74f)))
+ CityZone.WEST_SIDE->DistrictMapLayout(R.drawable.district_07_west_heights,Offset(.50f,.18f),Offset(.50f,.82f),
+  listOf(Offset(.50f,.18f),Offset(.18f,.30f),Offset(.80f,.35f),Offset(.24f,.54f),Offset(.73f,.53f),Offset(.20f,.72f),Offset(.78f,.72f),Offset(.50f,.82f)),
+  listOf(Offset(.50f,.35f),Offset(.50f,.49f),Offset(.32f,.40f),Offset(.68f,.42f),Offset(.37f,.62f),Offset(.65f,.63f)))
+ CityZone.EAST_SIDE->DistrictMapLayout(R.drawable.district_08_fractured_spire,Offset(.50f,.17f),Offset(.50f,.80f),
+  listOf(Offset(.50f,.17f),Offset(.22f,.29f),Offset(.78f,.31f),Offset(.51f,.45f),Offset(.24f,.56f),Offset(.74f,.55f),Offset(.50f,.80f)),
+  listOf(Offset(.50f,.32f),Offset(.50f,.62f),Offset(.25f,.45f),Offset(.76f,.44f),Offset(.25f,.68f),Offset(.76f,.68f)))
+ CityZone.HARLEM->DistrictMapLayout(R.drawable.district_09_nox_citadel,Offset(.50f,.17f),Offset(.50f,.81f),
+  listOf(Offset(.50f,.17f),Offset(.25f,.33f),Offset(.75f,.32f),Offset(.22f,.54f),Offset(.74f,.53f),Offset(.50f,.81f)),
+  listOf(Offset(.50f,.34f),Offset(.50f,.47f),Offset(.50f,.62f),Offset(.25f,.70f),Offset(.74f,.70f),Offset(.15f,.43f),Offset(.85f,.43f)))
+}
+
+/** Maps source-image coordinates through the exact centered ContentScale.Crop transform. */
+fun districtArtPointInViewport(width: Float,height: Float,point: Offset): Offset {
+ val scale=max(width/687f,height/1024f)
+ val imageWidth=687f*scale;val imageHeight=1024f*scale
+ return Offset((width-imageWidth)/2f+point.x*imageWidth,(height-imageHeight)/2f+point.y*imageHeight)
+}
 
 /** Geographic ground coordinates shared by architecture, jurisdiction polygons and mission pins. */
 fun cityPoint(u: Float,v: Float)=Offset(.035f+u*.0103f+v*.00055f,.045f+v*.009f-u*.00024f)
@@ -123,8 +176,8 @@ private class CityRenderer(val scope: DrawScope,val district: CityZone?=null){
    rect(18.5f,3f,13f,10f,Color(0xFF1A4B51),Color(0xFF397E7D))
    for(i in 0..3){tree(19.5f+i*3.6f,3.8f);tree(19.5f+i*3.6f,12f)}
    rect(18f,65f,14f,9f,Color(0xFF20525A),Color(0xFF4D9994))
-   block(20f,66f,10f,6f,2.5f,1)
-   rect(21f,67f,8f,1f,Color(0xFF68D8CB),z=2.6f)
+   if(district!=CityZone.FINANCIAL)block(20f,66f,10f,6f,2.5f,1)
+   if(district!=CityZone.FINANCIAL)rect(21f,67f,8f,1f,Color(0xFF68D8CB),z=2.6f)
    for(i in 0..4)tree(2f+i*11.5f,74.5f)
  }
 
