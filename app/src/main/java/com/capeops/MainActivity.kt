@@ -19,10 +19,15 @@ import com.capeops.ui.Text
 import com.capeops.engine.ArchiveMath
 class MainActivity: ComponentActivity(){
  private val vm: GameViewModel by viewModels()
- override fun onResume(){super.onResume();vm.foreground(true)}
- override fun onPause(){UiLocale.dump(this);vm.foreground(false);super.onPause();vm.pause()}
+ private var music: android.media.MediaPlayer?=null
+ private var musicRequested=false
+ private fun music(active: Boolean){musicRequested=active;music?.let{player->if(active && !player.isPlaying)player.start()else if(!active && player.isPlaying)player.pause()}}
+ override fun onResume(){super.onResume();vm.foreground(true);if(musicRequested)music?.start()}
+ override fun onPause(){UiLocale.dump(this);vm.foreground(false);music?.takeIf{it.isPlaying}?.pause();super.onPause();vm.pause()}
+ override fun onDestroy(){music?.release();music=null;super.onDestroy()}
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState)
  UiLocale.initialize(this)
+ music=android.media.MediaPlayer.create(this,R.raw.priority_response)?.apply{isLooping=true;setVolume(.18f,.18f)}
  window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Bg.toArgb()))
  if(android.os.Build.VERSION.SDK_INT>=28)window.attributes=window.attributes.apply{layoutInDisplayCutoutMode=if(android.os.Build.VERSION.SDK_INT>=30)android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS else android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES}
  window.decorView.setBackgroundColor(Bg.toArgb())
@@ -31,6 +36,7 @@ class MainActivity: ComponentActivity(){
  setContent{
  MaterialTheme(typography=operationsTypography(),colorScheme=darkColorScheme(primary=Amber,onPrimary=Ink,secondary=Cyan,background=Bg,surface=Panel,onSurface=Paper,outline=Frame),shapes=Shapes(extraSmall=androidx.compose.foundation.shape.RoundedCornerShape(1.dp),small=androidx.compose.foundation.shape.RoundedCornerShape(2.dp),medium=androidx.compose.foundation.shape.RoundedCornerShape(3.dp),large=androidx.compose.foundation.shape.RoundedCornerShape(4.dp),extraLarge=androidx.compose.foundation.shape.RoundedCornerShape(4.dp))){
  val u by vm.ui.collectAsState()
+ LaunchedEffect(u.screen){music(u.screen in setOf("agency","morning","quests","districts","boss_result","boss_journal","boss","evening","journal","shift","demo_end"))}
  var debugMenu by remember{mutableStateOf(false)}
  val density=LocalDensity.current
  var inspectedHero by remember{mutableStateOf<String?>(null)}
