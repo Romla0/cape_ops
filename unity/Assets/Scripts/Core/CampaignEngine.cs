@@ -42,33 +42,15 @@ namespace CapeOps.Core
         }
         public static float[] Team(CampaignState state, List<string> squad)
         {
-            var team = new float[5];
-            foreach (var id in squad)
-            {
-                var hero = state.heroes.Find(h => h.id == id);
-                if (hero == null) continue;
-                var stats = CapeOpsData.Hero(id).stats;
-                for (var axis = 0; axis < 5; axis++) team[axis] = Mathf.Max(team[axis], stats[axis] * (1 - hero.fatigue / 200f));
-            }
-            return team;
+            var heroes = CampaignChecks.Heroes(state,squad);
+            var effective = DiceMath.Effective(heroes,new CheckMission(),CampaignChecks.Context(state));
+            var result = new float[5];
+            for(var axis=0;axis<5;axis++) foreach(var values in effective) result[axis]=Math.Max(result[axis],(float)values[axis]);
+            return result;
         }
-        public static bool Automatic(CampaignState state, MissionState mission, List<string> squad)
-        {
-            if (squad.Count < CapeOpsData.Mission(mission.definitionId).minHeroes) return false;
-            foreach (var id in squad) if (state.heroes.Find(h => h.id == id).fatigue >= 60) return false;
-            var team = Team(state, squad);
-            var requirements = CapeOpsData.Mission(mission.definitionId).requirements;
-            for (var axis = 0; axis < 5; axis++) if (team[axis] + .0001f < requirements[axis]) return false;
-            return true;
-        }
-        public static int Modifier(CampaignState state, MissionState mission, List<string> squad)
-        {
-            var team = Team(state, squad);
-            var requirements = CapeOpsData.Mission(mission.definitionId).requirements;
-            float gap = 0;
-            for (var axis = 0; axis < 5; axis++) gap += team[axis] - requirements[axis];
-            return Mathf.Clamp(Mathf.RoundToInt(gap / 2) + squad.Count - 1, -6, 6);
-        }
+        public static bool Automatic(CampaignState state, MissionState mission, List<string> squad) =>
+            squad.Count >= CapeOpsData.Mission(mission.definitionId).minHeroes && CampaignChecks.Forecast(state,mission,squad).guaranteed;
+        public static int Modifier(CampaignState state, MissionState mission, List<string> squad) => CampaignChecks.Forecast(state,mission,squad).modifier;
         public static bool Tick(CampaignState state, float seconds, Func<int> roll)
         {
             if (!state.shiftActive || seconds <= 0) return false;
@@ -81,7 +63,13 @@ namespace CapeOps.Core
                 mission.remaining -= seconds;
                 if (mission.remaining > 0) continue;
                 changed = true;
-                if (mission.dispatched) Resolve(state, mission, roll());
+                if (mission.dispatched)
+                {
+                    var forecast = CampaignChecks.Forecast(state,mission,mission.squad);
+                    var first = forecast.guaranteed ? 0 : roll();
+                    var second = forecast.guaranteed || forecast.advantage == 0 ? first : roll();
+                    Resolve(state,mission,first,second);
+                }
                 else { mission.resolved = true; mission.result = "Вызов пропущен"; }
             }
             foreach (var hero in state.heroes)
@@ -89,26 +77,33 @@ namespace CapeOps.Core
             if (state.shiftRemaining <= 0) { EndShift(state); return true; }
             return changed;
         }
-        public static void Resolve(CampaignState state, MissionState mission, int face)
+        public static void Resolve(CampaignState state, MissionState mission, int first, int? second = null)
         {
             if (mission.resolved || !mission.dispatched) return;
             var definition = CapeOpsData.Mission(mission.definitionId);
-            var automatic = Automatic(state, mission, mission.squad);
-            var modifier = Modifier(state, mission, mission.squad);
-            mission.success = automatic || face == 20 || (face != 1 && face + modifier >= 11);
-            mission.resolved = true;
-            mission.result = automatic ? "Автоуспех: требования закрыты" : "d20: " + face + " + (" + modifier + ") / 11 · " + (mission.success ? "успех" : "провал");
-            if (mission.success)
-            {
-                state.cash += definition.reward;
-                state.reputation += definition.reputation;
-                if (mission.clue) state.bossIntel = Mathf.Min(3, state.bossIntel + 1);
-            }
+            var forecast = CampaignChecks.Forecast(state,mission,mission.squad);
+            var face = forecast.advantage > 0 ? Math.Max(first,second ?? first) : forecast.advantage < 0 ? Math.Min(first,second ?? first) : first;
+            var outcome = forecast.guaranteed ? DiceOutcome.SUCCESS : DiceMath.Outcome(face,forecast.modifier,forecast.dc);
+            mission.success = DiceMath.Win(outcome); mission.partial = outcome == DiceOutcome.PARTIAL_SUCCESS;
+            mission.outcome = outcome.ToString(); mission.resolved = true;
+            var title = mission.partial ? "частичный успех" : mission.success ? "успех" : "провал";
+            mission.result = forecast.guaranteed ? "Автоуспех: требования закрыты" : "d20: " + face + " + (" + forecast.modifier + ") / " + forecast.dc + " · " + title;
+            var paid = mission.success || mission.partial;
+            var critical = outcome == DiceOutcome.CRITICAL_SUCCESS;
+            mission.cashEarned = paid ? DiceMath.Round(definition.reward*(critical ? 1.5 : mission.partial ? .5 : 1)) : 0;
+            mission.reputationEarned = paid ? DiceMath.Round(definition.reputation*(mission.partial ? .5 : 1))+(critical ? 1 : 0) : -3;
+            state.cash += mission.cashEarned; state.reputation += mission.reputationEarned;
+            if(mission.success && mission.clue) state.bossIntel = Mathf.Min(3,state.bossIntel+1);
             foreach (var id in mission.squad)
             {
                 var hero = state.heroes.Find(h => h.id == id);
                 hero.fatigue = Mathf.Min(100, hero.fatigue + 15);
-                if (mission.success) { hero.xp += 10; hero.level = 1 + hero.xp / 30; }
+                if(mission.partial && !hero.perks.Contains("perk_stress_proof"))
+                {
+                    hero.stress = Mathf.Min(3,hero.stress+1);
+                    if(!hero.statuses.Contains("STRESSED"))hero.statuses.Add("STRESSED");
+                }
+                if(mission.success) { hero.xp += 10; hero.level = 1+hero.xp/30; }
             }
         }
         public static void EndShift(CampaignState state)
@@ -126,10 +121,11 @@ namespace CapeOps.Core
                 {
                     report.completed++;
                     var definition = CapeOpsData.Mission(mission.definitionId);
-                    report.cash += definition.reward; report.reputation += definition.reputation;
                     if (mission.clue) report.clues++;
                 }
+                else if(mission.partial) report.partials++;
                 else if (mission.dispatched) report.failed++; else report.missed++;
+                report.cash += mission.cashEarned; report.reputation += mission.reputationEarned;
                 report.results.Add(CapeOpsData.Mission(mission.definitionId).title + ": " + mission.result);
             }
             state.reports.Add(report);

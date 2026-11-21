@@ -1,0 +1,78 @@
+# Migration plan
+
+### [x] Stage 1 — Verified baseline
+
+**Files:** `README.md`, `MIGRATION_PLAN.md`, `AGENTS.md`, build/test scripts, fixture exporters
+**Skills:** `Unity-Technologies/skills`, `dotnet/skills`
+**Do:** compile working tree; run asset & 256 forecasts / 5,120 d20 parity checks; regen Android fixtures; record exact build/test CLI commands under `## Commands`; update `README.md`.
+**Verify:** build exits 0; parity reports 0 mismatches.
+
+### [ ] Stage 2 — Gameplay engine parity
+
+**Files:** `unity/Assets/Scripts/Game/FullGameModel.cs`, gameplay engine & parity tests, Android fixtures
+**Skills:** `dotnet/skills`, `chrisbanes/skills`
+**Do:** resume from existing uncommitted scenario suite (~45 scenarios, Android snapshots, Unity replay checks, PSI-scan check); validate deterministic Android vs Unity parity for dispatch, travel, phases, dilemmas, powers, fatigue, injuries, rewards, interceptions, and boss settlement.
+**Verify:** exact CLI test command from `## Commands` exits 0; 0 diffs vs Android fixtures.
+
+### [ ] Stage 3 — Unified state & saving `[NEEDS-APPROVAL]`
+
+**Files:** `unity/Assets/Scripts/Game/FullGameModel.cs`, save layer, `GameSave` tests
+**Skills:** `dotnet/skills`
+**Do:** make `Campaign`/`Shift`/`GameSave` authoritative; connect versioned saves, backup recovery, and restoration of active missions, dilemmas, dice checks, and boss encounters; implement upgrade path for existing Unity slice saves (`CampaignState`).
+**Verify:** save→load roundtrip and old-save upgrade tests exit 0.
+
+### [ ] Stage 4 — One playable path (Milestone: First Boss) `[NEEDS-APPROVAL]`
+
+**Files:** `unity/Assets/Scripts/UI/CapeOpsBootstrap.cs`, input/update glue, `unity/Assets/Scripts/Game/FullGameModel.cs`
+**Skills:** `Unity-Technologies/skills`
+**Do:** connect agency → roster/hiring → shift → mission resolution → report → first boss → next district; adapt update loop to strictly enforce `0 < dt <= 1`.
+**Verify:** scripted playthrough reaches next district; build exits 0; no missing bindings.
+
+### [ ] Stage 5 — Feature & presentation parity
+
+**Files:** per-feature only (one sub-stage at a time)
+**Skills:** `Unity-Technologies/skills`, `chrisbanes/skills`
+Sub-stages (one per subagent, auto-advance):
+
+* [ ] 5.a agency upgrades
+
+* [ ] 5.b medicine
+
+* [ ] 5.c progression
+
+* [ ] 5.d powers
+
+* [ ] 5.e archives
+
+* [ ] 5.f all districts
+
+* [ ] 5.g tutorial/demo rules
+
+* [ ] 5.h RU/EN
+
+* [ ] 5.i media vs Android reference
+  **Verify:** build exits 0; sub-stage parity verified vs Android reference.
+
+### [ ] Stage 6 — Android delivery
+
+**Files:** build config, Android manifest/gradle, ARM64/IL2CPP build script
+**Skills:** `Unity-Technologies/skills`, `chrisbanes/skills`
+**Do:** build fresh ARM64/IL2CPP APK; append APK path under `## Stage 6 Build` in `MIGRATION_PLAN.md` (append-only). **Do NOT install, run on device/emulator, or generate a QA checklist.**
+**Verify:** APK build command exits 0 and APK file exists.
+
+## Commands
+
+*(Append-only: subagents record verified build/test CLI commands here.)*
+
+## Stage 6 Build
+
+*(Append-only: Stage 6 subagent records final APK path here.)*
+
+## Execution rules
+
+- Pick the first unchecked stage or sub-stage; use one fresh isolated subagent each.
+- Routine stages use the fastest economical model; architecture stages 3–4 and retries may use a higher tier.
+- On verified pass, Orchestrator checks the stage; auto-advance unless the completed stage has [NEEDS-APPROVAL], then stop for next.
+- On fail, stop for retry or instructions; allow one fresh retry, then hard-stop with retry-exhausted.
+- Scope verification includes all newly modified files and append-only plan changes.
+- Never install anything; Stage 6 produces an APK only.

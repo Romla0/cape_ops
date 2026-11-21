@@ -18,6 +18,7 @@ namespace CapeOps.Editor
         public static void VerifyBatch()
         {
             checks = 0;
+            DiceParityVerification.VerifyBatch();
             Check(Resources.LoadAll<Texture2D>("Art").Length == 118, "118 source images imported");
             foreach (var hero in CapeOpsData.Heroes)
             {

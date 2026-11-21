@@ -223,7 +223,13 @@ namespace CapeOps.UI
             heroButtons[id].GetComponent<Image>().color=selected.Contains(id)?Cyan:Panel;
             if(selected.Count==0){advice.text="Выберите отряд.";return;}
             var def=CapeOpsData.Mission(openedMission.definitionId);
-            advice.text=selected.Count<def.minHeroes?"Нужно героев: "+def.minHeroes:CampaignEngine.Automatic(state,openedMission,selected)?"Автоуспех: все требования закрыты.":"Проверка d20 + ("+CampaignEngine.Modifier(state,openedMission,selected)+") ≥ 11";
+            advice.text=selected.Count<def.minHeroes?"Нужно героев: "+def.minHeroes:ForecastText(openedMission,selected);
+        }
+        string ForecastText(MissionState mission,List<string> squad)
+        {
+            var forecast=CampaignChecks.Forecast(state,mission,squad);
+            if(forecast.guaranteed)return "Автоуспех: все требования закрыты.";
+            return "d20 + ("+forecast.modifier+") ≥ "+forecast.dc+" · "+forecast.Percent+"%"+(forecast.advantage>0?" · преимущество":forecast.advantage<0?" · помеха":"");
         }
         void DispatchOpened()
         {
@@ -233,11 +239,11 @@ namespace CapeOps.UI
         }
         void ShowResult(MissionState mission)
         {
-            Clear("result");Heading(mission.success?"ОПЕРАЦИЯ ВЫПОЛНЕНА":"ОПЕРАЦИЯ НЕ УДАЛАСЬ",CapeOpsData.Mission(mission.definitionId).title);
+            Clear("result");Heading(mission.partial?"ЧАСТИЧНЫЙ УСПЕХ":mission.success?"ОПЕРАЦИЯ ВЫПОЛНЕНА":"ОПЕРАЦИЯ НЕ УДАЛАСЬ",CapeOpsData.Mission(mission.definitionId).title);
             var def=CapeOpsData.Mission(mission.definitionId);
             Art(def.art,root,V(.05f,.44f),V(.95f,.8f));
             Label(mission.result,root,19,Paper,V(.07f,.32f),V(.93f,.44f));
-            Label(mission.success?"+$"+def.reward+" · +"+def.reputation+" REP"+(mission.clue?"\nПолучен фрагмент досье босса.":""):"Отряд возвращается в штаб.",root,17,Cyan,V(.07f,.21f),V(.93f,.32f));
+            Label(mission.success || mission.partial?"+$"+mission.cashEarned+" · +"+mission.reputationEarned+" REP"+(mission.success && mission.clue?"\nПолучен фрагмент досье босса.":""):"Отряд возвращается в штаб. −3 REP",root,17,Cyan,V(.07f,.21f),V(.93f,.32f));
             Button("К КАРТЕ",root,V(.07f,.08f),V(.93f,.17f),Amber,Bg,ShowShift,18);
         }
         void ShowReport()
@@ -245,7 +251,7 @@ namespace CapeOps.UI
             Clear("report");Heading("СМЕНА ЗАВЕРШЕНА","Итоги дня");
             if(state.reports.Count==0){Back();return;}
             var r=state.reports[state.reports.Count-1];
-            Label("День "+r.day+" · Выполнено "+r.completed+" / "+state.missions.Count+"\nПровалы "+r.failed+" · Пропущено "+r.missed+"\n+$"+r.cash+" · +"+r.reputation+" REP · Улики +"+r.clues,root,20,Cyan,V(.07f,.61f),V(.93f,.81f));
+            Label("День "+r.day+" · Выполнено "+r.completed+" / "+state.missions.Count+"\nЧастично "+r.partials+" · Провалы "+r.failed+" · Пропущено "+r.missed+"\n+$"+r.cash+" · +"+r.reputation+" REP · Улики +"+r.clues,root,20,Cyan,V(.07f,.61f),V(.93f,.81f));
             Label(string.Join("\n\n",r.results),root,14,Muted,V(.07f,.25f),V(.93f,.61f));
             Label("Баланс $"+state.cash+" · "+state.reputation+" REP",root,17,Paper,V(.07f,.17f),V(.93f,.24f));
             Button("ПРОДОЛЖИТЬ",root,V(.07f,.06f),V(.93f,.14f),Amber,Bg,()=>{state.reportPending=false;Persist();ShowHome();},18);

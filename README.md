@@ -1,6 +1,15 @@
 # CAPE OPS
 
-Игра о диспетчерской службе супергероев. Android-эталон: Kotlin, Jetpack Compose, локальное JSON-сохранение; сервер не нужен. В `unity/` параллельно переносится версия для Unity 6.1. Это единственный Markdown-файл проекта.
+## Verified migration baseline — Stage 1 (2026-11-21)
+
+- Baseline `dd32ebf`; the uncommitted full gameplay port compiles in Unity 6000.1.1f1. An isolated copy preserved the open editor session; log: `build/unity/stage1-isolated-verification.log`.
+- Passed 184 Android JVM tests, 76 Unity checks, 256 Android/Unity forecasts, and 5,120 d20 outcomes; verified 118 pixel-identical Unity images, MP3/two MP4 copies, and Android lossless artwork.
+- Regenerate fixtures with `CAPE_OPS_PARITY_OUTPUT="$PWD/unity/Assets/Editor/Fixtures/android-dice-fixtures.json" CAPE_OPS_CATALOG_OUTPUT="$PWD/unity/Assets/Resources/Data/cape_ops_2_8.json" ./gradlew testDebugUnitTest --rerun-tasks`; catalog provenance records the actual Git HEAD (working-tree changes remain uncommitted).
+- Verify media with `python3 tools/sync_unity_assets.py --verify` and `python3 tools/art_pack.py --verify`; compile/check with Unity `-batchmode -nographics -quit -projectPath "$PWD/unity" -executeMethod CapeOps.Editor.CapeOpsVerification.VerifyBatch -logFile "$PWD/build/unity/stage1-verification.log"`. Use a fresh copy of `Assets`, `Packages`, and `ProjectSettings` if the project is open.
+- Verified changes include production dice forecasts/effective stats, generated Android fixtures/catalog, and compilation of the full gameplay model/engine; full gameplay scenario parity remains Stage 2. `CapeOpsBootstrap` still uses legacy `CampaignState`/`CampaignEngine`; `Campaign`/`Shift`/`GameSave` integration remains Stages 3–4.
+- The Unity 0.1.0 section below records the earlier playable slice and historical APK/device evidence; Stage 1 does not validate a fresh APK, full gameplay behavior, or physical-device delivery. See `MIGRATION_PLAN.md` for remaining gates.
+
+Игра о диспетчерской службе супергероев. Android-эталон: Kotlin, Jetpack Compose, локальное JSON-сохранение; сервер не нужен. В `unity/` параллельно переносится версия для Unity 6.1.
 
 ## Сборка
 
