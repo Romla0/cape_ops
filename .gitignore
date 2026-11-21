@@ -5,4 +5,17 @@ local.properties
 **/build/
 .DS_Store
 
+# Unity project: keep source assets and settings, ignore generated state.
+unity/[Ll]ibrary/
+unity/[Tt]emp/
+unity/[Oo]bj/
+unity/.utmp/
+unity/[Ll]ogs/
+unity/[Uu]ser[Ss]ettings/
+unity/[Mm]emoryCaptures/
+unity/[Rr]ecordings/
+unity/*.csproj
+unity/*.sln
+unity/*.user
+
 __pycache__/
