@@ -7,7 +7,7 @@
 **Do:** compile working tree; run asset & 256 forecasts / 5,120 d20 parity checks; regen Android fixtures; record exact build/test CLI commands under `## Commands`; update `README.md`.
 **Verify:** build exits 0; parity reports 0 mismatches.
 
-### [ ] Stage 2 — Gameplay engine parity
+### [x] Stage 2 — Gameplay engine parity
 
 **Files:** `unity/Assets/Scripts/Game/FullGameModel.cs`, gameplay engine & parity tests, Android fixtures
 **Skills:** `dotnet/skills`, `chrisbanes/skills`

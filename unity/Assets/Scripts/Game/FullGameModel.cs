@@ -102,6 +102,11 @@ namespace CapeOps.Game
         public bool interceptionChecked,rageChecked,dilemmaChecked,successful,interception,cancelled;
         public Dilemma dilemma;
         public bool hasDilemma;
+        // Presentation and reward receipt from missions created by the Unity slice.
+        public string sliceDefinitionId, sliceResult, sliceOutcome;
+        public float mapX, mapY;
+        public int cashEarned, reputationEarned;
+        public bool slicePartial, sliceDispatched;
     }
     [Serializable] public sealed class DiceCheck
     {
@@ -145,12 +150,14 @@ namespace CapeOps.Game
         public int day,openingCash,income,payroll,bonusCash,bonusReputation,closingCash,closingReputation;
         public bool perfect;
         public Shift shift;
+        public int missed, clues, reputationEarned;
+        public List<string> resultLines = new List<string>();
     }
     [Serializable] public sealed class Campaign
     {
         public int day=1,cash,reputation,capacity=6,headquartersLevel=1,medkits,manualClosures,inspirationBonus,lastInterceptionDay=-100,cityReputation;
         public double safety=70;
-        public string outcome="PLAYING",mode="CONTRACT";
+        public string outcome="PLAYING",mode="CONTRACT",hq="standard";
         public List<Hero> roster=new List<Hero>();
         public List<string> active=new List<string>(),unlocks=new List<string>(),offers=new List<string>();
         public List<Level> agency=new List<Level>(),pairs=new List<Level>();
@@ -168,11 +175,13 @@ namespace CapeOps.Game
     }
     [Serializable] public sealed class GameSave
     {
-        public int saveVersion=2;
+        public const int CurrentVersion = 2;
+        public int saveVersion = CurrentVersion;
         public Campaign campaign;
         public bool hasShift,bossFight,reportPending;
         public Shift shift;
         public string screen="menu",language="ru";
         public bool music=true;
+        public static GameSave New() => new GameSave { campaign = Campaign.New() };
     }
 }
