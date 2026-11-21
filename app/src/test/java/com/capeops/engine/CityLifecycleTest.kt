@@ -65,7 +65,7 @@ class CityLifecycleTest {
     assertEquals(MissionState.FAILED,next.missions[0].state);assertEquals(1,next.failures);assertNull(next.pendingDilemma)
     assertEquals(0.0,DilemmaMath.projectedPercent(listOf(h),config,choice)!!,0.0)
  }
- @Test fun earlyClosureAccountsForFutureAndActiveCallsButNeverPaysResolvedCallsTwice(){
+ @Test fun earlyClosureAccountsOnlyForOfferedAndActiveCallsAndNeverPaysResolvedCallsTwice(){
     val returning=Mission(config.copy(id="done"),0.0,MissionState.RETURNING,remaining=4.0,squad=listOf(hero.id),successful=true)
     val active=Mission(config.copy(id="active"),0.0,MissionState.EXECUTING,remaining=4.0)
     val future=Mission(config.copy(id="future"),120.0)
@@ -73,9 +73,11 @@ class CityLifecycleTest {
     val s=ShiftState(listOf(hero),listOf(returning,active,future,waiting),elapsed=10.0,cash=2800,reputation=8,safety=90.0,successes=1)
     val closed=ShiftSimulator.endEarly(s)
     assertTrue(closed.finished);assertTrue(closed.endedEarly);assertEquals(10.0,closed.elapsed,0.0)
-    assertEquals(2800,closed.cash);assertEquals(3,closed.failures);assertEquals(1,closed.successes)
+    assertEquals(2800,closed.cash);assertEquals(2,closed.failures);assertEquals(1,closed.successes)
     assertEquals(MissionState.SUCCESS,closed.missions[0].state)
-    assertEquals(3,closed.events.count{it.reason==ResolutionReason.DAY_ENDED_EARLY})
+    assertEquals(2,closed.events.count{it.reason==ResolutionReason.DAY_ENDED_EARLY})
+    assertEquals(1,closed.events.count{it.type==ShiftEventType.MISSION_IGNORED})
+    assertTrue(closed.events.none{it.missionId=="future"})
     assertTrue(closed.heroes.none{HeroStatus.INJURED in it.statuses});assertEquals(closed,ShiftSimulator.endEarly(closed))
     val c=CampaignEngine.initial();val paid=CampaignEngine.evening(c,closed)
     assertEquals(2800-c.roster.sumOf{it.salary},paid.cash);assertEquals(paid,CampaignEngine.evening(paid,closed))

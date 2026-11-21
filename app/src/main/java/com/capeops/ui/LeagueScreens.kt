@@ -19,7 +19,7 @@ import com.capeops.engine.model.*
  var selected by remember(u.open){mutableStateOf(runCatching{u.open?.takeIf{it.startsWith("boss:")}?.removePrefix("boss:")?.let{CityZone.valueOf(it)}}.getOrNull())}
  Column(Modifier.fillMaxSize().opsBackdrop(frame=false).verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){TextButton(onClick={vm.screen("menu")},modifier=Modifier.size(48.dp)){Text("‹",fontSize=28.sp)};Text("ЛИГА ПУСТОТЫ",fontFamily=condensedFont(),color=Paper,fontSize=26.sp,fontWeight=FontWeight.Bold)}
-  Text("Нажмите на противника — откроется досье. Победа над каждым боссом освобождает его район.",color=PaperDark,fontSize=13.sp,lineHeight=19.sp)
+  Text("Ищите на карте вызовы с жёлтой отметкой «УЛИКА». Успешная миссия даёт 1 фрагмент досье; после 3 фрагментов и нужной репутации босс вызывает команду на бой.",color=PaperDark,fontSize=13.sp,lineHeight=19.sp)
   SystemArtImage(if(CityZone.entries.any{DistrictBossEngine.portraitRevealed(c,it)})"villains" else "villains_dark","Лига Пустоты")
   (if(c.isDemo)VoidLeague.bosses.take(1)else VoidLeague.bosses).chunked(3).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
    row.forEach{boss->val known=DistrictBossEngine.portraitRevealed(c,boss.zone);val won=boss.zone in c.defeatedDistrictBosses

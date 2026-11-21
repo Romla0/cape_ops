@@ -50,8 +50,16 @@ import kotlin.math.*
     val squad=s.heroes.filter{it.id in m.squad}
     val flight=m.flightDuration?:if(squad.isEmpty())1.0 else TravelMath.duration(squad,m.config.district,s.hq,s.dispatcher,m.config,s.agencyLevels)
     val ratio=(if(m.state==MissionState.EN_ROUTE)1-m.remaining/flight else m.remaining/flight).coerceIn(0.0,1.0).toFloat()
-    val marker=hq+(end-hq)*ratio
-    drawLine(Cyan.copy(alpha=.6f),hq,end,1.5.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(),5.dp.toPx())))
+    // Route through the hand-authored asphalt anchors instead of crossing roofs.
+    val roads=layout.roads.map(::normalized).map{Offset(it.x*size.width,it.y*size.height)}
+    val startRoad=roads.minByOrNull{(it-hq).getDistance()}?:hq
+    val endRoad=roads.minByOrNull{(it-end).getDistance()}?:end
+    val route=listOf(hq,startRoad,Offset(startRoad.x,endRoad.y),endRoad,end).fold(mutableListOf<Offset>()){acc,p->if(acc.lastOrNull()!=p)acc+=p;acc}
+    val lengths=route.zipWithNext{a,b->(b-a).getDistance()};val total=lengths.sum().coerceAtLeast(1f)
+    var distance=ratio*total;var marker=route.last()
+    for(i in lengths.indices){if(distance<=lengths[i]){marker=route[i]+(route[i+1]-route[i])*(distance/lengths[i].coerceAtLeast(1f));break};distance-=lengths[i]}
+    val path=Path().apply{moveTo(route.first().x,route.first().y);route.drop(1).forEach{lineTo(it.x,it.y)}}
+    drawPath(path,Cyan.copy(alpha=.6f),style=Stroke(1.5.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(),5.dp.toPx()))))
     drawCircle(Paper,4.dp.toPx(),marker)
    }
    visible.forEach{m->val point=positions.getValue(m.config.id);val p=Offset(point.x*size.width,point.y*size.height)
@@ -71,7 +79,7 @@ import kotlin.math.*
    Column(Modifier.offset(x=width*point.x-36.dp,y=height*point.y-24.dp).width(72.dp).semantics{contentDescription=m.config.title}.clickable{onMission(m.config.id)},horizontalAlignment=Alignment.CenterHorizontally){
     Box(Modifier.size(48.dp),contentAlignment=Alignment.TopEnd){
      if(boss)Text(if((s.isDemo && s.day>=3) || "bosses" in s.cheatUnlocks || s.reputation>=BossFlow.requiredRep(s,zone))"!" else "🔒",Modifier.background(Panel,RoundedCornerShape(5.dp)).padding(2.dp),color=Amber,fontSize=12.sp)
-     else if(m.config.intelTarget!=null)Text("◆",color=Amber,fontSize=14.sp)
+     else if(m.config.intelTarget!=null)Text("◆ УЛИКА",Modifier.background(Panel,RoundedCornerShape(5.dp)).padding(horizontal=3.dp,vertical=1.dp),color=Amber,fontSize=9.sp)
     }
     Text(if(boss)if(s.awaitingBoss)"ЯРОСТЬ" else "Босс" else  "${ceil(m.remaining).toInt()} с",Modifier.background(Bg.copy(alpha=.94f),RoundedCornerShape(5.dp)).padding(horizontal=5.dp,vertical=2.dp),color=if(boss)Amber else Paper,fontSize=12.sp,lineHeight=14.sp)
    }

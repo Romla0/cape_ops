@@ -35,8 +35,11 @@ fun DiceOutcome.label()=when(this){
  val crew=s.heroes.filter{it.id in mission.squad}
  val actor=if(crew.size==1)crew[0].name else "Отряд"
  val female=crew.size==1 && crew[0].id in setOf("hero_siren_nova","hero_cryo_valkyrie")
- val actorLine=when{partial->"$actor выполнил${if(female)"а" else ""} часть задания";success->"$actor справил${if(female)"ась" else "ся"} с заданием";else->"$actor не справил${if(female)"ась" else "ся"} с заданием"}
  val dilemma=check.choiceIndex?.let{(mission.dilemma?:com.capeops.data.SeedDatabase.legacyDilemma(mission.config.id))}
+ // A dilemma roll only resolves the selected approach. It must not announce the
+ // final mission result: the operation can still succeed after a failed choice.
+ val actorLine=if(dilemma!=null)when{partial->"План сработал частично";success->"План сработал";else->"План не сработал"}
+ else when{partial->"$actor выполнил${if(female)"а" else ""} часть задания";success->"$actor справил${if(female)"ась" else "ся"} с заданием";else->"$actor не справил${if(female)"ась" else "ся"} с заданием"}
  Dialog(onDismissRequest={},properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
   ImmersiveDialogChrome()
   BoxWithConstraints(Modifier.fillMaxSize().padding(18.dp),contentAlignment=Alignment.Center){

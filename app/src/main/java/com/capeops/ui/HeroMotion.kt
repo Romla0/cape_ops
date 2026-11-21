@@ -16,18 +16,20 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.capeops.R
 import com.capeops.engine.model.Hero
 
-private fun heroMotionResource(heroId: String): Int?=when(heroId){
- "hero_volt_runner"->R.raw.hero_motion_volt_runner
- "hero_cyber_owl"->R.raw.hero_motion_cyber_owl
+private data class HeroMotionClip(val resource: Int,val loop: Boolean)
+private fun heroMotionClip(heroId: String): HeroMotionClip?=when(heroId){
+ "hero_volt_runner"->HeroMotionClip(R.raw.hero_motion_volt_runner,false)
+ "hero_cyber_owl"->HeroMotionClip(R.raw.hero_motion_cyber_owl,true)
  else->null
 }
+fun hasHeroMotion(heroId: String)=heroMotionClip(heroId)!=null
 
 /** Plays a short, silent reveal once; the regular portrait remains the loading fallback. */
 @Composable fun HeroMotionPlate(hero: Hero,modifier: Modifier=Modifier){
- val resource=heroMotionResource(hero.id)
- if(resource==null){HeroPortraitPlate(hero,modifier);return}
+ val clip=heroMotionClip(hero.id)
+ if(clip==null){HeroPortraitPlate(hero,modifier);return}
  val context=LocalContext.current
- val uri=remember(resource){Uri.parse("android.resource://${context.packageName}/$resource")}
+ val uri=remember(clip.resource){Uri.parse("android.resource://${context.packageName}/${clip.resource}")}
  Box(modifier.background(Color.Black)){
   HeroPortraitPlate(hero,Modifier.fillMaxSize())
   key(hero.id){
@@ -35,7 +37,7 @@ private fun heroMotionResource(heroId: String): Int?=when(heroId){
    AndroidView(
     factory={video.apply{
      setVideoURI(uri)
-     setOnPreparedListener{player->player.setVolume(0f,0f);player.isLooping=false;start()}
+     setOnPreparedListener{player->player.setVolume(0f,0f);player.isLooping=clip.loop;start()}
     }},
     modifier=Modifier.fillMaxSize()
    )

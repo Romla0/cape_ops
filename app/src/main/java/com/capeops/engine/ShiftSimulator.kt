@@ -182,6 +182,12 @@ object ShiftSimulator {
     for(id in s.missions.map{it.config.id}){
        val m=s.missions.first{it.config.id==id}
        if(m.interception){s=s.copy(missions=s.missions.map{if(it.config.id==id)it.copy(state=MissionState.SUCCESS,remaining=0.0)else it});continue}
+       // Calls that have not appeared on the map are cancelled silently. They
+       // were never offered to the player and therefore are not "missed".
+       if(m.spawnAt>s.elapsed){
+          s=s.copy(missions=s.missions.map{if(it.config.id==id)it.copy(state=MissionState.IGNORED,remaining=0.0)else it})
+          continue
+       }
        if(m.state in setOf(MissionState.WAITING,MissionState.EN_ROUTE,MissionState.EXECUTING,MissionState.STAGE2_WAIT))
           s=finish(s,m,false,ignored=m.state==MissionState.WAITING,reason=ResolutionReason.DAY_ENDED_EARLY,injuryAllowed=false)
     }

@@ -51,82 +51,126 @@ import com.capeops.engine.model.*
   }
  }
 }
+
 @Composable fun AgencyScreen(u: GameUi,vm: GameViewModel){
  val c=u.campaign
  val levels=AgencyEngine.levels(c)
  var headquarters by remember{mutableStateOf(false)}
  val running=u.shift?.finished==false && u.shift?.awaitingBoss!=true
- Column(Modifier.fillMaxSize().opsBackdrop(frame=false).verticalScroll(rememberScrollState()).padding(start=18.dp,end=18.dp,top=18.dp,bottom=28.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
-  Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
-   TextButton(onClick={vm.screen("menu")},modifier=Modifier.size(48.dp)){Text("‹",fontSize=28.sp,color=Paper)}
-   Text("Агентство",color=Paper,fontSize=27.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+
+ Column(Modifier.fillMaxSize().opsBackdrop(frame=false)) {
+
+  // ==========================================
+  // ФИКСИРОВАННАЯ ШАПКА (Заголовок и вкладки)
+  // ==========================================
+  Column(Modifier.fillMaxWidth().padding(start=18.dp, end=18.dp, top=8.dp)) {
+   // Кнопка "Назад" (без текста "Агентство")
+   Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+    TextButton(
+        onClick={vm.screen("menu")},
+        modifier=Modifier.size(40.dp),
+        contentPadding=PaddingValues(0.dp)
+    ){
+        Text("‹",fontSize=32.sp,color=Paper)
+    }
+   }
+
+   Spacer(Modifier.height(4.dp))
+
+   // Сами вкладки
+   AgencySectionTabs(headquarters){headquarters=it}
+
+   Spacer(Modifier.height(10.dp))
+
+   // Тонкая линия-разделитель
+   Box(Modifier.fillMaxWidth().height(1.dp).background(Cyan.copy(alpha=.18f)))
   }
-  Text("Постоянные бонусы всей команде. Работают вместе и сохраняются после сброса игры.",color=PaperDark,fontSize=13.sp,lineHeight=19.sp)
-  AgencySectionTabs(headquarters){headquarters=it}
-  if(headquarters){
-   if(running)Text("Аптечки и расширение доступны после смены",color=Amber,fontSize=12.sp)
-   val hqLevel=AgencyEngine.hqLevel(c)
-   HeadquartersScene(hqLevel,Modifier.fillMaxWidth().height(170.dp))
-   Text("ШТАБ-КВАРТИРА · $hqLevel/5",color=Paper,fontFamily=condensedFont(),fontSize=22.sp)
-   Text(AgencyEngine.hqFeature(hqLevel),color=Cyan,fontSize=14.sp,lineHeight=20.sp)
-   AgencyEngine.hqPrice(c)?.let{cost->
-    Text("Следующий уровень: "+AgencyEngine.hqFeature(hqLevel+1),color=PaperDark,fontSize=13.sp,lineHeight=19.sp)
-    Button(onClick={vm.campaign{AgencyEngine.upgradeHQ(it)}},enabled=!running && c.cash>=cost,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(12.dp)){Text("Уровень ${hqLevel+1} · $$cost")}
-   }
-   Surface(color=Panel,shape=RoundedCornerShape(14.dp)){
-    Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-     Text("АПТЕЧКИ · ${c.medkits}/3",color=Green,fontSize=18.sp,fontWeight=FontWeight.Bold)
-     AgencyArtPanel("medkits","Аптечки")
-     Text("Одна аптечка снимает травму одного героя. Применение — в разделе «Команда» или досье.",color=PaperDark,fontSize=13.sp,lineHeight=19.sp)
-     Button(onClick={vm.campaign{MedicineEngine.buy(it)}},enabled=!running && c.medkits<3 && c.cash>=MedicineEngine.price(c),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(10.dp)){Text("Купить аптечку · $${MedicineEngine.price(c)}")}
+
+  // ==========================================
+  // ПРОКРУЧИВАЕМЫЙ КОНТЕНТ (Всё остальное)
+  // ==========================================
+  Column(
+   Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start=18.dp, end=18.dp, top=14.dp, bottom=28.dp),
+   verticalArrangement=Arrangement.spacedBy(14.dp)
+  ) {
+
+   if(headquarters){
+    if(running)Text("Аптечки и расширение доступны после смены",color=Amber,fontSize=12.sp)
+    val hqLevel=AgencyEngine.hqLevel(c)
+    HeadquartersScene(hqLevel,Modifier.fillMaxWidth().height(170.dp))
+    Text("ШТАБ-КВАРТИРА · $hqLevel/5",color=Paper,fontFamily=condensedFont(),fontSize=22.sp)
+    Text(AgencyEngine.hqFeature(hqLevel),color=Cyan,fontSize=14.sp,lineHeight=20.sp)
+    AgencyEngine.hqPrice(c)?.let{cost->
+     Text("Следующий уровень: "+AgencyEngine.hqFeature(hqLevel+1),color=PaperDark,fontSize=13.sp,lineHeight=19.sp)
+     Button(onClick={vm.campaign{AgencyEngine.upgradeHQ(it)}},enabled=!running && c.cash>=cost,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(12.dp)){Text("Уровень ${hqLevel+1} · $$cost")}
     }
-   }
-   Surface(color=Panel,shape=RoundedCornerShape(16.dp)){
-    Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-     Text("Место для новых героев",color=Paper,fontSize=20.sp,fontWeight=FontWeight.Bold)
-     AgencyArtPanel("expansion","Расширение штаба")
-     Text("Нанято ${c.roster.size} из ${c.capacity}. На смену по-прежнему выходят до пяти героев; запасной состав позволяет заменять уставших и травмированных.",color=PaperDark,fontSize=14.sp,lineHeight=20.sp)
-     if(c.capacity<15){val price=if(c.capacity==6)1000 else 2000;val next=if(c.capacity==6)9 else if(c.capacity==9)12 else 15
-      Button(onClick={vm.campaign{BaseEngine.expand(it)}},enabled=!running && c.cash>=price && c.capacity<AgencyEngine.capacityLimit(c),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(12.dp)){
-       Text("${c.capacity} → $next мест · $$price",fontSize=14.sp)
-      }
-      if(c.capacity>=AgencyEngine.capacityLimit(c))Text("Дальнейшее расширение откроется с новым уровнем штаба",color=Amber,fontSize=12.sp)
-      if(c.cash<price)Text("Нужно ещё $${price-c.cash}",color=PaperDark,fontSize=12.sp)
-     }else Text("Все 15 мест открыты",color=Green,fontSize=14.sp)
-    }
-   }
-  }else{
-   Surface(color=Cyan.copy(alpha=.08f),shape=RoundedCornerShape(12.dp)){
-    Column(Modifier.fillMaxWidth().padding(13.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
-     Text(if(running)"Покупки доступны после возвращения отрядов" else "Бонусы включаются автоматически при старте смены",color=Cyan,fontSize=13.sp,fontWeight=FontWeight.Bold)
-     Text("Все улучшения оплачиваются деньгами. Чем сильнее команда, тем сложнее задания нового района.",color=PaperDark,fontSize=12.sp,lineHeight=17.sp)
-    }
-   }
-   AgencyEngine.departments.forEach{department->
-    val level=AgencyEngine.level(levels,department.id)
-    val price=AgencyEngine.price(level)
-    val required=AgencyEngine.requiredHQ(department.id,level+1)
-    val hqReady=AgencyEngine.hqLevel(c)>=required
-    Surface(color=Panel,shape=RoundedCornerShape(16.dp)){
+
+    Surface(color=Panel,shape=RoundedCornerShape(14.dp)){
      Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-      Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-       AgencyArtPanel(department.id,department.name,Modifier.size(92.dp))
-       Column(Modifier.weight(1f)){
-        Text(department.name,color=Paper,fontSize=18.sp,lineHeight=22.sp,fontWeight=FontWeight.Bold)
-        Text(department.purpose,color=PaperDark,fontSize=12.sp,lineHeight=17.sp)
+      Text("АПТЕЧКИ · ${c.medkits}/3",color=Green,fontSize=18.sp,fontWeight=FontWeight.Bold)
+
+      Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(12.dp), verticalAlignment=Alignment.CenterVertically){
+       AgencyArtPanel("medkits","Аптечки", Modifier.size(90.dp))
+       Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(8.dp)){
+        Text("Одна аптечка снимает травму одного героя. Применение — в разделе «Команда» или досье.",color=PaperDark,fontSize=13.sp,lineHeight=19.sp)
+        Button(onClick={vm.campaign{MedicineEngine.buy(it)}},enabled=!running && c.medkits<3 && c.cash>=MedicineEngine.price(c),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(10.dp)){Text("Купить аптечку · $${MedicineEngine.price(c)}")}
        }
-       Text("$level/3",color=if(level>0)Cyan else PaperDark,fontSize=14.sp,fontWeight=FontWeight.Bold)
       }
-      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){repeat(3){i->Box(Modifier.weight(1f).height(4.dp).background(if(i<level)Cyan else Bg,RoundedCornerShape(3.dp)))}}
-      if(level>0)Text("Сейчас: "+AgencyEngine.effect(department.id,level),color=Cyan,fontSize=13.sp,lineHeight=19.sp)
-      if(price!=null){
-       Text("Уровень ${level+1}: "+AgencyEngine.effect(department.id,level+1),color=Paper,fontSize=14.sp,lineHeight=20.sp)
-       Button(onClick={vm.campaign{AgencyEngine.buy(it,department.id)}},enabled=!running && c.cash>=price && hqReady,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).semantics{contentDescription="Улучшить: ${department.name}"},shape=RoundedCornerShape(12.dp),colors=ButtonDefaults.buttonColors(containerColor=Cyan,disabledContainerColor=Bg,contentColor=Bg)){
-        Text("Улучшить до ${level+1} · $$price",fontSize=14.sp,fontWeight=FontWeight.Bold)
+     }
+    }
+
+    Surface(color=Panel,shape=RoundedCornerShape(16.dp)){
+     Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+      Text("Место для новых героев",color=Paper,fontSize=20.sp,fontWeight=FontWeight.Bold)
+
+      Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(12.dp), verticalAlignment=Alignment.CenterVertically){
+       AgencyArtPanel("expansion","Расширение штаба", Modifier.size(90.dp))
+       Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(10.dp)){
+        Text("Нанято ${c.roster.size} из ${c.capacity}. На смену по-прежнему выходят до пяти героев; запасной состав позволяет заменять уставших и травмированных.",color=PaperDark,fontSize=14.sp,lineHeight=20.sp)
+        if(c.capacity<15){val price=if(c.capacity==6)1000 else 2000;val next=if(c.capacity==6)9 else if(c.capacity==9)12 else 15
+         Button(onClick={vm.campaign{BaseEngine.expand(it)}},enabled=!running && c.cash>=price && c.capacity<AgencyEngine.capacityLimit(c),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(12.dp)){
+          Text("${c.capacity} → $next мест · $$price",fontSize=14.sp)
+         }
+         if(c.capacity>=AgencyEngine.capacityLimit(c))Text("Дальнейшее расширение откроется с новым уровнем штаба",color=Amber,fontSize=12.sp)
+         if(c.cash<price)Text("Нужно ещё $${price-c.cash}",color=PaperDark,fontSize=12.sp)
+        }else Text("Все 15 мест открыты",color=Green,fontSize=14.sp)
        }
-       if(!hqReady)Text("Нужна штаб-квартира уровня $required",color=Amber,fontSize=12.sp)
-       if(c.cash<price)Text("Не хватает ${price-c.cash} долларов",color=PaperDark,fontSize=12.sp)
-      }else Text("✓ Максимальный уровень",color=Green,fontSize=14.sp,fontWeight=FontWeight.Bold)
+      }
+     }
+    }
+   }else{
+    Surface(color=Cyan.copy(alpha=.08f),shape=RoundedCornerShape(12.dp)){
+     Column(Modifier.fillMaxWidth().padding(13.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
+      Text(if(running)"Покупки доступны после возвращения отрядов" else "Бонусы включаются автоматически при старте смены",color=Cyan,fontSize=13.sp,fontWeight=FontWeight.Bold)
+      Text("Все улучшения оплачиваются деньгами. Чем сильнее команда, тем сложнее задания нового района.",color=PaperDark,fontSize=12.sp,lineHeight=17.sp)
+     }
+    }
+    AgencyEngine.departments.forEach{department->
+     val level=AgencyEngine.level(levels,department.id)
+     val price=AgencyEngine.price(level)
+     val required=AgencyEngine.requiredHQ(department.id,level+1)
+     val hqReady=AgencyEngine.hqLevel(c)>=required
+     Surface(color=Panel,shape=RoundedCornerShape(16.dp)){
+      Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+       Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+        AgencyArtPanel(department.id,department.name,Modifier.size(92.dp))
+        Column(Modifier.weight(1f)){
+         Text(department.name,color=Paper,fontSize=18.sp,lineHeight=22.sp,fontWeight=FontWeight.Bold)
+         Text(department.purpose,color=PaperDark,fontSize=12.sp,lineHeight=17.sp)
+        }
+        Text("$level/3",color=if(level>0)Cyan else PaperDark,fontSize=14.sp,fontWeight=FontWeight.Bold)
+       }
+       Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){repeat(3){i->Box(Modifier.weight(1f).height(4.dp).background(if(i<level)Cyan else Bg,RoundedCornerShape(3.dp)))}}
+       if(level>0)Text("Сейчас: "+AgencyEngine.effect(department.id,level),color=Cyan,fontSize=13.sp,lineHeight=19.sp)
+       if(price!=null){
+        Text("Уровень ${level+1}: "+AgencyEngine.effect(department.id,level+1),color=Paper,fontSize=14.sp,lineHeight=20.sp)
+        Button(onClick={vm.campaign{AgencyEngine.buy(it,department.id)}},enabled=!running && c.cash>=price && hqReady,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).semantics{contentDescription="Улучшить: ${department.name}"},shape=RoundedCornerShape(12.dp),colors=ButtonDefaults.buttonColors(containerColor=Cyan,disabledContainerColor=Bg,contentColor=Bg)){
+         Text("Улучшить до ${level+1} · $$price",fontSize=14.sp,fontWeight=FontWeight.Bold)
+        }
+        if(!hqReady)Text("Нужна штаб-квартира уровня $required",color=Amber,fontSize=12.sp)
+        if(c.cash<price)Text("Не хватает ${price-c.cash} долларов",color=PaperDark,fontSize=12.sp)
+       }else Text("✓ Максимальный уровень",color=Green,fontSize=14.sp,fontWeight=FontWeight.Bold)
+      }
      }
     }
    }
@@ -136,7 +180,7 @@ import com.capeops.engine.model.*
 
 @Composable private fun AgencyArtPanel(id: String,label: String,modifier: Modifier=Modifier.fillMaxWidth().height(120.dp)){
  val art=when(id){"training"->R.drawable.agency_training;"tech"->R.drawable.agency_tech;"media"->R.drawable.agency_media;"helicopters"->R.drawable.agency_helicopters;"negotiator"->R.drawable.agency_negotiator;"recovery"->R.drawable.agency_recovery;"medkits"->R.drawable.agency_medkits;else->R.drawable.agency_expansion}
- Image(gameArtPainter(art),"Иллюстрация: $label",modifier.background(Bg,RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).border(1.dp,Cyan.copy(alpha=.25f),RoundedCornerShape(12.dp)),contentScale=ContentScale.Fit)
+ Image(gameArtPainter(art),"Иллюстрация: $label",modifier.background(Bg,RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).border(1.dp,Cyan.copy(alpha=.25f),RoundedCornerShape(12.dp)),contentScale=ContentScale.Crop)
 }
 
 @Composable private fun AgencySectionTabs(headquarters: Boolean,onSelect:(Boolean)->Unit){

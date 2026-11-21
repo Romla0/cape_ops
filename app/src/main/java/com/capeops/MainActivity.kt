@@ -44,7 +44,9 @@ class MainActivity: ComponentActivity(){
  BackHandler(enabled=u.screen in setOf("districts","quests","agency","morning","settings","demo_end")){vm.screen("menu")}
  BackHandler(enabled=u.screen=="boss_journal"){vm.screen("boss_result")}
  BackHandler(enabled=u.screen=="journal"){vm.screen(if(u.shift?.finished==true)"evening" else "shift")}
- BackHandler(enabled=u.screen=="shift" && u.shift?.pendingDilemma==null){if(u.open!=null)vm.close()else vm.screen("menu")}
+ // An active day is intentionally self-contained. Back may close an overlay,
+ // but cannot leave the game until the day-result screen is shown.
+ BackHandler(enabled=u.screen=="shift"){if(u.open!=null)vm.close()}
  Surface(Modifier.fillMaxSize().pointerInput(density){
    val top=with(density){120.dp.toPx()};val distance=with(density){70.dp.toPx()}
    awaitEachGesture {
@@ -79,7 +81,7 @@ class MainActivity: ComponentActivity(){
  "boss"->u.shift?.let{s->BossBattleScreen(s,u.speed,vm::speed,{vm.signature(s.missions.single().config.id,it)},vm::continueBoss,vm::retreatBoss);if(s.pendingDilemma!=null && s.pendingDice==null)DilemmaModal(s,vm::choice,{vm.signature(s.missions.single().config.id,it)})}
  "evening"->EveningReportScreen(u,vm)
  "journal"->u.shift?.let{s->ShiftJournalScreen(s,u.campaign.day){vm.screen(if(s.finished)"evening" else "shift")}}
- "shift"->u.shift?.let{s->ShiftScreen(s,u.campaign.day,u.speed,vm::speed,vm::rest,vm::open,onMenu={vm.screen("menu")},onHero={vm.pause();inspectedHero=it},onEnd=vm::finishDay,onJournal={vm.screen("journal")},campaign=u.campaign,onSkipTutorial=vm::skipTutorial);u.open?.let{id->s.missions.find{it.config.id==id}?.let{m->DispatchModal(s,m,vm::close,vm::dispatch,{vm.signature(m.config.id,it)})}};if(u.open=="district_boss")MapBossDialog(u.campaign,s,vm::close,vm::challengeBoss,{vm.close();vm.screen("morning")});if(s.pendingDilemma!=null && s.pendingDice==null)DilemmaModal(s,vm::choice,{hero->s.pendingDilemma?.let{vm.signature(it,hero)}})}
+ "shift"->u.shift?.let{s->ShiftScreen(s,u.campaign.day,u.speed,vm::speed,vm::rest,vm::open,onHero={vm.pause();inspectedHero=it},onEnd=vm::finishDay,onJournal={vm.screen("journal")},campaign=u.campaign,onSkipTutorial=vm::skipTutorial);u.open?.let{id->s.missions.find{it.config.id==id}?.let{m->DispatchModal(s,m,vm::close,vm::dispatch,{vm.signature(m.config.id,it)})}};if(u.open=="district_boss")MapBossDialog(u.campaign,s,vm::close,vm::challengeBoss,{vm.close();vm.screen("morning")});if(s.pendingDilemma!=null && s.pendingDice==null)DilemmaModal(s,vm::choice,{hero->s.pendingDilemma?.let{vm.signature(it,hero)}})}
  else->MainMenuScreen(u,vm)
  }
  }

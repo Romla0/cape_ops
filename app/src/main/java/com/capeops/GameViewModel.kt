@@ -45,7 +45,7 @@ class GameViewModel(app: Application): AndroidViewModel(app){
  fun campaign(f:(CampaignState)->CampaignState)=set{u->val next=f(u.campaign);u.copy(campaign=next,shift=if(u.shift?.awaitingBoss==true)u.shift.copy(cash=next.cash,heroes=next.active.mapNotNull{id->next.roster.firstOrNull{it.id==id}?.copy(deployment=if(HeroStatus.INJURED in next.roster.first{it.id==id}.statuses)DeploymentState.BENCHED else DeploymentState.READY,timer=0.0)})else u.shift)}
  fun cheatGrant(cash: Int=0,rep: Int=0){if(!BuildConfig.ENABLE_CHEATS)return;set{u->val (c,s)=CheatEngine.grant(u.campaign,u.shift,cash,rep);u.copy(campaign=c,shift=s)}}
  fun cheatUnlock(kind: String){if(!BuildConfig.ENABLE_CHEATS)return;set{u->val c=CheatEngine.unlock(u.campaign,kind);u.copy(campaign=c,shift=u.shift?.takeIf{!it.finished}?.copy(cheatUnlocks=c.cheatUnlocks)?:u.shift)}}
- fun cheatDistrict(zone: CityZone){if(!BuildConfig.ENABLE_CHEATS)return;set{u->if("districts" !in u.campaign.cheatUnlocks || u.shift?.finished==false)u else u.copy(campaign=u.campaign.copy(cheatZone=zone))}}
+ fun cheatDistrict(zone: CityZone){if(!BuildConfig.ENABLE_CHEATS)return;set{u->val (c,s)=CheatEngine.selectDistrict(u.campaign,u.shift,zone);u.copy(campaign=c,shift=s)}}
  fun screen(name: String)=set{it.copy(screen=name,speed=if(it.shift?.finished==false)2 else 0)}
  fun pause()=set{it.copy(speed=if(it.shift?.finished==false)2 else 0)}
  fun speed(v: Int)=set{it.copy(speed=if(it.screen in setOf("shift","boss"))2 else 0)}

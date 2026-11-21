@@ -68,8 +68,11 @@ import com.capeops.engine.model.*
         CardPaper(Modifier.weight(.40f).fillMaxHeight().verticalScroll(rememberScrollState())){HeroCardStats(c,hero,onCampaign)}
        }
       }else if(!back){
-       Box(Modifier.fillMaxWidth().height(240.dp).border(2.dp,Frame,RoundedCornerShape(topStart=60.dp,topEnd=60.dp))){
-        HeroMotionPlate(hero,Modifier.fillMaxSize().clip(RoundedCornerShape(topStart=60.dp,topEnd=60.dp)))
+       val motion=hasHeroMotion(hero.id)
+       val pictureShape=if(motion)RoundedCornerShape(12.dp)else RoundedCornerShape(topStart=60.dp,topEnd=60.dp)
+       val pictureSize=if(motion)Modifier.fillMaxWidth().aspectRatio(16f/9f)else Modifier.fillMaxWidth().height(240.dp)
+       Box(pictureSize.border(2.dp,Frame,pictureShape)){
+        HeroMotionPlate(hero,Modifier.fillMaxSize().clip(pictureShape))
         Text("$${hero.salary}/день",Modifier.align(Alignment.TopEnd).background(Color(0xFF426446),RoundedCornerShape(5.dp)).padding(6.dp),color=Paper,fontSize=14.sp,fontWeight=FontWeight.Bold)
        }
        CardPaper(Modifier.fillMaxWidth()){

@@ -20,4 +20,12 @@ class CheatEngineTest {
   val selected=all.copy(cheatZone=CityZone.HARLEM)
   assertTrue(ShiftSimulator.start(selected).missions.all{it.config.cityZone==CityZone.HARLEM})
  }
+ @Test fun districtCheatCanMoveAnActiveOrdinaryShift(){
+  val unlocked=CheatEngine.unlock(CampaignEngine.initial(),"districts")
+  val live=ShiftSimulator.start(unlocked)
+  val (campaign,moved)=CheatEngine.selectDistrict(unlocked,live,CityZone.PARK)
+  assertEquals(CityZone.PARK,campaign.cheatZone)
+  assertEquals(CityZone.PARK,moved!!.cheatZone)
+  assertTrue(moved.missions.all{it.config.cityZone==CityZone.PARK && it.config.district==CityZone.PARK.district})
+ }
 }

@@ -18,4 +18,13 @@ object CheatEngine {
   if("bosses" in kinds)result=result.copy(revealedBosses=CityZone.entries.toSet(),bossIntel=CityZone.entries.associateWith{3},bossCooldowns=emptyMap())
   return result
  }
+ fun selectDistrict(c: CampaignState,s: ShiftState?,zone: CityZone): Pair<CampaignState,ShiftState?> {
+  if("districts" !in c.cheatUnlocks || s?.isBossEncounter==true)return c to s
+  val campaign=c.copy(cheatZone=zone)
+  val shift=s?.takeIf{!it.finished}?.let{live->live.copy(
+   cheatZone=zone,
+   missions=live.missions.map{mission->mission.copy(config=mission.config.copy(cityZone=zone,district=zone.district))}
+  )}?:s
+  return campaign to shift
+ }
 }

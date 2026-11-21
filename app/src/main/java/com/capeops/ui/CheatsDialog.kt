@@ -29,9 +29,10 @@ import com.capeops.engine.model.*
     OutlinedButton(onClick={vm.cheatUnlock(key)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(10.dp)){Text((if(key in u.campaign.cheatUnlocks || (key=="all" && u.campaign.cheatUnlocks.size==3))"✓ " else "")+label,color=Paper)}
    }
    if("districts" in u.campaign.cheatUnlocks){
-    Text(if(live!=null)"Выбор района доступен после текущей смены." else "Район следующей смены",color=PaperDark,fontSize=12.sp)
-    CityZone.entries.forEach{zone->OutlinedButton(onClick={vm.cheatDistrict(zone)},enabled=live==null,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(9.dp)){
-     Text((if(BossFlow.current(u.campaign)==zone)"✓ " else "")+zone.title,color=if(live==null)Cyan else PaperDark)
+    val lockedByBoss=live?.isBossEncounter==true
+    Text(if(lockedByBoss)"Нельзя менять район во время боя с боссом." else if(live!=null)"Перейти в другой район текущей смены" else "Район следующей смены",color=PaperDark,fontSize=12.sp)
+    CityZone.entries.forEach{zone->OutlinedButton(onClick={vm.cheatDistrict(zone)},enabled=!lockedByBoss,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(9.dp)){
+     Text((if(BossFlow.current(u.campaign)==zone)"✓ " else "")+zone.title,color=if(!lockedByBoss)Cyan else PaperDark)
     }}
    }
   }
