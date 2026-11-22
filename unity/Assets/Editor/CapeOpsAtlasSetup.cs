@@ -19,7 +19,7 @@ namespace CapeOps.Editor
                  extension.Equals(".webp", StringComparison.OrdinalIgnoreCase));
         }
 
-        static TextureImporterFormat FormatFor(string path, out int maxSize)
+        internal static TextureImporterFormat FormatFor(string path, out int maxSize)
         {
             var name = Path.GetFileNameWithoutExtension(path);
             // Scene art uses larger blocks; character and event cards use the middle tier.
