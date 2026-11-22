@@ -17,6 +17,7 @@ namespace CapeOps.UI
             else if (gameSave.reportPending) ShowPlayableReport();
             else if (gameSave.screen == "archive") ShowArchive();
             else if (gameSave.screen == "team") ShowRoster();
+            else if (gameSave.screen == "districts") ShowDistricts();
             else if (gameSave.screen == "intel") ShowBossIntel();
             else if (gameSave.screen == "upgrades") ShowAgencyUpgrades();
             else ShowAgency();
@@ -41,10 +42,10 @@ namespace CapeOps.UI
             var region = Rules.Current(Campaign);
             Art("Art/hq_level_1", root, V(.05f,.57f), V(.95f,.81f));
             Label("ДЕНЬ " + Campaign.day + " · $" + Campaign.cash + " · " + Campaign.reputation + " REP", root, 18, Cyan, V(.07f,.49f), V(.93f,.56f));
-            Label(GameData.All.bosses[region].zone + "\nКоманда: " + Campaign.active.Count + "/5 · Босс: " + Rules.Required(Campaign,region) + " REP", root, 15, Muted, V(.07f,.38f), V(.93f,.49f));
+            Label(GameData.ZoneTitle(region) + "\nКоманда: " + Campaign.active.Count + "/5 · Босс: " + Rules.Required(Campaign,region) + " REP", root, 15, Muted, V(.07f,.38f), V(.93f,.49f));
             Button("НАЧАТЬ СМЕНУ", root, V(.07f,.29f), V(.93f,.37f), Amber, Bg, () => BeginPlayable(false), 18);
             Button("КОМАНДА / НАЙМ", root, V(.07f,.20f), V(.54f,.27f), Panel, Paper, ShowRoster, 13);
-            Button("БОСС / ДОСЬЕ", root, V(.57f,.20f), V(.93f,.27f), Panel, Cyan, ShowBossIntel, 13);
+            Button("РАЙОНЫ / БОСС", root, V(.57f,.20f), V(.93f,.27f), Panel, Cyan, ShowDistricts, 13);
             Button("УЛУЧШЕНИЯ АГЕНТСТВА", root, V(.07f,.11f), V(.93f,.18f), Panel, Cyan, ShowAgencyUpgrades, 13);
             if (Campaign.reports.Count > 0 || Campaign.bossHistory.Count > 0)
                 Button("АРХИВ / ПОСЛЕДНИЙ ОТЧЁТ", root, V(.07f,.025f), V(.93f,.09f), Panel, Muted, ShowArchive, 13);
@@ -107,10 +108,39 @@ namespace CapeOps.UI
             Button("К КОМАНДЕ",root,V(.07f,.025f),V(.93f,.09f),Panel,Paper,ShowRoster,15);
             Feedback(error); Persist();
         }
+        void ShowDistricts()
+        {
+            PlayableView("districts", "ГОРОД · 9 РАЙОНОВ", "Районы");
+            var current = Rules.Current(Campaign);
+            for (int i = 0; i < GameData.All.bosses.Length; i++)
+            {
+                var region = i;
+                var y = .735f - i * .068f;
+                var status = Campaign.defeated[i] ? "ОСВОБОЖДЁН" : i == current ? "ТЕКУЩИЙ" : "ЗАКРЫТ";
+                Button((i + 1) + ". " + GameData.ZoneTitle(i) + " · " + status,
+                    root, V(.07f,y), V(.93f,y+.06f), Panel, i == current ? Cyan : Muted,
+                    () => ShowDistrict(region), 12);
+            }
+            AgencyBack(); Persist();
+        }
+        void ShowDistrict(int region)
+        {
+            var boss = GameData.All.bosses[region];
+            PlayableView("districts", GameData.ZoneTitle(region), boss.title);
+            Art(GameData.DistrictArt(region), root, V(.05f,.46f), V(.95f,.81f));
+            var status = Campaign.defeated[region] ? "Район освобождён" :
+                region == Rules.Current(Campaign) ? "Текущий район" : "Сначала освободите предыдущие районы";
+            Label(boss.villain.name + "\n" + status + "\nБосс: " + Rules.Required(Campaign,region) + " REP",
+                root, 18, Paper, V(.07f,.26f), V(.93f,.45f));
+            if (region == Rules.Current(Campaign) && !Campaign.defeated[region])
+                Button("ДОСЬЕ / БОЙ", root, V(.07f,.17f), V(.93f,.24f), Panel, Cyan, ShowBossIntel, 15);
+            Button("ВСЕ РАЙОНЫ", root, V(.07f,.09f), V(.93f,.16f), Panel, Paper, ShowDistricts, 15);
+            AgencyBack(); Persist();
+        }
         void ShowBossIntel()
         {
             var region=Rules.Current(Campaign); var boss=GameData.All.bosses[region];
-            PlayableView("intel",boss.zone,boss.title);
+            PlayableView("intel",GameData.ZoneTitle(region),boss.title);
             Art(GameData.DistrictArt(region),root,V(.05f,.49f),V(.95f,.81f));
             Label(boss.villain.name+"\nУлики: "+Campaign.bossIntel[region]+"/3",root,19,Cyan,V(.07f,.39f),V(.93f,.49f));
             Label(string.Join("\n",boss.clues.Take(Campaign.bossIntel[region])),root,13,Muted,V(.07f,.24f),V(.93f,.39f));

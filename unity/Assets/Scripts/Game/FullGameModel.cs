@@ -90,6 +90,8 @@ namespace CapeOps.Game
         public static T Copy<T>(T value)=>JsonUtility.FromJson<T>(JsonUtility.ToJson(value));
         public static Hero Hero(string id)=>Copy(All.heroes.First(h=>h.id==id));
         public static string Portrait(string id)=>"Art/"+id;
+        // Android CityZone titles, in the exported boss catalog order.
+        public static string ZoneTitle(int i)=>new[]{"Нулевой квартал","Доки","Неон-стрит","Котёл","Корп-Плаза","Био-Эдем","Вест-Хайтс","Шпиль","Колизей"}[i];
         public static string DistrictArt(int i)=>"Art/"+new[]{"district_01_zero_quarter","district_02_docks","district_03_neon_strip","district_04_furnace","district_05_civic_center","district_06_spore_gardens","district_07_west_heights","district_08_fractured_spire","district_09_nox_citadel"}[i];
     }
     [Serializable] public sealed class Mission

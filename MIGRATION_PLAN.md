@@ -42,7 +42,7 @@ Sub-stages (one per subagent, auto-advance):
 
 * [x] 5.d powers
 
-* [ ] 5.e archives
+* [x] 5.e archives
 
 * [ ] 5.f all districts
 
@@ -57,7 +57,13 @@ Sub-stages (one per subagent, auto-advance):
 
 **Files:** build config, Android manifest/gradle, ARM64/IL2CPP build script
 **Skills:** `Unity-Technologies/skills`, `chrisbanes/skills`
-**Do:** build fresh ARM64/IL2CPP APK; append APK path under `## Stage 6 Build` in `MIGRATION_PLAN.md` (append-only). **Do NOT install, run on device/emulator, or generate a QA checklist.**
+**Do:** build fresh ARM64/IL2CPP APK; append APK path under `Stage 5.e — host verification confirmed PASS by user on 2026-11-22 (exit 0):
+
+```sh
+set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Game.ArchiveVerification.Run -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
+```
+
+## Stage 6 Build` in `MIGRATION_PLAN.md` (append-only). **Do NOT install, run on device/emulator, or generate a QA checklist.**
 **Verify:** APK build command exits 0 and APK file exists.
 
 ## Commands
@@ -68,6 +74,12 @@ Stage 5.c — host verification confirmed PASS by user on 2026-11-22 (Tundra bui
 
 ```sh
 set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Game.ProgressionVerification.Run -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
+```
+
+Stage 5.e — host verification confirmed PASS by user on 2026-11-22 (exit 0):
+
+```sh
+set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Game.ArchiveVerification.Run -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
 ```
 
 ## Stage 6 Build
