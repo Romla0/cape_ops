@@ -36,9 +36,9 @@ Sub-stages (one per subagent, auto-advance):
 
 * [x] 5.a agency upgrades
 
-* [ ] 5.b medicine
+* [x] 5.b medicine
 
-* [ ] 5.c progression
+* [x] 5.c progression
 
 * [ ] 5.d powers
 
@@ -63,6 +63,12 @@ Sub-stages (one per subagent, auto-advance):
 ## Commands
 
 *(Append-only: subagents record verified build/test CLI commands here.)*
+
+Stage 5.c — host verification confirmed PASS by user on 2026-11-22 (Tundra build success; district order, reputation gates, victory targets, loss penalty and cooldown):
+
+```sh
+set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Game.ProgressionVerification.Run -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
+```
 
 ## Stage 6 Build
 
