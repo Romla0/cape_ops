@@ -28,7 +28,7 @@
 **Do:** connect agency → roster/hiring → shift → mission resolution → report → first boss → next district; adapt update loop to strictly enforce `0 < dt <= 1`.
 **Verify:** scripted playthrough reaches next district; build exits 0; no missing bindings.
 
-### [ ] Stage 5 — Feature & presentation parity
+### [x] Stage 5 — Feature & presentation parity
 
 **Files:** per-feature only (one sub-stage at a time)
 **Skills:** `Unity-Technologies/skills`, `chrisbanes/skills`
@@ -50,7 +50,7 @@ Sub-stages (one per subagent, auto-advance):
 
 * [x] 5.h RU/EN
 
-* [ ] 5.i media vs Android reference
+* [x] 5.i media vs Android reference
   **Verify:** build exits 0; sub-stage parity verified vs Android reference.
 
 ### [ ] Stage 6 — Android delivery
@@ -100,9 +100,31 @@ Stage 5.h — host verification confirmed PASS by user on 2026-11-22 (exit 0):
 set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Game.LocalizationVerification.Run -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
 ```
 
+Stage 5.i — host verification confirmed PASS by user on 2026-11-22 (exit 0):
+
+```sh
+set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Game.MediaVerification.Run -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
+```
+
 ## Stage 6 Build
 
 *(Append-only: Stage 6 subagent records final APK path here.)*
+
+Stage 6 build entry point prepared: `CapeOps.Editor.CapeOpsProjectSetup.BuildAndroidBatch` (clean-cache ARM64/IL2CPP APK). Host build pending; final APK path will be recorded after successful host verification.
+
+## Stage 7 — Android Texture Compression & Sprite Atlases
+
+- [ ] **7.a Android ASTC Import Settings**: Configure Android platform texture overrides via Editor script (`CapeOpsAtlasSetup.cs`) without modifying source PNG/WebP files on disk:
+  - UI icons / small sprites: `ASTC_4x4`, `mipmapEnabled = false`, `maxTextureSize = 1024`.
+  - Characters / cards / medium sprites: `ASTC_6x6`, `mipmapEnabled = false`, `maxTextureSize = 1024`.
+  - Large backgrounds / district art: `ASTC_8x8`, `mipmapEnabled = false`, `maxTextureSize = 2048`.
+- [ ] **7.b Sprite Atlas V2 Packing**:
+  - Enable `Sprite Atlas V2` in `ProjectSettings/EditorSettings.asset`.
+  - Group sprites into logical `.spriteatlasv2` assets (e.g., `UI_Atlas`, `Heroes_Atlas`, `Districts_Atlas`) with Android `ASTC_6x6` (or `8x8` for backgrounds) overrides and `Allow Rotation = false`, `Tight Packing = false` for safe UI UV rendering.
+  - Keep existing `Texture2D`/runtime loading intact if assets are not loaded as `Sprite` (do not break existing functionality).
+- [ ] **7.c Verification & APK Size Check**:
+  - Add `CapeOps.Editor.AtlasVerification.Run` to verify: Sprite Atlas V2 enabled, all atlases pack with 0 errors, Android ASTC overrides active on all imported textures, and `CapeOps.Game.MediaVerification.Run` still passes.
+  - Rebuild ARM64/IL2CPP APK via `BuildAndroidBatch` and record the new APK size vs Stage 6 baseline.
 
 ## Execution rules
 

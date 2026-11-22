@@ -60,17 +60,20 @@ namespace CapeOps.Editor
             if (!string.IsNullOrEmpty(ndk)) UnityEditor.Android.AndroidExternalToolsSettings.ndkRootPath = ndk;
             CapeOpsVerification.VerifyBatch();
             var path = Environment.GetEnvironmentVariable("CAPE_OPS_APK");
-            if (string.IsNullOrEmpty(path)) path = Path.GetFullPath("../build/unity/cape-ops-unity-0.1.0.apk");
+            if (string.IsNullOrEmpty(path)) path = Path.Combine(Application.dataPath, "../../build/unity/cape-ops-unity-0.1.0.apk");
+            path = Path.GetFullPath(path);
+            if (!string.Equals(Path.GetExtension(path), ".apk", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("CAPE OPS APK build requires an .apk output path.");
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             EditorUserBuildSettings.buildAppBundle = false;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { "Assets/Scenes/CapeOps.unity" }, locationPathName = path,
-                target = BuildTarget.Android, options = BuildOptions.Development
+                target = BuildTarget.Android, options = BuildOptions.Development | BuildOptions.CleanBuildCache
             });
-            if (report.summary.result != BuildResult.Succeeded || !File.Exists(path))
+            if (report.summary.result != BuildResult.Succeeded || !File.Exists(path) || new FileInfo(path).Length == 0)
                 throw new InvalidOperationException("CAPE OPS APK build failed: " + report.summary.result);
-            Debug.Log("CAPE OPS APK BUILT: " + path + " (" + report.summary.totalSize + " bytes)");
+            Debug.Log("CAPE OPS APK BUILD PASS: " + path + " (" + report.summary.totalSize + " bytes; ARM64/IL2CPP)");
         }
     }
 }
