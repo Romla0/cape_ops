@@ -53,7 +53,7 @@ Sub-stages (one per subagent, auto-advance):
 * [x] 5.i media vs Android reference
   **Verify:** build exits 0; sub-stage parity verified vs Android reference.
 
-### [ ] Stage 6 — Android delivery
+### [x] Stage 6 — Android delivery
 
 **Files:** build config, Android manifest/gradle, ARM64/IL2CPP build script
 **Skills:** `Unity-Technologies/skills`, `chrisbanes/skills`
@@ -106,11 +106,19 @@ Stage 5.i — host verification confirmed PASS by user on 2026-11-22 (exit 0):
 set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Game.MediaVerification.Run -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
 ```
 
+Stage 6 — host verification confirmed PASS by user on 2026-11-22 (exit 0; APK exists):
+
+```sh
+set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Editor.CapeOpsProjectSetup.BuildAndroidBatch -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
+```
+
 ## Stage 6 Build
 
 *(Append-only: Stage 6 subagent records final APK path here.)*
 
 Stage 6 build entry point prepared: `CapeOps.Editor.CapeOpsProjectSetup.BuildAndroidBatch` (clean-cache ARM64/IL2CPP APK). Host build pending; final APK path will be recorded after successful host verification.
+
+Stage 6 — host verification confirmed PASS by user on 2026-11-22 (exit 0). Final APK: `/Users/roman-melkumov/Documents/repositories/cape-ops/build/unity/cape-ops-unity-0.1.0.apk` — 574059783 bytes (~547.5 MB).
 
 ## Stage 7 — Android Texture Compression & Sprite Atlases
 
