@@ -48,7 +48,7 @@ Sub-stages (one per subagent, auto-advance):
 
 * [x] 5.g tutorial/demo rules
 
-* [ ] 5.h RU/EN
+* [x] 5.h RU/EN
 
 * [ ] 5.i media vs Android reference
   **Verify:** build exits 0; sub-stage parity verified vs Android reference.
@@ -92,6 +92,12 @@ Stage 5.g — host verification confirmed PASS by user on 2026-11-22 (exit 0):
 
 ```sh
 set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Game.DemoVerification.Run -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
+```
+
+Stage 5.h — host verification confirmed PASS by user on 2026-11-22 (exit 0):
+
+```sh
+set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Game.LocalizationVerification.Run -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
 ```
 
 ## Stage 6 Build

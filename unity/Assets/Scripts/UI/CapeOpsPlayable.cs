@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using CapeOps.Game;
+using CapeOpsData = CapeOps.Core.CapeOpsData;
 using UnityEngine;
 
 namespace CapeOps.UI
@@ -97,7 +98,8 @@ namespace CapeOps.UI
             Label((rosterPage+1) + " / " + ((Campaign.roster.Count+3)/4), root, 12, Muted, V(.25f,.245f), V(.48f,.30f));
             Button("▶", root, V(.49f,.245f), V(.65f,.30f), Panel, Paper, () => { rosterPage++; ShowRoster(); }, 14);
             Button("НАЙМ", root, V(.68f,.245f), V(.93f,.30f), Amber, Bg, ShowMarket, 13);
-            Button("ВОЛЬТ-РАННЕР · ВИДЕО", root, V(.07f,.17f), V(.93f,.23f), Panel, Cyan, () => ShowVideo("volt_runner",false), 12);
+            Button(CapeOpsData.Hero("volt_runner").name, root, V(.07f,.17f), V(.48f,.23f), Panel, Cyan, () => ShowVideo("volt_runner",false), 12);
+            Button(CapeOpsData.Hero("cyber_owl").name, root, V(.52f,.17f), V(.93f,.23f), Panel, Cyan, () => ShowVideo("cyber_owl",true), 12);
             Button("ДЕНЬ ВОССТАНОВЛЕНИЯ", root, V(.07f,.105f), V(.93f,.16f), Panel, Paper, () =>
             {
                 var error=Agency.RecoveryDay(Campaign); Persist(); ShowRoster(); Feedback(error);
