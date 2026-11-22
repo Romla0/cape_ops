@@ -112,6 +112,13 @@ Stage 6 — host verification confirmed PASS by user on 2026-11-22 (exit 0; APK 
 set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Editor.CapeOpsProjectSetup.BuildAndroidBatch -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
 ```
 
+
+Stage 7.a — host verification confirmed PASS by user on 2026-11-22 (exit 0):
+
+```sh
+set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Editor.CapeOpsAtlasSetup.ApplyBatch -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
+```
+
 ## Stage 6 Build
 
 *(Append-only: Stage 6 subagent records final APK path here.)*
@@ -122,7 +129,7 @@ Stage 6 — host verification confirmed PASS by user on 2026-11-22 (exit 0). Fin
 
 ## Stage 7 — Android Texture Compression & Sprite Atlases
 
-- [ ] **7.a Android ASTC Import Settings**: Configure Android platform texture overrides via Editor script (`CapeOpsAtlasSetup.cs`) without modifying source PNG/WebP files on disk:
+- [x] **7.a Android ASTC Import Settings**: Configure Android platform texture overrides via Editor script (`CapeOpsAtlasSetup.cs`) without modifying source PNG/WebP files on disk:
   - UI icons / small sprites: `ASTC_4x4`, `mipmapEnabled = false`, `maxTextureSize = 1024`.
   - Characters / cards / medium sprites: `ASTC_6x6`, `mipmapEnabled = false`, `maxTextureSize = 1024`.
   - Large backgrounds / district art: `ASTC_8x8`, `mipmapEnabled = false`, `maxTextureSize = 2048`.
@@ -142,3 +149,5 @@ Stage 6 — host verification confirmed PASS by user on 2026-11-22 (exit 0). Fin
 - On fail, stop for retry or instructions; allow one fresh retry, then hard-stop with retry-exhausted.
 - Scope verification includes all newly modified files and append-only plan changes.
 - Never install anything; Stage 6 produces an APK only.
+
+Stage 7.b implementation: `CapeOps.Editor.CapeOpsAtlasSetup.ApplyAtlasesBatch` creates/updates `Assets/Atlases/{UI,Heroes,Districts,Cards}_Atlas.spriteatlasv2` on the host. Existing non-Sprite art imports remain unchanged; groups may be empty. Host verification pending; 7.b remains unchecked.
