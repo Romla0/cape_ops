@@ -29,7 +29,13 @@ namespace CapeOps.Game
                 {
                     var b = GameData.All.bosses[i];
                     Require(b.zone == zones[i] && b.villain.district == districts[i] && b.mission.unlocksZone == zones[i], "Android district and boss mapping " + i);
-                    Require(!string.IsNullOrEmpty(GameData.ZoneTitle(i)) && Resources.Load<Sprite>(GameData.DistrictArt(i)) != null, "district title and artwork " + i);
+                    Require(!string.IsNullOrEmpty(GameData.ZoneTitle(i)), "district title " + i);
+                    // Match CapeOpsBootstrap.LoadSprite: art is imported as a texture,
+                    // then wrapped in a runtime sprite, not imported as a Sprite asset.
+                    var artPath = GameData.DistrictArt(i);
+                    var texture = Resources.Load<Texture2D>(artPath);
+                    Require(texture != null && texture.width > 0 && texture.height > 0,
+                        "district artwork " + i + " (Texture2D: " + artPath + ")");
                     Require(Rules.Current(c) == i, "sequential territory " + i);
                     c.reputation = Rules.Required(c,i) - 1;
                     Require(GameEngine.BossGate(c,i) != null, "reputation gate " + i);
