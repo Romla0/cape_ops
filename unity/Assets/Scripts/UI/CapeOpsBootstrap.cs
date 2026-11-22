@@ -34,6 +34,8 @@ namespace CapeOps.UI
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             gameSave = SaveSystem.LoadGame();
             state = SliceSaveAdapter.Project(gameSave);
+            UiLocale.Set(PlayerPrefs.GetString("language",gameSave.language));
+            gameSave.language=UiLocale.Language;
             new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
             var canvasObject = new GameObject("Runtime UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
@@ -279,7 +281,7 @@ namespace CapeOps.UI
         }
         Text Label(string text,Transform parent,int size,Color color,Vector2 min,Vector2 max,TextAnchor alignment=TextAnchor.MiddleLeft,FontStyle style=FontStyle.Normal)
         {
-            var rect=Rect("Text",parent,min,max);var label=rect.gameObject.AddComponent<Text>();label.text=text;label.font=font;label.fontSize=size;label.color=color;label.alignment=alignment;label.fontStyle=style;label.raycastTarget=false;label.resizeTextForBestFit=true;label.resizeTextMinSize=9;label.resizeTextMaxSize=size;return label;
+            var rect=Rect("Text",parent,min,max);var label=rect.gameObject.AddComponent<Text>();label.text=text;label.font=font;label.fontSize=size;label.color=color;label.alignment=alignment;label.fontStyle=style;label.raycastTarget=false;label.resizeTextForBestFit=true;label.resizeTextMinSize=9;label.resizeTextMaxSize=size;rect.gameObject.AddComponent<LocalizedLabel>().Initialize(label,text);return label;
         }
         Button Button(string text,Transform parent,Vector2 min,Vector2 max,Color color,Color textColor,UnityEngine.Events.UnityAction action,int size)
         {

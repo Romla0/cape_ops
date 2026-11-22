@@ -34,6 +34,13 @@ namespace CapeOps.UI
             if (!string.IsNullOrEmpty(text)) Label(text, root, 12, Amber, V(.07f,.105f), V(.93f,.16f));
         }
         void AgencyBack() => Button("В АГЕНТСТВО", root, V(.07f,.025f), V(.93f,.09f), Panel, Paper, ShowAgency, 15);
+        void ChangeLanguage()
+        {
+            UiLocale.Set(UiLocale.Language=="ru"?"en":"ru");
+            gameSave.language=UiLocale.Language;
+            PlayerPrefs.SetString("language",UiLocale.Language);PlayerPrefs.Save();
+            Persist();ShowAgency();
+        }
         void ShowAgency()
         {
             if (gameSave.hasShift) { ShowPlayableShift(); return; }
@@ -43,6 +50,7 @@ namespace CapeOps.UI
             PlayableView("home", "ДИСПЕТЧЕРСКАЯ СЛУЖБА", Campaign.isDemo?"CAPE / OPS · DEMO":"CAPE / OPS");
             if(!Campaign.isDemo && Campaign.day==1 && Campaign.reports.Count==0)Button("УЧЕБНАЯ ДЕМО-КАМПАНИЯ",root,V(.07f,.91f),V(.93f,.97f),Panel,Cyan,()=>{gameSave=new GameSave{campaign=DemoRules.Initial(PlayerPrefs.GetInt("tutorial_completed",0)==1)};Persist();ShowAgency();},12);
             if(Campaign.isDemo && Campaign.day==0)Button("ПРОПУСТИТЬ ОБУЧЕНИЕ",root,V(.07f,.91f),V(.93f,.97f),Panel,Cyan,()=>{DemoRules.Skip(gameSave);Persist();ShowAgency();},12);
+            Button("RU / EN",root,V(.73f,.835f),V(.95f,.875f),Panel,Cyan,ChangeLanguage,11);
             var region = Rules.Current(Campaign);
             Art("Art/hq_level_1", root, V(.05f,.57f), V(.95f,.81f));
             Label("ДЕНЬ " + Campaign.day + " · $" + Campaign.cash + " · " + Campaign.reputation + " REP", root, 18, Cyan, V(.07f,.49f), V(.93f,.56f));
