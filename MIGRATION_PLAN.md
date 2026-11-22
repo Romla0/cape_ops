@@ -62,7 +62,7 @@ Sub-stages:
 ### [ ] Stage 8 — Release Readiness & Unified Verification
 
 * [x] **8.a Unified Smoke Runner**: Add a single Editor batch entry point (`CapeOps.Editor.CapeOpsSmokeSuite.RunAll`) that sequentially runs core verification checks (parity, localization, media, atlas/ASTC) and exits non-zero on first failure.
-* [ ] **8.b Audio/Video Weight Audit & Compression**: Inspect largest assets inside the 79 MB APK (music/video import settings); apply Android audio compression (Vorbis, `Streaming` load type for music) without modifying source files on disk so `MediaVerification.Run` stays green.
+* [x] **8.b Audio/Video Weight Audit & Compression**: Inspect largest assets inside the 79 MB APK (music/video import settings); apply Android audio compression (Vorbis, `Streaming` load type for music) without modifying source files on disk so `MediaVerification.Run` stays green.
 * [ ] **8.c Release Build Config (ARM64/IL2CPP + Stripping)**: Add a release build batch method with `Managed Stripping Level = Medium` (with `link.xml` if needed to preserve reflection/serialization), non-development build flags, and record final APK size under `## Builds`.
 
 ---
@@ -96,3 +96,15 @@ preload disabled. Apply and verify via `CapeOps.Editor.CapeOpsMediaCompression.A
 Videos are byte-preserved StreamingAssets, bypassing VideoClipImporter transcoding;
 re-encoding them would violate media parity. Source audio/video/images remain untouched.
 No rebuilt APK size or compression savings claimed before host verification/build.
+
+Stage 8.b — host verification confirmed PASS (exit 0) on 2026-11-22:
+
+```sh
+set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Editor.CapeOpsMediaCompression.ApplyBatch -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
+```
+
+## Builds
+
+Stage 8.c release build pending host verification. The release batch method appends the APK path and measured file size here only after a successful build; Stage 8.c remains unchecked until host confirmation.
+
+Stage 8.c release APK built successfully at 2026-11-22T17:54:51Z: `/Users/roman-melkumov/Documents/repositories/cape-ops/build/unity/cape-ops-unity-0.1.0-release.apk`, 54535527 bytes (52.01 MiB); ARM64/IL2CPP, Medium managed stripping, non-development.

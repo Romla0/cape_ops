@@ -1,0 +1,9 @@
+<linker>
+  <!-- JsonUtility catalog, current saves, and legacy saves require serialized fields. -->
+  <assembly fullname="Assembly-CSharp">
+    <type fullname="CapeOps.Game.*" preserve="all" />
+    <type fullname="CapeOps.Core.*" preserve="all" />
+    <type fullname="CapeOps.UI.UiLocale" preserve="all" />
+    <type fullname="CapeOps.UI.UiLocale+*" preserve="all" />
+  </assembly>
+</linker>
