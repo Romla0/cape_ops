@@ -136,6 +136,7 @@ namespace CapeOps.Game
         public double elapsed,duration=90,intakeEndsAt=70,safety=70,reputationFactor=1,waitFreezeRemaining;
         public int day=1,cash,reputation,cityReputation,inspiration=3,successes,partials,failures,lastInterceptionDay=-100,headquartersLevel=1;
         public long random=1;
+        public bool isDemo;
         public bool finished,isBossEncounter,endedEarly,interceptionUsed,awaitingBoss,hasDice,retreated,practice;
         public string pendingDilemma,assistantNotice,assistantArt,hq="standard",mode="CONTRACT",encounterId;
         public List<string> dilemmaQueue=new List<string>(),frozenMissionIds=new List<string>();
@@ -170,6 +171,7 @@ namespace CapeOps.Game
         public List<Level> agency=new List<Level>(),pairs=new List<Level>();
         public bool[] defeated=new bool[9],revealed=new bool[9];
         public int[] bossIntel=new int[9],bossRepTargets=new int[9],bossCooldowns=new int[9],challengeDays=new int[9];
+        public bool isDemo, tutorialCompleted, demoCompleted;
         public bool eliteMarketUnlocked;
         public int marketSeed;
         public List<Report> reports=new List<Report>();public List<Shift> bossHistory=new List<Shift>();

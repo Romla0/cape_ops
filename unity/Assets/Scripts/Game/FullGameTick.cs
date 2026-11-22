@@ -60,7 +60,7 @@ namespace CapeOps.Game
                 if(m.state=="EXECUTING" && !m.dilemmaChecked && old>Rules.Stage(m).execution*.5 && m.remaining<=Rules.Stage(m).execution*.5)
                 {
                     var roll=Random(s);m.dilemmaChecked=true;
-                    if(roll<.4)
+                    if(s.isDemo || roll<.4)
                     {
                         m.dilemma=Dilemma(s,m);m.hasDilemma=true;if(string.IsNullOrEmpty(s.pendingDilemma))s.pendingDilemma=m.config.id;else s.dilemmaQueue.Add(m.config.id);
                     }
@@ -86,6 +86,7 @@ namespace CapeOps.Game
         public static bool Visible(Mission m,Shift s)=>m.spawnAt<=s.elapsed && m.state!="SUCCESS" && m.state!="FAILED" && m.state!="IGNORED" && !((m.state=="WAITING" || m.state=="STAGE2_WAIT") && m.remaining<=0);
         public static string BossGate(Campaign c,int region)
         {
+            if(c.isDemo)return DemoRules.Gate(c,region);
             if(c.defeated[region])return "Босс уже побеждён";
             if(c.bossCooldowns[region]>0)return "Пройдите одну полную штрафную смену";
             if(region>0 && !c.defeated[region-1])return "Сначала освободите предыдущий район";
@@ -108,13 +109,14 @@ namespace CapeOps.Game
             }
             if(BossGate(c,region)!=null)return null;
             var config=GameData.Copy(GameData.All.bosses[region].mission);config.id=(practice?"practice_":"district_")+GameData.All.bosses[region].zone.ToLowerInvariant()+"_d"+c.day;config.cash=practice?0:200+region*50;config.reputation=practice?0:config.reputation;
-            var s=new Shift{isBossEncounter=true,practice=practice,day=c.day,mode=c.mode,duration=90,intakeEndsAt=0,cash=c.cash,reputation=c.reputation,safety=c.safety,random=c.day*1999L+region*101L,interceptionUsed=true,inspiration=3+c.inspirationBonus,
+            if(c.isDemo)config=DemoRules.Boss();
+            var s=new Shift{isDemo=c.isDemo,isBossEncounter=true,practice=practice,day=c.day,mode=c.mode,duration=90,intakeEndsAt=0,cash=c.cash,reputation=c.reputation,safety=c.safety,random=c.day*1999L+region*101L,interceptionUsed=true,inspiration=3+c.inspirationBonus,
                 defeated=(bool[])c.defeated.Clone(),bossIntel=(int[])c.bossIntel.Clone(),bossRepTargets=(int[])c.bossRepTargets.Clone(),pairs=GameData.Copy(c.pairs),agency=GameData.Copy(c.agency),opening=new Opening{cash=c.cash,reputation=c.reputation,safety=c.safety},encounterId="raid_"+c.day+"_"+region+"_"+(c.bossHistory.Count+1)};
             foreach(string id in c.active)
             {
                 var h=GameData.Copy(c.roster.First(x=>x.id==id));h.deployment="EXECUTING";h.timer=config.execution;h.fatigue=0;h.statuses.Remove("FATIGUED");h.signatureUsed=false;h.signatureUses=0;h.consecutive=0;h.deploymentsToday=1;s.heroes.Add(h);
             }
-            s.missions.Add(new Mission{config=config,state="EXECUTING",remaining=config.execution,squad=c.active.ToList(),dilemmaChecked=true});return s;
+            s.missions.Add(new Mission{config=config,state="EXECUTING",remaining=config.execution,squad=c.active.ToList(),dilemmaChecked=!c.isDemo,hasDilemma=c.isDemo,dilemma=c.isDemo?DemoRules.StatDilemma():null});return s;
         }
         public static bool Won(Shift s)=>s.isBossEncounter && s.finished && s.successes==1 && s.partials==0;
         public static void Retreat(Shift s)
@@ -131,7 +133,8 @@ namespace CapeOps.Game
             if(!s.retreated && !s.practice)
             {
                 bool won=Won(s);int cityPeak=Math.Max(c.cityReputation,c.reputation);c.reputation+=won?s.reputation-s.opening.reputation:-15;if(won)c.cash+=s.cash-s.opening.cash;c.cityReputation=Math.Max(cityPeak,c.reputation);
-                if(won){c.defeated[region]=true;c.bossCooldowns[region]=0;if(region<8)c.bossRepTargets[region+1]=Math.Max((region+2)*100,c.reputation+100);}else c.bossCooldowns[region]=1;
+                if(won){c.defeated[region]=true;c.bossCooldowns[region]=0;if(region<8)c.bossRepTargets[region+1]=Math.Max((region+2)*100,c.reputation+100);}else if(!c.isDemo)c.bossCooldowns[region]=1;
+                if(c.isDemo && won)c.demoCompleted=true;
                 c.pairs=GameData.Copy(s.pairs);
             }
             c.roster=c.roster.Select(h=>{if(s.practice){h.deployment="READY";h.timer=0;return h;}var live=s.heroes.FirstOrDefault(x=>x.id==h.id);if(live==null)return h;var next=GameData.Copy(live);next.deployment=next.Injured?"BENCHED":"READY";next.timer=0;return next;}).ToList();

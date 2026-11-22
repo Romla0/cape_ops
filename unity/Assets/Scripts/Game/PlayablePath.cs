@@ -11,9 +11,11 @@ namespace CapeOps.Game
         {
             if (save.hasShift || save.reportPending) return "Сначала завершите текущую смену и отчёт";
             var c = save.campaign;
+            DemoRules.PrepareDay(c);
+            if(c.isDemo && c.demoCompleted)return "Демо завершено";
             if (c.outcome != "PLAYING") return "Контракт завершён: " + c.outcome;
             if (c.active.Count == 0) return "Выберите команду";
-            if (boss || Rules.Enraged(c))
+            if (boss || (c.isDemo && c.day>=3) || Rules.Enraged(c))
             {
                 var error = GameEngine.BossGate(c, Rules.Current(c));
                 if (error != null) return error;

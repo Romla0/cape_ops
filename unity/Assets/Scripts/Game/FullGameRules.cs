@@ -12,7 +12,7 @@ namespace CapeOps.Game
         public static int Current(Campaign c)=>Array.FindIndex(c.defeated,x=>!x) is int n && n>=0?n:8;
         public static int Current(Shift s)=>Array.FindIndex(s.defeated,x=>!x) is int n && n>=0?n:8;
         public static int Required(Campaign c,int zone)=>c.bossRepTargets[zone]>0?c.bossRepTargets[zone]:(zone+1)*100;
-        public static bool Challenge(Campaign c)=>!c.defeated[Current(c)] && c.reputation>=Required(c,Current(c));
+        public static bool Challenge(Campaign c)=>!c.isDemo && !c.defeated[Current(c)] && c.reputation>=Required(c,Current(c));
         public static bool Enraged(Campaign c)=>Challenge(c) && c.bossCooldowns[Current(c)]==0 && c.challengeDays[Current(c)]>0 && c.day>c.challengeDays[Current(c)];
         public static void Discover(Campaign c)
         {

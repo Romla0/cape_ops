@@ -44,7 +44,7 @@ Sub-stages (one per subagent, auto-advance):
 
 * [x] 5.e archives
 
-* [ ] 5.f all districts
+* [x] 5.f all districts
 
 * [ ] 5.g tutorial/demo rules
 
@@ -80,6 +80,12 @@ Stage 5.e — host verification confirmed PASS by user on 2026-11-22 (exit 0):
 
 ```sh
 set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Game.ArchiveVerification.Run -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
+```
+
+Stage 5.f — host verification confirmed PASS by user on 2026-11-22 (exit 0):
+
+```sh
+set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Game.DistrictVerification.Run -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
 ```
 
 ## Stage 6 Build

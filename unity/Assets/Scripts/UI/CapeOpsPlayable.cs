@@ -38,17 +38,28 @@ namespace CapeOps.UI
         {
             if (gameSave.hasShift) { ShowPlayableShift(); return; }
             if (gameSave.reportPending) { ShowPlayableReport(); return; }
-            PlayableView("home", "ДИСПЕТЧЕРСКАЯ СЛУЖБА", "CAPE / OPS");
+            DemoRules.PrepareDay(Campaign);
+            if(Campaign.demoCompleted){ShowDemoEnd();return;}
+            PlayableView("home", "ДИСПЕТЧЕРСКАЯ СЛУЖБА", Campaign.isDemo?"CAPE / OPS · DEMO":"CAPE / OPS");
+            if(!Campaign.isDemo && Campaign.day==1 && Campaign.reports.Count==0)Button("УЧЕБНАЯ ДЕМО-КАМПАНИЯ",root,V(.07f,.91f),V(.93f,.97f),Panel,Cyan,()=>{gameSave=new GameSave{campaign=DemoRules.Initial(PlayerPrefs.GetInt("tutorial_completed",0)==1)};Persist();ShowAgency();},12);
+            if(Campaign.isDemo && Campaign.day==0)Button("ПРОПУСТИТЬ ОБУЧЕНИЕ",root,V(.07f,.91f),V(.93f,.97f),Panel,Cyan,()=>{DemoRules.Skip(gameSave);Persist();ShowAgency();},12);
             var region = Rules.Current(Campaign);
             Art("Art/hq_level_1", root, V(.05f,.57f), V(.95f,.81f));
             Label("ДЕНЬ " + Campaign.day + " · $" + Campaign.cash + " · " + Campaign.reputation + " REP", root, 18, Cyan, V(.07f,.49f), V(.93f,.56f));
-            Label(GameData.ZoneTitle(region) + "\nКоманда: " + Campaign.active.Count + "/5 · Босс: " + Rules.Required(Campaign,region) + " REP", root, 15, Muted, V(.07f,.38f), V(.93f,.49f));
+            Label(GameData.ZoneTitle(region) + "\nКоманда: " + Campaign.active.Count + (Campaign.isDemo?"/4":"/5") + (Campaign.isDemo?" · Смотритель Ноль: день 3":" · Босс: " + Rules.Required(Campaign,region) + " REP"), root, 15, Muted, V(.07f,.38f), V(.93f,.49f));
             Button("НАЧАТЬ СМЕНУ", root, V(.07f,.29f), V(.93f,.37f), Amber, Bg, () => BeginPlayable(false), 18);
             Button("КОМАНДА / НАЙМ", root, V(.07f,.20f), V(.54f,.27f), Panel, Paper, ShowRoster, 13);
             Button("РАЙОНЫ / БОСС", root, V(.57f,.20f), V(.93f,.27f), Panel, Cyan, ShowDistricts, 13);
             Button("УЛУЧШЕНИЯ АГЕНТСТВА", root, V(.07f,.11f), V(.93f,.18f), Panel, Cyan, ShowAgencyUpgrades, 13);
             if (Campaign.reports.Count > 0 || Campaign.bossHistory.Count > 0)
                 Button("АРХИВ / ПОСЛЕДНИЙ ОТЧЁТ", root, V(.07f,.025f), V(.93f,.09f), Panel, Muted, ShowArchive, 13);
+            Persist();
+        }
+        void ShowDemoEnd()
+        {
+            PlayableView("demo_end","ДЕМО ЗАВЕРШЕНО","Смотритель Ноль побеждён");
+            Label("Спасибо за игру! Остальные районы доступны в полной кампании.",root,20,Cyan,V(.07f,.45f),V(.93f,.75f));
+            Button("НОВАЯ ПОЛНАЯ КАМПАНИЯ",root,V(.07f,.10f),V(.93f,.19f),Amber,Bg,()=>{gameSave=GameSave.New();Persist();ShowAgency();},15);
             Persist();
         }
         void BeginPlayable(bool boss)
@@ -60,7 +71,7 @@ namespace CapeOps.UI
         }
         void ShowRoster()
         {
-            PlayableView("team", "АГЕНТСТВО · $" + Campaign.cash, "Команда " + Campaign.active.Count + "/5");
+            PlayableView("team", "АГЕНТСТВО · $" + Campaign.cash, "Команда " + Campaign.active.Count + (Campaign.isDemo?"/4":"/5"));
             rosterPage = Mathf.Clamp(rosterPage, 0, (Campaign.roster.Count - 1) / 4);
             var heroes = Campaign.roster.Skip(rosterPage * 4).Take(4).ToArray();
             for (int i = 0; i < heroes.Length; i++)
@@ -183,7 +194,8 @@ namespace CapeOps.UI
                 foreach(var h in s.heroes.Where(h=>h.Ready && h.fatigue>0).ToArray())GameEngine.Rest(s,h.id);
                 Persist(); ShowPlayableShift();
             },12);
-            Button(s.isBossEncounter?"ОТСТУПИТЬ":"ЗАВЕРШИТЬ ДЕНЬ",root,V(.07f,.025f),V(.93f,.09f),Amber,Bg,ConfirmPlayableEnd,15);
+            if(s.isDemo && s.day==0)Button("ПРОПУСТИТЬ ОБУЧЕНИЕ",root,V(.07f,.025f),V(.93f,.09f),Amber,Bg,()=>{DemoRules.Skip(gameSave);Persist();ShowAgency();},15);
+            else Button(s.isBossEncounter?"ОТСТУПИТЬ":"ЗАВЕРШИТЬ ДЕНЬ",root,V(.07f,.025f),V(.93f,.09f),Amber,Bg,ConfirmPlayableEnd,15);
         }
         void OpenPlayableMission(Mission mission)
         {

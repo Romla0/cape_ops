@@ -17,7 +17,7 @@ namespace CapeOps.Game
                 case "TELEPORT":return m.state=="EN_ROUTE";
                 case "PSI_SCAN":return s.pendingDilemma==m.config.id;
                 case "SHADOW_DOUBLE":return m.squad.Count==1 && (m.state=="EN_ROUTE" || m.state=="EXECUTING" || m.state=="STAGE2_WAIT");
-                case "TIME_LOOP":return !m.config.powers.rewindArmed && (m.state=="EN_ROUTE" || m.state=="EXECUTING" || m.state=="STAGE2_WAIT");
+                case "TIME_LOOP":return !(s.isDemo && m.config.hasBoss && !m.dilemmaChecked) && !m.config.powers.rewindArmed && (m.state=="EN_ROUTE" || m.state=="EXECUTING" || m.state=="STAGE2_WAIT");
                 default:return m.state=="EN_ROUTE" || m.state=="EXECUTING" || m.state=="STAGE2_WAIT";
             }
         }

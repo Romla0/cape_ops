@@ -59,7 +59,7 @@ namespace CapeOps.Game
         {
             if(c.active.Contains(id)){c.active.Remove(id);return null;}
             var hero=c.roster.FirstOrDefault(h=>h.id==id);if(hero==null)return "Герой не нанят";
-            if(hero.Injured)return "Сначала вылечите героя";if(c.active.Count>=5)return "На смену выходят до пяти героев";
+            if(hero.Injured)return "Сначала вылечите героя";if(c.active.Count>=(c.isDemo?4:5))return "На смену выходят до пяти героев";
             c.active.Add(id);return null;
         }
         public static string Stat(Campaign c,string id,int axis)
@@ -85,7 +85,7 @@ namespace CapeOps.Game
             if(c.cash<RespecPrice(hero))return "Недостаточно денег";
             c.cash-=RespecPrice(hero);hero.stats=GameData.Copy(canonical.stats);hero.perks=new List<string>(canonical.perks);hero.statPoints+=stats;hero.perkPoints+=perks;return null;
         }
-        public static Hero[] Candidates(Campaign c)=>GameData.All.heroes.Where(h=>c.roster.All(r=>r.id!=h.id) && (h.rarity!="LEGENDARY" && h.rarity!="MYTHIC" || c.reputation>=120 || c.eliteMarketUnlocked)).ToArray();
+        public static Hero[] Candidates(Campaign c)=>GameData.All.heroes.Where(h=>(!c.isDemo || DemoRules.HeroIds.Contains(h.id)) && (!c.isDemo || h.id!="hero_chronos_rex" || c.day>=2) && c.roster.All(r=>r.id!=h.id) && (h.rarity!="LEGENDARY" && h.rarity!="MYTHIC" || c.reputation>=120 || c.eliteMarketUnlocked)).ToArray();
         public static string Market(Campaign c,bool reroll=false,int axis=-1)
         {
             var pool=Candidates(c);int cost=axis>=0?300:reroll?100:0;
@@ -118,14 +118,14 @@ namespace CapeOps.Game
             var template=Candidates(c).FirstOrDefault(h=>h.id==id);if(template==null)return "Кандидат недоступен";
             if(c.roster.Count>=c.capacity)return "Штаб заполнен";if(c.cash<template.hire)return "Недостаточно денег";
             c.cash-=template.hire;var hero=GameData.Copy(template);hero.deployment="BENCHED";c.roster.Add(hero);
-            if(c.active.Count<5)c.active.Add(id);c.offers.Remove(id);
+            if(c.active.Count<(c.isDemo?4:5))c.active.Add(id);c.offers.Remove(id);
             var pool=Candidates(c);if(pool.Length<=3)c.offers=pool.Select(h=>h.id).ToList();return null;
         }
         public static string RecoveryDay(Campaign c)
         {
             if(!c.roster.Any(h=>h.Injured) || c.roster.Any(h=>!h.Injured) && !Rules.Enraged(c))return "День восстановления сейчас недоступен";
             c.day++;foreach(var h in c.roster){h.statuses.Clear();h.fatigue=0;h.stress=0;h.timer=0;h.deployment="READY";}
-            if(c.active.Count==0)c.active=c.roster.Take(5).Select(h=>h.id).ToList();return null;
+            if(c.active.Count==0)c.active=c.roster.Take(c.isDemo?4:5).Select(h=>h.id).ToList();return null;
         }
     }
     // Seed-compatible Kotlin Random(Int), independently expressed as five-word XorWow state.

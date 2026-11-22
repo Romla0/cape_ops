@@ -17,8 +17,9 @@ namespace CapeOps.Game
         }
         public static Shift Start(Campaign c)
         {
-            if(c.active.Count<1 || c.active.Count>5 || c.active.Distinct().Count()!=c.active.Count)throw new InvalidOperationException("Выберите от одного до пяти героев");
-            var s=new Shift{day=c.day,cash=c.cash,reputation=c.reputation,safety=c.safety,mode=c.mode,random=c.day*917L,
+            DemoRules.PrepareDay(c);
+            if(c.active.Count<1 || c.active.Count>(c.isDemo?4:5) || c.active.Distinct().Count()!=c.active.Count)throw new InvalidOperationException("Выберите от одного до пяти героев");
+            var s=new Shift{isDemo=c.isDemo,day=c.day,cash=c.cash,reputation=c.reputation,safety=c.safety,mode=c.mode,random=c.day*917L,
                 cityReputation=Math.Max(c.cityReputation,c.reputation),duration=c.day==1?90:c.day==2?105:120,intakeEndsAt=c.day==1?70:c.day==2?85:100,inspiration=3+c.inspirationBonus,
                 defeated=(bool[])c.defeated.Clone(),bossIntel=(int[])c.bossIntel.Clone(),bossRepTargets=(int[])c.bossRepTargets.Clone(),agency=GameData.Copy(c.agency),pairs=GameData.Copy(c.pairs),
                 lastInterceptionDay=c.lastInterceptionDay,headquartersLevel=Rules.HQ(c),awaitingBoss=Rules.Enraged(c),reputationFactor=c.mode=="ENDLESS"?Math.Pow(1.5,(c.day-1)/9):1,
@@ -28,6 +29,7 @@ namespace CapeOps.Game
                 var h=GameData.Copy(c.roster.First(x=>x.id==id));h.statuses.Remove("FATIGUED");h.deployment=h.Injured?"BENCHED":"READY";
                 h.timer=0;h.fatigue=0;h.consecutive=0;h.signatureUsed=false;h.signatureUses=0;h.deploymentsToday=0;h.intercepted=false;s.heroes.Add(h);
             }
+            if(c.isDemo){DemoRules.Plan(c,s);return s;}
             if(s.awaitingBoss)return s;
             int region=Rules.Current(c),unlocked=Enumerable.Range(0,9).Count(i=>(i==0 || c.defeated[i-1]) && Math.Max(c.cityReputation,c.reputation)>=i*50);
             string[] tiers=c.day==1?new[]{"D"}:unlocked<3?new[]{"D","C"}:unlocked<6?new[]{"C","B"}:new[]{"B","A"};
@@ -119,6 +121,7 @@ namespace CapeOps.Game
             var forecast=choice<0?Rules.Forecast(s,m):Rules.ChoiceForecast(s,m,Dilemma(s,m).choices[choice]);
             var check=new DiceCheck{missionId=m.config.id,modifier=forecast.modifier,dc=forecast.dc,advantage=forecast.advantage,choiceIndex=choice,automatic=forecast.guaranteed};
             if(!check.automatic)for(int i=0;i<(check.advantage==0?1:2);i++)check.faces.Add(1+(int)(Random(s)*20));
+            if(m.config.id=="tutorial_02" && choice<0){check.faces.Clear();check.faces.Add(12);}
             check.face=check.automatic?20:check.advantage<0?check.faces.Min():check.faces.Max();s.pendingDice=check;s.hasDice=true;
         }
         public static bool Reroll(Shift s)
@@ -165,6 +168,7 @@ namespace CapeOps.Game
         }
         public static void Finish(Shift s,Mission m,bool success,bool ignored=false,string reason=null,bool injuryAllowed=true,DiceCheck dice=null)
         {
+            if(m.config.id=="tutorial_01")foreach(var next in s.missions.Where(x=>x.config.id=="tutorial_02"))next.spawnAt=Math.Min(next.spawnAt,s.elapsed+2);
             var degree=dice==null?DiceOutcome.FAILURE:dice.automatic?DiceOutcome.SUCCESS:DiceMath.Outcome(dice.face,dice.modifier,dice.dc);
             bool partial=dice!=null && degree==DiceOutcome.PARTIAL_SUCCESS,critical=dice!=null && degree==DiceOutcome.CRITICAL_SUCCESS,fumble=dice!=null && degree==DiceOutcome.CRITICAL_FAILURE;
             var squad=Rules.Squad(s,m);var config=Rules.Stage(m);
@@ -230,6 +234,7 @@ namespace CapeOps.Game
         public static void Settle(Campaign c,Shift s)
         {
             if(!s.finished)throw new InvalidOperationException("Смена ещё идёт");if(s.isBossEncounter){SettleBoss(c,s);return;}
+            if(s.isDemo && s.day==0){DemoRules.SettleTutorial(c,s);return;}
             if(c.reports.Any(r=>r.day==s.day && r.shift?.mode==s.mode))return;
             bool perfect=s.failures==0 && s.partials==0 && s.successes>0;int payroll=s.heroes.Sum(h=>h.salary),bonus=perfect?75:0,repBonus=perfect?5:0;
             c.cash=s.cash-payroll+bonus;c.reputation=s.reputation+repBonus;c.safety=s.safety;c.cityReputation=Math.Max(c.cityReputation,Math.Max(c.reputation,s.cityReputation));
