@@ -182,6 +182,8 @@ namespace CapeOps.UI
                 if(error!=null)advice.text=error;else ShowPlayableShift();
             },14).interactable=mission.state=="WAITING" || mission.state=="STAGE2_WAIT";
             Button("К КАРТЕ",root,V(.72f,.065f),V(.93f,.125f),Panel,Paper,ShowPlayableShift,11);
+            if (Rules.Squad(s,mission).Any(h=>h.signature!=null))
+                Button("СИГНАТУРНЫЕ СИЛЫ",root,V(.07f,.005f),V(.93f,.06f),Panel,Cyan,()=>ShowPowers(mission),12);
         }
         void ShowNotice()
         {
@@ -199,6 +201,8 @@ namespace CapeOps.UI
                 var index=i;var choice=dilemma.choices[i];var y=.46f-i*.105f;
                 Button(choice.title,root,V(.07f,y),V(.93f,y+.09f),Panel,Paper,()=>{GameEngine.Choose(s,index);Persist();ShowPlayableShift();},14).interactable=!Rules.Locked(Rules.Squad(s,m),choice);
             }
+            if (Rules.Squad(s,m).Any(h=>h.signature!=null))
+                Button("СИГНАТУРНЫЕ СИЛЫ",root,V(.07f,.025f),V(.93f,.09f),Panel,Cyan,()=>ShowPowers(m),12);
         }
         void ShowDice()
         {
