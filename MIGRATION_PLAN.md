@@ -21,7 +21,7 @@
 **Do:** make `Campaign`/`Shift`/`GameSave` authoritative; connect versioned saves, backup recovery, and restoration of active missions, dilemmas, dice checks, and boss encounters; implement upgrade path for existing Unity slice saves (`CampaignState`).
 **Verify:** save→load roundtrip and old-save upgrade tests exit 0.
 
-### [ ] Stage 4 — One playable path (Milestone: First Boss) `[NEEDS-APPROVAL]`
+### [x] Stage 4 — One playable path (Milestone: First Boss) `[NEEDS-APPROVAL]`
 
 **Files:** `unity/Assets/Scripts/UI/CapeOpsBootstrap.cs`, input/update glue, `unity/Assets/Scripts/Game/FullGameModel.cs`
 **Skills:** `Unity-Technologies/skills`

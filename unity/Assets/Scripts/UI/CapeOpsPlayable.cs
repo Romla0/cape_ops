@@ -16,6 +16,7 @@ namespace CapeOps.UI
             else if (gameSave.reportPending) ShowPlayableReport();
             else if (gameSave.screen == "team") ShowRoster();
             else if (gameSave.screen == "intel") ShowBossIntel();
+            else if (gameSave.screen == "upgrades") ShowAgencyUpgrades();
             else ShowAgency();
         }
         void PlayableView(string screen, string eyebrow, string title)
@@ -42,6 +43,7 @@ namespace CapeOps.UI
             Button("НАЧАТЬ СМЕНУ", root, V(.07f,.29f), V(.93f,.37f), Amber, Bg, () => BeginPlayable(false), 18);
             Button("КОМАНДА / НАЙМ", root, V(.07f,.20f), V(.54f,.27f), Panel, Paper, ShowRoster, 13);
             Button("БОСС / ДОСЬЕ", root, V(.57f,.20f), V(.93f,.27f), Panel, Cyan, ShowBossIntel, 13);
+            Button("УЛУЧШЕНИЯ АГЕНТСТВА", root, V(.07f,.11f), V(.93f,.18f), Panel, Cyan, ShowAgencyUpgrades, 13);
             if (Campaign.reports.Count > 0 || Campaign.bossHistory.Count > 0)
                 Button("ПОСЛЕДНИЙ ОТЧЁТ", root, V(.07f,.025f), V(.93f,.09f), Panel, Muted, ShowPlayableReport, 13);
             Persist();
