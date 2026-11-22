@@ -15,6 +15,7 @@ namespace CapeOps.UI
             Agency.NormalizeMedicine(Campaign);
             if (gameSave.hasShift) { PlayablePath.Complete(gameSave); Persist(); ShowPlayableShift(); }
             else if (gameSave.reportPending) ShowPlayableReport();
+            else if (gameSave.screen == "archive") ShowArchive();
             else if (gameSave.screen == "team") ShowRoster();
             else if (gameSave.screen == "intel") ShowBossIntel();
             else if (gameSave.screen == "upgrades") ShowAgencyUpgrades();
@@ -46,7 +47,7 @@ namespace CapeOps.UI
             Button("БОСС / ДОСЬЕ", root, V(.57f,.20f), V(.93f,.27f), Panel, Cyan, ShowBossIntel, 13);
             Button("УЛУЧШЕНИЯ АГЕНТСТВА", root, V(.07f,.11f), V(.93f,.18f), Panel, Cyan, ShowAgencyUpgrades, 13);
             if (Campaign.reports.Count > 0 || Campaign.bossHistory.Count > 0)
-                Button("ПОСЛЕДНИЙ ОТЧЁТ", root, V(.07f,.025f), V(.93f,.09f), Panel, Muted, ShowPlayableReport, 13);
+                Button("АРХИВ / ПОСЛЕДНИЙ ОТЧЁТ", root, V(.07f,.025f), V(.93f,.09f), Panel, Muted, ShowArchive, 13);
             Persist();
         }
         void BeginPlayable(bool boss)
@@ -233,7 +234,7 @@ namespace CapeOps.UI
             PlayableView("report","ОПЕРАЦИЯ ЗАВЕРШЕНА",boss?(s!=null && GameEngine.Won(s)?"Босс побеждён":"Итоги боя") : "Итоги дня");
             if(s!=null)
             {
-                Label("День "+s.day+" · Успехи "+s.successes+" · Частично "+s.partials+" · Провалы "+s.failures+"\nБаланс $"+Campaign.cash+" · "+Campaign.reputation+" REP",root,19,Cyan,V(.07f,.61f),V(.93f,.81f));
+                Label("День "+s.day+" · Успехи "+s.successes+" · Частично "+s.partials+" · Провалы "+s.failures+"\nБаланс $"+(boss?Campaign.cash:report.closingCash)+" · "+(boss?Campaign.reputation:report.closingReputation)+" REP",root,19,Cyan,V(.07f,.61f),V(.93f,.81f));
                 Label(string.Join("\n",s.events.Where(e=>e.hasDice).TakeLast(6).Select(e=>e.title+" · "+e.diceOutcome)),root,13,Muted,V(.07f,.27f),V(.93f,.61f));
                 Label("Район: "+GameData.All.bosses[Rules.Current(Campaign)].zone,root,17,Paper,V(.07f,.18f),V(.93f,.26f));
             }

@@ -151,6 +151,11 @@ namespace CapeOps.Game
         public bool perfect;
         public Shift shift;
         public int missed, clues, reputationEarned;
+        public bool hasSnapshot;
+        public double closingSafety;
+        public int capacity;
+        public string mode, outcome;
+        public List<Hero> roster = new List<Hero>();
         public List<string> resultLines = new List<string>();
     }
     [Serializable] public sealed class Campaign

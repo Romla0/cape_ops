@@ -40,7 +40,7 @@ Sub-stages (one per subagent, auto-advance):
 
 * [x] 5.c progression
 
-* [ ] 5.d powers
+* [x] 5.d powers
 
 * [ ] 5.e archives
 

@@ -230,7 +230,7 @@ namespace CapeOps.Game
         public static void Settle(Campaign c,Shift s)
         {
             if(!s.finished)throw new InvalidOperationException("Смена ещё идёт");if(s.isBossEncounter){SettleBoss(c,s);return;}
-            if(c.reports.Any(r=>r.day==c.day && r.shift?.mode==c.mode))return;
+            if(c.reports.Any(r=>r.day==s.day && r.shift?.mode==s.mode))return;
             bool perfect=s.failures==0 && s.partials==0 && s.successes>0;int payroll=s.heroes.Sum(h=>h.salary),bonus=perfect?75:0,repBonus=perfect?5:0;
             c.cash=s.cash-payroll+bonus;c.reputation=s.reputation+repBonus;c.safety=s.safety;c.cityReputation=Math.Max(c.cityReputation,Math.Max(c.reputation,s.cityReputation));
             if(s.endedEarly)c.manualClosures++;if(c.manualClosures>=3)c.outcome="DEFEAT";
@@ -244,7 +244,7 @@ namespace CapeOps.Game
                 return h;
             }).ToList();
             if(c.reputation>=250 && !c.unlocks.Contains("endless"))c.unlocks.Add("endless");
-            c.reports.Add(new Report{day=c.day,openingCash=s.opening.cash,income=s.cash-s.opening.cash,payroll=payroll,bonusCash=bonus,bonusReputation=repBonus,closingCash=c.cash,closingReputation=c.reputation,perfect=perfect,shift=GameData.Copy(s)});
+            c.reports.Add(new Report{day=s.day,hasSnapshot=true,closingSafety=c.safety,capacity=c.capacity,mode=c.mode,outcome=c.outcome,roster=GameData.Copy(c.roster),openingCash=s.opening.cash,income=s.cash-s.opening.cash,payroll=payroll,bonusCash=bonus,bonusReputation=repBonus,closingCash=c.cash,closingReputation=c.reputation,perfect=perfect,shift=GameData.Copy(s)});
             if(c.reports.Count>30)c.reports.RemoveAt(0);Rules.Discover(c);
         }
     }

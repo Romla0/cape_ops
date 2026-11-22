@@ -2,7 +2,7 @@
 
 * **Execution Mode:** Single-thread execution only. NEVER spawn subagents.
 * **Scope:** One stage (or sub-stage `5.a`–`5.i`) per run. Read ONLY the files needed for the current stage. Run `git status --short`, `git diff --stat`, `rg -c`, `wc -l` before opening files. Never scan the whole repo.
-* **Lookup Rule:** Do not trigger the fail protocol when a guessed filename lookup (`rg`) returns exit code 2; list `unity/Assets/Scripts` once to get the real path.
+* **Lookup Rule:** Do not trigger the fail protocol when discovery/lookup commands (`rg`, `ls`, `find`) return exit codes 1–2 on a guessed path or missing optional directory (e.g., `.agents/skills`). Treat absent optional directories as empty and continue; for guessed script paths, list `unity/Assets/Scripts` once to get the real path.
 * **Sandbox & Host Verification:** Never run Unity or Gradle inside the sandbox. After edits, run `git diff --check`, then STOP and output the exact host Unity verification command using `set -o pipefail`, `-quit`, `-logFile -`, and `| grep -E "PASS|FAIL|Exception|error CS|Tundra build"`.
 * **Model & Cost Discipline:** Default to the cheapest/fastest model tier for routine work (tests, parity, content, builds). Use mid/high-tier ONLY for architecture stages (Stages 3–4) or on `retry` after a light-model fail.
 * **Skills Discipline:** User downloads and installs skills manually. Agents NEVER download, clone, or install skills. Load ONLY the specific locally installed skill(s) mapped to the current stage to avoid context bloat.
