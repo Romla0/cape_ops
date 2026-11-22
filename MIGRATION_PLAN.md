@@ -61,7 +61,7 @@ Sub-stages:
 
 ### [ ] Stage 8 — Release Readiness & Unified Verification
 
-* [ ] **8.a Unified Smoke Runner**: Add a single Editor batch entry point (`CapeOps.Editor.CapeOpsSmokeSuite.RunAll`) that sequentially runs core verification checks (parity, localization, media, atlas/ASTC) and exits non-zero on first failure.
+* [x] **8.a Unified Smoke Runner**: Add a single Editor batch entry point (`CapeOps.Editor.CapeOpsSmokeSuite.RunAll`) that sequentially runs core verification checks (parity, localization, media, atlas/ASTC) and exits non-zero on first failure.
 * [ ] **8.b Audio/Video Weight Audit & Compression**: Inspect largest assets inside the 79 MB APK (music/video import settings); apply Android audio compression (Vorbis, `Streaming` load type for music) without modifying source files on disk so `MediaVerification.Run` stays green.
 * [ ] **8.c Release Build Config (ARM64/IL2CPP + Stripping)**: Add a release build batch method with `Managed Stripping Level = Medium` (with `link.xml` if needed to preserve reflection/serialization), non-development build flags, and record final APK size under `## Builds`.
 
@@ -75,3 +75,24 @@ Stage 5.c — host verification confirmed PASS on 2026-11-22:
 
 ```sh
 set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Game.ProgressionVerification.Run -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
+```
+
+Stage 8.a — host verification confirmed PASS (exit 0) on 2026-11-22:
+
+```sh
+set -o pipefail; /Applications/Unity/Hub/Editor/6000.1.1f1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath "/Users/roman-melkumov/Documents/repositories/cape-ops/unity" -executeMethod CapeOps.Editor.CapeOpsSmokeSuite.RunAll -quit -logFile - | grep -E "PASS|FAIL|Exception|error CS|Tundra build"
+```
+
+### Stage 8.b audit (implementation pending host verification)
+
+Existing APK: `build/unity/cape-ops-unity-0.1.0.apk`, 82,645,439 bytes (78.82 MiB).
+ZIP compressed entry sizes: `libunity.so` 34,815,604 bytes; `libil2cpp.so` 9,163,464;
+music resource `96abfe1ef8cce4186aa389060db3f401.resource` 3,540,128;
+`classes.dex` 3,002,552; metadata 1,331,395;
+`hero_motion_volt_runner.mp4` 1,284,298; `hero_motion_cyber_owl.mp4` 697,380.
+Music source: 4,256,481 bytes; current import has no Android override, decompresses on load,
+and uses quality 1. Android policy: Vorbis quality 0.5, Streaming, preserve sample rate,
+preload disabled. Apply and verify via `CapeOps.Editor.CapeOpsMediaCompression.ApplyBatch`.
+Videos are byte-preserved StreamingAssets, bypassing VideoClipImporter transcoding;
+re-encoding them would violate media parity. Source audio/video/images remain untouched.
+No rebuilt APK size or compression savings claimed before host verification/build.
