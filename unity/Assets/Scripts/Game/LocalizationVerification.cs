@@ -10,6 +10,11 @@ namespace CapeOps.Game
         static void Require(bool value,string message){if(!value)throw new InvalidOperationException("Stage 5.h FAIL: "+message);}
         public static void Run()
         {
+            try { Verify(); UnityEditor.EditorApplication.Exit(0); }
+            catch(Exception error){Debug.LogException(error);UnityEditor.EditorApplication.Exit(1);}
+        }
+        public static void Verify()
+        {
             var original=UiLocale.Language;
             GameObject go=null;
             try
@@ -22,21 +27,22 @@ namespace CapeOps.Game
                 Require(UiLocale.Translate("Команда")=="Team","English exact label");
                 Require(UiLocale.Translate("Начать день 7")=="Start day 7","numbered dynamic argument");
                 Require(UiLocale.Translate("ДЕНЬ 3 · $200")=="DAY 3 · $200","composite label");
+                // Exercise label updates without dispatching Unity lifecycle messages in Edit Mode.
+                // Keep UI callbacks inactive while constructing and destroying the batch fixture.
                 go=new GameObject("Localization verification");
+                go.SetActive(false);
                 var text=go.AddComponent<UnityEngine.UI.Text>();
                 var binding=go.AddComponent<LocalizedLabel>();binding.Initialize(text,"Команда");
                 Require(text.text=="Team","label translated on creation");
-                UiLocale.Set("ru");go.SendMessage("LateUpdate");
+                UiLocale.Set("ru");binding.RefreshTranslation();
                 Require(text.text=="Команда","Russian source restored");
-                text.text="Команда";UiLocale.Set("en");go.SendMessage("LateUpdate");
+                text.text="Команда";UiLocale.Set("en");binding.RefreshTranslation();
                 Require(text.text=="Team","dynamic label translated");
                 var save=new GameSave{language="en"};
                 Require(JsonUtility.FromJson<GameSave>(JsonUtility.ToJson(save)).language=="en","language save roundtrip");
-                Debug.Log("Stage 5.h PASS: Android catalog, RU/EN labels, dynamic arguments, switching and save roundtrip");
-                UnityEditor.EditorApplication.Exit(0);
             }
-            catch(Exception error){Debug.LogException(error);UnityEditor.EditorApplication.Exit(1);}
             finally{UiLocale.Set(original);if(go!=null)UnityEngine.Object.DestroyImmediate(go);}
+            Debug.Log("Stage 5.h PASS: Android catalog, RU/EN labels, dynamic arguments, switching and save roundtrip");
         }
     }
 }

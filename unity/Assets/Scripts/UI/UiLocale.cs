@@ -80,7 +80,8 @@ namespace CapeOps.UI
     {
         Text label;string source, rendered;
         public void Initialize(Text target,string text){label=target;source=text;Refresh();}
-        void LateUpdate()
+        void LateUpdate(){RefreshTranslation();}
+        internal void RefreshTranslation()
         {
             if(label.text!=rendered)source=label.text;
             Refresh();
