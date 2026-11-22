@@ -14,7 +14,7 @@
 **Do:** resume from existing uncommitted scenario suite (~45 scenarios, Android snapshots, Unity replay checks, PSI-scan check); validate deterministic Android vs Unity parity for dispatch, travel, phases, dilemmas, powers, fatigue, injuries, rewards, interceptions, and boss settlement.
 **Verify:** exact CLI test command from `## Commands` exits 0; 0 diffs vs Android fixtures.
 
-### [ ] Stage 3 — Unified state & saving `[NEEDS-APPROVAL]`
+### [x] Stage 3 — Unified state & saving `[NEEDS-APPROVAL]`
 
 **Files:** `unity/Assets/Scripts/Game/FullGameModel.cs`, save layer, `GameSave` tests
 **Skills:** `dotnet/skills`

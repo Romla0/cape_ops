@@ -7,7 +7,7 @@ using UnityEngine.Video;
 
 namespace CapeOps.UI
 {
-    public sealed class CapeOpsBootstrap : MonoBehaviour
+    public sealed partial class CapeOpsBootstrap : MonoBehaviour
     {
         static readonly Color Bg = Hex("041f27"), Panel = Hex("073740"), Cyan = Hex("57d7cf"), Amber = Hex("ffb000"), Paper = Hex("f4e8ce"), Muted = Hex("b8aa8c");
         CampaignState state;
@@ -32,7 +32,8 @@ namespace CapeOps.UI
             Application.targetFrameRate = 60;
             Screen.orientation = ScreenOrientation.Portrait;
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            state = SaveSystem.Load();
+            gameSave = SaveSystem.LoadGame();
+            state = SliceSaveAdapter.Project(gameSave);
             new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
             var canvasObject = new GameObject("Runtime UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
@@ -46,7 +47,7 @@ namespace CapeOps.UI
             music = gameObject.AddComponent<AudioSource>();
             music.clip = Resources.Load<AudioClip>("Audio/priority_response"); music.loop = true; music.volume = .13f; music.playOnAwake = false;
             gameObject.AddComponent<AudioListener>();
-            if (state.shiftActive) ShowShift(); else if (state.reportPending) ShowReport(); else ShowHome();
+            ResumePlayable();
         }
         void ApplySafeArea()
         {
@@ -58,6 +59,7 @@ namespace CapeOps.UI
         void Update()
         {
             if (Screen.safeArea != lastSafeArea) ApplySafeArea();
+            if (gameSave != null) { UpdatePlayable(); return; }
             if (suspended || view != "shift" || modal || !state.shiftActive) return;
             accumulated += Time.unscaledDeltaTime * 2;
             if (accumulated < 1) return;
@@ -78,11 +80,11 @@ namespace CapeOps.UI
         void OnApplicationPause(bool paused) { suspended = paused; Persist(); UpdateMusic(); }
         void OnApplicationFocus(bool focused) { suspended = !focused; Persist(); UpdateMusic(); }
         void OnApplicationQuit() => Persist();
-        void Persist() { if (state != null) SaveSystem.Save(state); }
+        void Persist() { if (gameSave != null) SaveSystem.Save(gameSave); else if (state != null) SaveSystem.Save(state); }
         void UpdateMusic()
         {
             if (music == null) return;
-            if (suspended || view == "home") music.Pause();
+            if (suspended || view == "home" || (gameSave != null && !gameSave.music)) music.Pause();
             else if (!music.isPlaying) { if (music.time > 0) music.UnPause(); else music.Play(); }
         }
         void Clear(string nextView)
@@ -101,6 +103,7 @@ namespace CapeOps.UI
         }
         void ShowHome()
         {
+            if (gameSave != null) { ShowAgency(); return; }
             Clear("home"); Heading("ДИСПЕТЧЕРСКАЯ СЛУЖБА", "CAPE / OPS");
             Art("Art/hq_level_1", root, V(.05f,.55f), V(.95f,.81f));
             Label("ДЕНЬ " + state.day + "   ·   $" + state.cash + "   ·   " + state.reputation + " REP", root, 18, Cyan, V(.07f,.48f), V(.93f,.55f));
@@ -113,6 +116,7 @@ namespace CapeOps.UI
         }
         void ShowTeam()
         {
+            if (gameSave != null) { ShowRoster(); return; }
             Clear("team"); Heading("АГЕНТСТВО", "Команда");
             for (var i = 0; i < state.heroes.Count; i++)
             {
@@ -145,6 +149,7 @@ namespace CapeOps.UI
         }
         void ShowIntel()
         {
+            if (gameSave != null) { ShowBossIntel(); return; }
             Clear("intel"); Heading("ЛИГА ПУСТОТЫ", "Досье района");
             Art(District.art, root, V(.05f,.46f), V(.95f,.8f));
             Label(District.name + "\n" + District.boss, root, 22, Paper, V(.07f,.35f), V(.93f,.46f));
@@ -155,6 +160,7 @@ namespace CapeOps.UI
         void Back() => Button("В АГЕНТСТВО", root, V(.07f,.035f), V(.93f,.1f), Panel, Paper, ShowHome, 15);
         void ShowShift()
         {
+            if (gameSave != null) { ShowPlayableShift(); return; }
             Clear("shift");
             Art(District.art, root, Vector2.zero, Vector2.one);
             ImagePanel("Shade", root, new Color(0,0,0,.2f), Vector2.zero, Vector2.one).raycastTarget = false;
@@ -248,6 +254,7 @@ namespace CapeOps.UI
         }
         void ShowReport()
         {
+            if (gameSave != null) { ShowPlayableReport(); return; }
             Clear("report");Heading("СМЕНА ЗАВЕРШЕНА","Итоги дня");
             if(state.reports.Count==0){Back();return;}
             var r=state.reports[state.reports.Count-1];
