@@ -41,3 +41,7 @@
 - Delegate implementation and verification to a fresh isolated subagent for each stage; main thread handles orchestration and stage tracking only.
 - Subagents always read saved AGENTS.md and MIGRATION_PLAN.md.
 - On failure stop immediately; wait for user retry. One fresh retry allowed, then retry-exhausted.
+
+- When outputting host Unity verification commands, always include `-quit`, `-logFile -`, and pipe stdout through `| grep -E "PASS|FAIL|Exception|error CS|Tundra build"`.
+
+- Do not trigger the fail protocol when a guessed filename lookup (`rg`) returns exit code 2; list `unity/Assets/Scripts` once to get the real path.

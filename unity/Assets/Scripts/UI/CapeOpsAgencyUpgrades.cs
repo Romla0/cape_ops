@@ -45,6 +45,10 @@ namespace CapeOps.UI
             Label((agencyPage + 1) + " / 2 · эффект следующего уровня", root, 11, Muted, V(.29f,.17f), V(.71f,.22f));
             Button("▶", root, V(.73f,.17f), V(.93f,.22f), Panel, Paper,
                 () => { agencyPage = 1; ShowAgencyUpgrades(); }, 14).interactable = agencyPage < 1;
+            Label("АПТЕЧКИ · " + Campaign.medkits + "/3 · лечение в команде", root, 11, Paper, V(.07f,.105f), V(.59f,.16f));
+            Button("КУПИТЬ · $" + Rules.MedicinePrice(Campaign), root, V(.61f,.105f), V(.93f,.16f), Panel, Cyan,
+                () => ApplyAgencyUpgrade(() => Agency.BuyMedicine(Campaign)), 11).interactable =
+                !gameSave.hasShift && Campaign.medkits < 3 && Campaign.cash >= Rules.MedicinePrice(Campaign);
             AgencyBack();
             Persist();
         }

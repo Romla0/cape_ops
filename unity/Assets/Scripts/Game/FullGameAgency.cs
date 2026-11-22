@@ -31,6 +31,11 @@ namespace CapeOps.Game
             int price=c.capacity==6?1000:2000;if(c.cash<price)return "Недостаточно денег";
             c.cash-=price;c.capacity=c.capacity==6?9:c.capacity==9?12:15;return null;
         }
+        public static void NormalizeMedicine(Campaign c)
+        {
+            if(c.medkits<=3)return;
+            c.cash+=(c.medkits-3)*Rules.MedicinePrice(c);c.medkits=3;
+        }
         public static string BuyMedicine(Campaign c)
         {
             if(c.medkits>=3)return "Лимит аптечек: три";
@@ -40,7 +45,8 @@ namespace CapeOps.Game
         public static string Heal(Campaign c,string id)
         {
             var hero=c.roster.FirstOrDefault(h=>h.id==id);if(hero==null || !hero.Injured)return "Герой здоров";
-            if(c.medkits==0){var error=BuyMedicine(c);if(error!=null)return error;}
+            if(c.medkits<=0){var error=BuyMedicine(c);if(error!=null)return error;}
+            if(c.medkits<=0)return "Нет аптечек";
             c.medkits--;hero.statuses.Remove("INJURED");hero.deployment="BENCHED";hero.timer=0;return null;
         }
         public static string TreatStress(Campaign c,string id)

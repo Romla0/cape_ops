@@ -34,7 +34,7 @@
 **Skills:** `Unity-Technologies/skills`, `chrisbanes/skills`
 Sub-stages (one per subagent, auto-advance):
 
-* [ ] 5.a agency upgrades
+* [x] 5.a agency upgrades
 
 * [ ] 5.b medicine
 

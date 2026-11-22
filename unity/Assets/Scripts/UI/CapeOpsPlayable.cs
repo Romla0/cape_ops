@@ -12,6 +12,7 @@ namespace CapeOps.UI
         Campaign Campaign => gameSave.campaign;
         void ResumePlayable()
         {
+            Agency.NormalizeMedicine(Campaign);
             if (gameSave.hasShift) { PlayablePath.Complete(gameSave); Persist(); ShowPlayableShift(); }
             else if (gameSave.reportPending) ShowPlayableReport();
             else if (gameSave.screen == "team") ShowRoster();
