@@ -9,9 +9,10 @@ namespace CapeOps.UI
 {
     public sealed partial class CapeOpsBootstrap : MonoBehaviour
     {
-        static readonly Color Bg = Hex("041f27"), Panel = Hex("073740"), Cyan = Hex("57d7cf"), Amber = Hex("ffb000"), Paper = Hex("f4e8ce"), Muted = Hex("b8aa8c");
+        static readonly Color Bg = Hex("041f27"), Panel = Hex("073740"), Cyan = CapeOpsStyle.ActiveZone, Amber = CapeOpsStyle.Reward, Paper = Hex("f4e8ce"), Muted = Hex("b8aa8c");
         CampaignState state;
-        RectTransform root;
+        RectTransform root, safeRoot, shell;
+        Text cashHud, reputationHud;
         Font font;
         AudioSource music;
         VideoPlayer video;
@@ -44,7 +45,9 @@ namespace CapeOps.UI
             scaler.referenceResolution = new Vector2(430, 932); scaler.matchWidthOrHeight = .5f;
             var background = ImagePanel("Screen background", canvasObject.transform, Bg, Vector2.zero, Vector2.one);
             background.raycastTarget = false;
-            root = Rect("Safe area", canvasObject.transform, Vector2.zero, Vector2.one);
+            safeRoot = Rect("Safe area", canvasObject.transform, Vector2.zero, Vector2.one);
+            root = Rect("Screen content", safeRoot, V(0,.085f), V(1,.92f));
+            shell = Rect("Persistent shell", safeRoot, Vector2.zero, Vector2.one);
             ApplySafeArea();
             music = gameObject.AddComponent<AudioSource>();
             music.clip = Resources.Load<AudioClip>("Audio/priority_response"); music.loop = true; music.volume = .13f; music.playOnAwake = false;
@@ -55,11 +58,12 @@ namespace CapeOps.UI
         {
             if (Screen.width == 0 || Screen.height == 0) return;
             lastSafeArea = Screen.safeArea;
-            root.anchorMin = new Vector2(lastSafeArea.xMin / Screen.width, lastSafeArea.yMin / Screen.height);
-            root.anchorMax = new Vector2(lastSafeArea.xMax / Screen.width, lastSafeArea.yMax / Screen.height);
+            safeRoot.anchorMin = new Vector2(lastSafeArea.xMin / Screen.width, lastSafeArea.yMin / Screen.height);
+            safeRoot.anchorMax = new Vector2(lastSafeArea.xMax / Screen.width, lastSafeArea.yMax / Screen.height);
         }
         void Update()
         {
+            RefreshHud();
             if (Screen.safeArea != lastSafeArea) ApplySafeArea();
             if (gameSave != null) { UpdatePlayable(); return; }
             if (suspended || view != "shift" || modal || !state.shiftActive) return;
@@ -95,6 +99,7 @@ namespace CapeOps.UI
             if (video != null) { video.Stop(); Destroy(video); video = null; }
             if (videoTexture != null) { videoTexture.Release(); Destroy(videoTexture); videoTexture = null; }
             for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i).gameObject; child.SetActive(false); Destroy(child); }
+            RebuildShell();
             UpdateMusic();
         }
         void Heading(string eyebrow, string title)
@@ -273,7 +278,9 @@ namespace CapeOps.UI
         }
         Image ImagePanel(string name,Transform parent,Color color,Vector2 min,Vector2 max)
         {
-            var rect=Rect(name,parent,min,max);var image=rect.gameObject.AddComponent<Image>();image.color=color;return image;
+            var rect=Rect(name,parent,min,max);var image=rect.gameObject.AddComponent<Image>();image.color=color;
+            if (modal && name != "Modal blocker" && parent == root) StartCoroutine(SlideUp(rect));
+            return image;
         }
         Image Art(string resource,Transform parent,Vector2 min,Vector2 max)
         {
@@ -281,12 +288,13 @@ namespace CapeOps.UI
         }
         Text Label(string text,Transform parent,int size,Color color,Vector2 min,Vector2 max,TextAnchor alignment=TextAnchor.MiddleLeft,FontStyle style=FontStyle.Normal)
         {
-            var rect=Rect("Text",parent,min,max);var label=rect.gameObject.AddComponent<Text>();label.text=text;label.font=font;label.fontSize=size;label.color=color;label.alignment=alignment;label.fontStyle=style;label.raycastTarget=false;label.resizeTextForBestFit=true;label.resizeTextMinSize=9;label.resizeTextMaxSize=size;rect.gameObject.AddComponent<LocalizedLabel>().Initialize(label,text);return label;
+            var rect=Rect("Text",parent,min,max);var label=rect.gameObject.AddComponent<Text>();label.text=text;label.font=font;label.fontSize=Mathf.Max(CapeOpsStyle.SmallLabel,size);label.color=color;label.alignment=alignment;label.fontStyle=style;label.raycastTarget=false;label.resizeTextForBestFit=true;label.resizeTextMinSize=CapeOpsStyle.SmallLabel;label.resizeTextMaxSize=Mathf.Max(CapeOpsStyle.SmallLabel,size);rect.gameObject.AddComponent<LocalizedLabel>().Initialize(label,text);return label;
         }
         Button Button(string text,Transform parent,Vector2 min,Vector2 max,Color color,Color textColor,UnityEngine.Events.UnityAction action,int size)
         {
             var image=ImagePanel(text,parent,color,min,max);var button=image.gameObject.AddComponent<Button>();button.targetGraphic=image;button.onClick.AddListener(action);
-            Label(text,image.transform,size,textColor,V(.03f,.05f),V(.97f,.95f),TextAnchor.MiddleCenter,FontStyle.Bold);return button;
+            var caption=Label(text,image.transform,Mathf.Max(CapeOpsStyle.StatusLabel,size),textColor,Vector2.zero,Vector2.one,TextAnchor.MiddleCenter,FontStyle.Bold);
+            caption.rectTransform.offsetMin=Vector2.one*CapeOpsStyle.CardPadding;caption.rectTransform.offsetMax=-Vector2.one*CapeOpsStyle.CardPadding;return button;
         }
         Sprite LoadSprite(string resource)
         {

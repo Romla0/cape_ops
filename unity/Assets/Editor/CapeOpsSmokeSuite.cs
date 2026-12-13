@@ -24,6 +24,8 @@ namespace CapeOps.Editor
             };
             try
             {
+                current = "P1 branding and shell";
+                check(CapeOpsBranding.Verify);
                 check(CapeOpsVerification.VerifyBatch);
                 current = "gameplay parity";
                 check(GameplayParityVerification.VerifyBatch);

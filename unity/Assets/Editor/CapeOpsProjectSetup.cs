@@ -16,7 +16,7 @@ namespace CapeOps.Editor
         public static void Setup()
         {
             PlayerSettings.companyName = "Cape Ops";
-            PlayerSettings.productName = "CAPE OPS Unity";
+            CapeOpsBranding.Apply();
             PlayerSettings.bundleVersion = "0.1.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.capeops.unity");
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
